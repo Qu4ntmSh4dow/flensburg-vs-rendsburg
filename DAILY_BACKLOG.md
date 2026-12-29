@@ -17,8 +17,22 @@ Der Daily Autobuild arbeitet diese Liste von oben nach unten ab. Jeder Lauf nimm
 - [x] LocalStorage-Cache fuer OSM-Daten
 - [x] Autos auf Strassen, Baeume in Parks, Laternen
 
-## v0.3 - Look & Lighting (daily backlog, oberster Punkt zuerst)
+## v0.3 - ERLEDIGT (2026-12-29)
 
+- [x] Welt 10x groesser (WORLD_SCALE 100000), BBox erweitert bis Citypark/Echse
+- [x] Kollisionen fuer Gebaeude (AABB)
+- [x] Wasser-Splash + Slow-Modus
+- [x] Schiffe im Hafen (bewegen sich autonom)
+- [x] Spieler-Sprite groesser mit 4 Richtungen
+- [x] Lauf-Hop-Animation
+- [x] Fenster auf Gebaeuden
+- [x] Dachziegel-Linien
+
+## v0.4 - Noch mehr Detail (daily backlog, oberster Punkt zuerst)
+
+- [ ] **Multi-Frame Lauf-Animation**: 4 Frames pro Richtung (nicht nur Hop), Beine wechseln.
+- [ ] **Busse mit Fahrsystem**: Haltestellen aus OSM extrahieren, Busse fahren Route ab, Spieler kann einsteigen (fahren zur naechsten Haltestelle, 2x Speed).
+- [ ] **Hafen-Props**: Kraene, Container, Poller, Festmachen-Seile zu den Schiffen.
 - [ ] **Tag/Nacht-Zyklus** (3-5 Minuten Echtzeit = 1 Spiel-Tag). Ambient-Farbe aendert sich, Laternen leuchten bei Nacht.
 - [ ] **Point-Lights** fuer Laternen (Radial-Gradient-Overlay).
 - [ ] **Richtige Pixel-Art-Daecher**: statt Dachkante jede Gebaeudeflaeche mit Dachziegel-Pattern texturieren (helle Linien im Winkel).
