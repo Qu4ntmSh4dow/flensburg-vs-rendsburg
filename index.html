@@ -70,14 +70,15 @@
 </head>
 <body>
     <h1>Flensburg vs. Rendsburg - Foerde-Krieg</h1>
-    <div class="subtitle">v0.2 OSM-Pipeline - Echte Karten aus OpenStreetMap</div>
+    <div class="subtitle">v0.4 GTA-Flensburg - Echte Karten, fahrende Autos, Bus</div>
     <div id="game-container"></div>
     <div class="controls">
         <strong>Steuerung:</strong>
         <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Pfeile = Laufen |
         <kbd>Shift</kbd> = Sprinten |
-        <kbd>E</kbd> = Teleporter (am Hafen) |
-        <kbd>M</kbd> = Minimap toggle
+        <kbd>Leertaste</kbd> = Attacke (Laternen) |
+        <kbd>E</kbd> = Teleporter |
+        <kbd>M</kbd> = Minimap
     </div>
 
     <script src="phaser.min.js"></script>
@@ -104,15 +105,15 @@
         center: { lat: 54.7900, lon: 9.4380 },
         bbox: { s: 54.7620, w: 9.4100, n: 54.8160, e: 9.4620 },
         palette: {
-            sky:       0x6ea8c4,
-            ground:    0x5a7a3a,
-            road:      0x4a4a4a,
-            roadMinor: 0x6a6258,
-            building:  0xa84a3a,
-            buildingRoof: 0x7a2a1a,
-            water:     0x2d5a8a,
-            park:      0x4a7a2a,
-            landmark:  0xe8c547
+            sky:       0x2a3844,
+            ground:    0x3a4428,
+            road:      0x1c1c1e,
+            roadMinor: 0x3a342a,
+            building:  0x7a3828,
+            buildingRoof: 0x4a1a0a,
+            water:     0x1a3a5a,
+            park:      0x2a5a1a,
+            landmark:  0xf0d05a
         },
         landmarks: [
             { name: 'Nordertor', lat: 54.7918, lon: 9.4318 },
@@ -138,15 +139,15 @@
         center: { lat: 54.3043, lon: 9.6639 },
         bbox: { s: 54.2850, w: 9.6400, n: 54.3200, e: 9.6900 },
         palette: {
-            sky:       0x7a9a7a,
-            ground:    0x6a7a4a,
-            road:      0x454545,
-            roadMinor: 0x605848,
-            building:  0x6a7aa0,
-            buildingRoof: 0x3a4a70,
-            water:     0x3579a8,
-            park:      0x4a8a3a,
-            landmark:  0xd4ac0d
+            sky:       0x2a3828,
+            ground:    0x38402a,
+            road:      0x1a1a1c,
+            roadMinor: 0x383028,
+            building:  0x4a5a7a,
+            buildingRoof: 0x1a2a4a,
+            water:     0x1a4068,
+            park:      0x2a5a1a,
+            landmark:  0xd4b040
         },
         landmarks: [
             { name: 'Marienkirche', lat: 54.3053, lon: 9.6650 },
@@ -547,8 +548,9 @@
             // Beleuchtungs-Overlay (Vignette + sanftes Tag/Nacht)
             this.renderLighting();
 
-            // Spieler
-            const startXY = latLonToXY(city.startPos.lat, city.startPos.lon, city);
+            // Spieler - Spawn-Position mit Collider-Check
+            let startXY = latLonToXY(city.startPos.lat, city.startPos.lon, city);
+            startXY = this.findSafeSpawn(startXY);
             this.player = this.physics.add.sprite(startXY.x, startXY.y, 'player_down');
             this.player.setCollideWorldBounds(true);
             this.player.setDepth(100);
@@ -610,6 +612,13 @@
             this.teleportKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
             this.minimapKey  = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.M);
             this.shiftKey    = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
+            this.attackKey   = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+            // Lokaler Score-Text
+            this.scoreTextLocal = this.add.text(16, 48, '', {
+                fontSize: '14px', color: '#ffd040', fontFamily: 'Courier New',
+                backgroundColor: '#000d', padding: { x: 6, y: 3 }
+            }).setScrollFactor(0).setDepth(300);
+            this.updateScoreLocal();
 
             // Minimap (zweite Kamera die ganze Welt zeigt)
             const miniW = 180, miniH = 140;
@@ -728,38 +737,63 @@
                 }
             });
 
-            // Strassen (nach Hierarchie)
+            // Strassen (GTA-Style: dunkler Asphalt, gestrichelte Mittellinie)
             const roadWidths = {
-                motorway: 10, trunk: 9, primary: 8, secondary: 7,
-                tertiary: 6, residential: 5, unclassified: 5,
-                service: 3, pedestrian: 4, footway: 2, path: 2, cycleway: 2
+                motorway: 14, trunk: 12, primary: 11, secondary: 10,
+                tertiary: 9, residential: 7, unclassified: 7,
+                service: 4, pedestrian: 5, footway: 2, path: 2, cycleway: 3
             };
-            // Erst grosse Strassen als Umrandung, dann innen
+
+            // Fahrbare Strassen fuer Auto-Spawn merken
+            this.drivableRoads = [];
+
             highways.forEach(w => {
                 const type = w.tags.highway;
                 const width = roadWidths[type] || 4;
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
-                const isMajor = width >= 6;
+                const isMajor = width >= 8;
+                const isDrivable = ['motorway','trunk','primary','secondary','tertiary','residential','unclassified','service'].includes(type);
+                if (isDrivable) this.drivableRoads.push({ pts, type, width });
+
                 const color = isMajor ? pal.road : pal.roadMinor;
-                // Umrandung (Bordstein)
-                this.roadLayer.lineStyle(width + 2, 0x2a2a2a, 1);
-                this.roadLayer.beginPath();
-                this.roadLayer.moveTo(pts[0].x, pts[0].y);
-                pts.slice(1).forEach(p => this.roadLayer.lineTo(p.x, p.y));
-                this.roadLayer.strokePath();
-                // Fahrbahn
+
+                // Bordstein (helle Kante)
+                this.roadLayer.lineStyle(width + 2, 0x5a5048, 1);
+                this.strokePolyline(this.roadLayer, pts);
+
+                // Asphalt
                 this.roadLayer.lineStyle(width, color, 1);
-                this.roadLayer.beginPath();
-                this.roadLayer.moveTo(pts[0].x, pts[0].y);
-                pts.slice(1).forEach(p => this.roadLayer.lineTo(p.x, p.y));
-                this.roadLayer.strokePath();
-                // Mittellinie bei grossen Strassen
-                if (width >= 7) {
-                    this.roadLayer.lineStyle(1, 0xf0e050, 0.5);
-                    this.roadLayer.beginPath();
-                    this.roadLayer.moveTo(pts[0].x, pts[0].y);
-                    pts.slice(1).forEach(p => this.roadLayer.lineTo(p.x, p.y));
-                    this.roadLayer.strokePath();
+                this.strokePolyline(this.roadLayer, pts);
+
+                // Asphalt-Highlight (schmaler, heller Streifen fuer Noise-Effekt)
+                this.roadLayer.lineStyle(Math.max(1, width - 4), this.varyColor(color, 15), 0.5);
+                this.strokePolyline(this.roadLayer, pts);
+
+                // Mittellinie: gestrichelt, nur bei breiten Strassen
+                if (width >= 9) {
+                    this.drawDashedLine(this.roadLayer, pts, 1, 0xf0d040, 0.7, 8, 6);
+                }
+                // Weisse Seitenlinien bei groesseren Strassen
+                if (width >= 10) {
+                    this.drawDashedLine(this.roadLayer, pts, 1, 0xd0d0d0, 0.3, 12, 4);
+                }
+            });
+
+            // Fussgaengerzonen und Plaetze mit Kopfsteinpflaster-Dots
+            highways.filter(w => ['pedestrian', 'footway'].includes(w.tags.highway)).forEach(w => {
+                const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
+                for (let i = 1; i < pts.length; i++) {
+                    const dx = pts[i].x - pts[i-1].x;
+                    const dy = pts[i].y - pts[i-1].y;
+                    const len = Math.hypot(dx, dy);
+                    const steps = Math.floor(len / 3);
+                    for (let s = 0; s < steps; s++) {
+                        const t = s / steps;
+                        const x = pts[i-1].x + dx * t + (Math.random() - 0.5) * 2;
+                        const y = pts[i-1].y + dy * t + (Math.random() - 0.5) * 2;
+                        this.roadLayer.fillStyle(0x4a4038, 0.6);
+                        this.roadLayer.fillRect(x, y, 1, 1);
+                    }
                 }
             });
 
@@ -872,27 +906,84 @@
                 }
             });
 
-            // Autos auf grossen Strassen platzieren
-            highways.filter(w => ['primary', 'secondary', 'tertiary', 'residential'].includes(w.tags.highway))
-                .slice(0, 25).forEach((w, idx) => {
-                    const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
-                    if (pts.length < 2) return;
-                    const mid = Math.floor(pts.length / 2);
-                    const car = this.add.image(pts[mid].x, pts[mid].y, 'car' + (idx % 5));
-                    const angle = Math.atan2(pts[mid+1]?.y - pts[mid-1]?.y || 0, pts[mid+1]?.x - pts[mid-1]?.x || 0);
-                    car.setRotation(angle);
-                    car.setDepth(40);
-                    this.decorLayer.add(car);
-                });
+            // Fahrende Autos auf Strassen (GTA-Style)
+            this.cars = [];
+            const drivable = highways.filter(w => ['primary','secondary','tertiary','residential','unclassified','service'].includes(w.tags.highway));
+            // Max 30 Autos
+            const carTargetCount = Math.min(30, drivable.length);
+            for (let i = 0; i < carTargetCount; i++) {
+                const w = drivable[Math.floor(Math.random() * drivable.length)];
+                const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
+                if (pts.length < 2) continue;
+                const startIdx = Math.floor(Math.random() * (pts.length - 1));
+                const car = this.add.image(pts[startIdx].x, pts[startIdx].y, 'car' + (i % 5));
+                car.setDepth(45);
+                car.pathPts = pts;
+                car.pathIdx = startIdx;
+                car.pathT = 0;
+                car.speed = 0.6 + Math.random() * 0.8;
+                car.direction = Math.random() < 0.5 ? 1 : -1;
+                this.cars.push(car);
+                this.decorLayer.add(car);
+            }
 
-            // Laternen entlang Hauptstrassen
+            // Bus (einer pro Stadt, groesser, faehrt eine Hauptstrasse ab)
+            const majorRoads = highways.filter(w => ['primary','secondary'].includes(w.tags.highway) && w.geometry.length > 5);
+            if (majorRoads.length > 0) {
+                const busRoad = majorRoads[Math.floor(Math.random() * majorRoads.length)];
+                const pts = busRoad.geometry.map(p => latLonToXY(p.lat, p.lon, city));
+                // Bus-Sprite on the fly
+                const bg = this.make.graphics({ x: 0, y: 0, add: false });
+                bg.fillStyle(0x000000, 0.35);
+                bg.fillRect(2, 32, 32, 3);
+                bg.fillStyle(0xd8a040, 1);
+                bg.fillRect(2, 2, 32, 30);
+                bg.fillStyle(0xa87020, 1);
+                bg.fillRect(2, 2, 32, 2);
+                bg.fillRect(2, 30, 32, 2);
+                // Fenster
+                bg.fillStyle(0x3a4a6a, 1);
+                for (let i = 0; i < 5; i++) {
+                    bg.fillRect(5 + i * 6, 6, 4, 6);
+                    bg.fillRect(5 + i * 6, 18, 4, 6);
+                }
+                // Radkasten
+                bg.fillStyle(0x1a1a1a, 1);
+                bg.fillRect(6, 1, 4, 2);
+                bg.fillRect(26, 1, 4, 2);
+                bg.fillRect(6, 32, 4, 2);
+                bg.fillRect(26, 32, 4, 2);
+                // ZOB-Beschriftung
+                bg.fillStyle(0xffffff, 1);
+                bg.fillRect(14, 15, 2, 2);
+                bg.fillRect(17, 15, 2, 2);
+                bg.fillRect(20, 15, 2, 2);
+                bg.generateTexture('bus', 36, 36);
+                bg.destroy();
+
+                const bus = this.add.image(pts[0].x, pts[0].y, 'bus');
+                bus.setDepth(46);
+                bus.pathPts = pts;
+                bus.pathIdx = 0;
+                bus.pathT = 0;
+                bus.speed = 0.5;
+                bus.direction = 1;
+                bus.isBus = true;
+                this.cars.push(bus);
+                this.decorLayer.add(bus);
+            }
+
+            // Zerstoerbare Laternen entlang Hauptstrassen
+            this.lamps = [];
             highways.filter(w => ['primary', 'secondary', 'tertiary'].includes(w.tags.highway))
                 .forEach(w => {
                     const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
-                    for (let i = 0; i < pts.length; i += 3) {
-                        const lamp = this.add.image(pts[i].x + 8, pts[i].y + 8, 'lamp');
+                    for (let i = 0; i < pts.length; i += 4) {
+                        const lamp = this.physics.add.staticSprite(pts[i].x + 10, pts[i].y + 10, 'lamp');
                         lamp.setDepth(55);
-                        this.decorLayer.add(lamp);
+                        lamp.hp = 3;
+                        lamp.alive = true;
+                        this.lamps.push(lamp);
                     }
                 });
         }
@@ -919,6 +1010,75 @@
             if (pts.length < 3) return false;
             const first = pts[0], last = pts[pts.length - 1];
             return Math.abs(first.x - last.x) < 1 && Math.abs(first.y - last.y) < 1;
+        }
+
+        findSafeSpawn(startXY) {
+            // Pruefe ob start innerhalb irgendeines Building-Colliders. Wenn ja,
+            // nimm den naechsten Strassen-Punkt als Spawn.
+            const inBuilding = this.isInBuildingCollider(startXY.x, startXY.y);
+            if (!inBuilding) return startXY;
+            // Finde naechsten drivable-road-Punkt
+            if (this.drivableRoads && this.drivableRoads.length > 0) {
+                let best = null, bestDist = Infinity;
+                for (const road of this.drivableRoads) {
+                    for (const p of road.pts) {
+                        const d = Phaser.Math.Distance.Between(startXY.x, startXY.y, p.x, p.y);
+                        if (d < bestDist && !this.isInBuildingCollider(p.x, p.y)) {
+                            bestDist = d;
+                            best = p;
+                        }
+                    }
+                }
+                if (best) return best;
+            }
+            // Fallback: scan in Spirale nach freiem Punkt
+            for (let r = 20; r < 600; r += 20) {
+                for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+                    const px = startXY.x + Math.cos(a) * r;
+                    const py = startXY.y + Math.sin(a) * r;
+                    if (!this.isInBuildingCollider(px, py)) return { x: px, y: py };
+                }
+            }
+            return startXY;
+        }
+
+        isInBuildingCollider(x, y) {
+            let hit = false;
+            this.buildingColliders.getChildren().forEach(c => {
+                if (hit) return;
+                const halfW = c.width / 2, halfH = c.height / 2;
+                if (x >= c.x - halfW && x <= c.x + halfW &&
+                    y >= c.y - halfH && y <= c.y + halfH) {
+                    hit = true;
+                }
+            });
+            return hit;
+        }
+
+        strokePolyline(gfx, pts) {
+            gfx.beginPath();
+            gfx.moveTo(pts[0].x, pts[0].y);
+            pts.slice(1).forEach(p => gfx.lineTo(p.x, p.y));
+            gfx.strokePath();
+        }
+
+        drawDashedLine(gfx, pts, lineWidth, color, alpha, dashLen, gapLen) {
+            gfx.lineStyle(lineWidth, color, alpha);
+            for (let i = 1; i < pts.length; i++) {
+                const dx = pts[i].x - pts[i-1].x;
+                const dy = pts[i].y - pts[i-1].y;
+                const segLen = Math.hypot(dx, dy);
+                const steps = Math.floor(segLen / (dashLen + gapLen));
+                const ux = dx / segLen, uy = dy / segLen;
+                for (let s = 0; s < steps; s++) {
+                    const start = s * (dashLen + gapLen);
+                    const end = start + dashLen;
+                    gfx.beginPath();
+                    gfx.moveTo(pts[i-1].x + ux * start, pts[i-1].y + uy * start);
+                    gfx.lineTo(pts[i-1].x + ux * end,   pts[i-1].y + uy * end);
+                    gfx.strokePath();
+                }
+            }
         }
 
         pointInPolygon(point, polygon) {
@@ -1032,6 +1192,16 @@
                 this.minimap.setVisible(this.minimapVisible);
             }
 
+            // Attack (Laternen zerstoeren)
+            if (Phaser.Input.Keyboard.JustDown(this.attackKey)) {
+                this.doAttack();
+            }
+
+            // Fahrende Autos und Bus
+            if (this.cars) {
+                this.cars.forEach(c => this.updateCar(c, delta));
+            }
+
             // Animierte Schiffe
             if (this.ships) {
                 this.ships.forEach(s => {
@@ -1046,6 +1216,88 @@
                         s.heading = -s.heading;
                     }
                 });
+            }
+        }
+
+        updateCar(car, delta) {
+            if (!car.pathPts || car.pathPts.length < 2) return;
+            const pts = car.pathPts;
+            // Zielpunkt
+            const nextIdx = car.pathIdx + car.direction;
+            if (nextIdx < 0 || nextIdx >= pts.length) {
+                // Richtung umdrehen
+                car.direction *= -1;
+                return;
+            }
+            const start = pts[car.pathIdx];
+            const target = pts[nextIdx];
+            const dx = target.x - start.x;
+            const dy = target.y - start.y;
+            const segLen = Math.hypot(dx, dy);
+            car.pathT += car.speed * (delta / 16.66);
+            if (car.pathT >= segLen) {
+                car.pathT = 0;
+                car.pathIdx = nextIdx;
+                return;
+            }
+            const t = car.pathT / segLen;
+            car.x = start.x + dx * t;
+            car.y = start.y + dy * t;
+            car.setRotation(Math.atan2(dy, dx));
+        }
+
+        doAttack() {
+            const px = this.player.x, py = this.player.y;
+            const radius = 40;
+            // Attack-Flash
+            const slash = this.add.circle(px, py, radius, 0xffff80, 0.3);
+            slash.setDepth(99);
+            this.tweens.add({
+                targets: slash, alpha: 0, scale: 1.4, duration: 180,
+                onComplete: () => slash.destroy()
+            });
+            // Laternen treffen
+            if (!this.lamps) return;
+            this.lamps.forEach(l => {
+                if (!l.alive) return;
+                const d = Phaser.Math.Distance.Between(px, py, l.x, l.y);
+                if (d < radius) {
+                    l.hp--;
+                    this.cameras.main.shake(60, 0.004);
+                    if (l.hp <= 0) {
+                        this.breakLamp(l);
+                    } else {
+                        this.tweens.add({ targets: l, alpha: 0.5, duration: 80, yoyo: true });
+                    }
+                }
+            });
+        }
+
+        breakLamp(l) {
+            l.alive = false;
+            // Dark broken sprite
+            l.setTint(0x404040);
+            l.setAngle(70);
+            // Funken
+            for (let i = 0; i < 10; i++) {
+                const p = this.add.rectangle(l.x, l.y, 2, 2, 0xffee80);
+                p.setDepth(70);
+                const angle = (i / 10) * Math.PI * 2;
+                this.tweens.add({
+                    targets: p,
+                    x: l.x + Math.cos(angle) * 25,
+                    y: l.y + Math.sin(angle) * 25,
+                    alpha: 0, duration: 400,
+                    onComplete: () => p.destroy()
+                });
+            }
+            GameState.score += 5;
+            this.updateScoreLocal();
+        }
+
+        updateScoreLocal() {
+            if (this.scoreTextLocal) {
+                this.scoreTextLocal.setText(`Zerstoert: ${GameState.score} | Laternen kaputt`);
             }
         }
 

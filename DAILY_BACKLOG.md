@@ -28,12 +28,30 @@ Der Daily Autobuild arbeitet diese Liste von oben nach unten ab. Jeder Lauf nimm
 - [x] Fenster auf Gebaeuden
 - [x] Dachziegel-Linien
 
-## v0.4 - Noch mehr Detail (daily backlog, oberster Punkt zuerst)
+## v0.4 - GTA-Flensburg (ERLEDIGT 2026-12-29)
 
-- [ ] **Multi-Frame Lauf-Animation**: 4 Frames pro Richtung (nicht nur Hop), Beine wechseln.
-- [ ] **Busse mit Fahrsystem**: Haltestellen aus OSM extrahieren, Busse fahren Route ab, Spieler kann einsteigen (fahren zur naechsten Haltestelle, 2x Speed).
-- [ ] **Hafen-Props**: Kraene, Container, Poller, Festmachen-Seile zu den Schiffen.
-- [ ] **Tag/Nacht-Zyklus** (3-5 Minuten Echtzeit = 1 Spiel-Tag). Ambient-Farbe aendert sich, Laternen leuchten bei Nacht.
+- [x] GTA-1/2-Palette: duester, grittier
+- [x] Strassen: gestrichelte gelbe Mittellinie, weisse Seitenlinien, breiterer Asphalt
+- [x] Kopfsteinpflaster-Dots fuer Fussgaengerzonen
+- [x] Fahrende Autos (bis zu 30) folgen OSM-Strassen autonom
+- [x] Bus aus ZOB-Gelb mit Fenstern, faehrt Hauptstrasse ab
+- [x] Zerstoerbare Laternen (3 HP, Space fuer Attacke, Funken-Partikel)
+- [x] Score-HUD fuer zerstoerte Objekte
+- [x] Spawn-Validierung (teleport auf freie Strasse wenn im Gebaeude)
+
+## v0.5 - Live-Daten + echte Animation (daily backlog)
+
+- [ ] **Live-Busse von NAH.SH/Busradar**: Recherche GTFS-Realtime fuer Flensburg
+   (nah.sh, VBN, Bus-Netz SH), Proxy-Fetch (CORS-Problem), Overlay echter Bus-
+   Positionen auf der Karte. **Hinweis Busradar.de**: Vermutlich scraped, keine
+   oeffentliche API, Direct-Scrape im Browser durch CORS blockiert. Loesung:
+   kleiner Node-Proxy oder Fallback auf offizielle NAH.SH-GTFS-RT-Daten.
+- [ ] **Multi-Frame-Walk-Animation**: 4-Frame-Loop pro Richtung.
+- [ ] **In Busse einsteigen**: Naehe-Check, E-Taste, Spieler wird ins Bus-Dach
+   geloaded und faehrt die Route mit.
+- [ ] **Fussgaenger-NPCs** die rumlaufen und bei Attacke wegrennen.
+- [ ] **Hafen-Props**: Kraene, Container, Poller.
+- [ ] **Tag/Nacht-Zyklus**.
 - [ ] **Point-Lights** fuer Laternen (Radial-Gradient-Overlay).
 - [ ] **Richtige Pixel-Art-Daecher**: statt Dachkante jede Gebaeudeflaeche mit Dachziegel-Pattern texturieren (helle Linien im Winkel).
 - [ ] **Fenster auf Gebaeuden**: kleine helle Rechtecke basierend auf Gebaeudegroesse automatisch platzieren.
