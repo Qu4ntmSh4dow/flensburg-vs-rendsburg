@@ -1,26 +1,25 @@
 # Uebergabe flensburg-vs-rendsburg
 
-Stand: 2026-12-29, 21:04 (scheduled Research-Lauf "strassen-3d-analyse-21uhr")
+Stand: 2026-12-29 22:00, Strassen-3D v1 gelandet.
 
-## Zuletzt erledigt
-- Strassen-3D Analyse-Lauf: 3 Screenshots (Zentrum, Hafen, Exe) in
-  `research/screenshots/`.
-- `STREET_DESIGN.md` neu: Bestandsaufnahme der Road-Pipeline
-  (index.html:943-1001), 10 Design-Varianten, Top-3-Empfehlung
-  (V8 Schatten, V1 Bordstein mit Lichtrichtung, V5
-  Fahrbahnmarkierungen offensiver).
-- Commit `e886e13` nach origin/main gepusht.
+## Was gerade live auf main ist
+- Commit 458d9e9 "Strassen-3D v1: Schatten, Lichtbordstein, offensivere Markierungen"
+- Commit 39eed95 STREET_DESIGN.md SHA-Referenzen.
 
-## Offen / Naechster Lauf (22:00)
-- Die drei empfohlenen Varianten V8 -> V1 -> V5 (in Reihenfolge)
-  tatsaechlich in `index.html` umsetzen. Keine Logik-Aenderung am Spiel
-  noetig, nur Rendering im Road-Block.
-- Vor dem 22:00-Lauf nicht noetig: Nacht-Modus, RenderTexture-Cache,
-  Kreuzungs-Pass - Fragen 1-3 in Abschnitt 4 von STREET_DESIGN.md.
+## Was neu in index.html
+- V8 Strassen-Schatten (+3,+4 Shift, alpha 0.28, width+2) als erster Pass im Road-Block.
+- V1 drawLitCurb (neue Methode nach drawDashedLine): hell NW / dunkel SE pro Segment.
+- V5 Markierungs-Schwellen gesenkt: Mittellinie ab w>=8, Seitenlinien ab w>=7; bei w>=11 neue drawDoubleDashedLine fuer Doppel-Mittellinie.
+
+## Offen fuer naechste Builds
+- AGENDA.md Tag 2 abends: Rathaus Flensburg mit Giebelfassade, Uhr.
+- Woche 2 Strassen-Themen stehen noch komplett (Zebrastreifen, Verkehrszeichen, Ampeln, parkende Autos ...).
+- Kreuzungs-Pass (STREET_DESIGN.md Abschnitt 4 Frage 2) weiter offen - stapelnde Bordsteine an Kreuzungen sind noch sichtbar.
+- Nacht-Modus mit V10 Spotlights (STREET_DESIGN.md Abschnitt 4 Frage 1) noch nicht angefasst.
+- RenderTexture-Cache noch nicht noetig, aber sobald Dots/Hatches dazukommen Pflicht.
 
 ## Wichtige Pfade
-- `index.html` (2427 Zeilen, Monolith, Road-Code Zeilen 943-1001,
-  Layer-Setup 685-694, Helpers 2043-2067).
-- `STREET_DESIGN.md` (neu, Design-Analyse).
-- `research/screenshots/2026-12-29_*.jpg` (Bestandsaufnahme).
-- `serve.ps1` startet den lokalen HTTP-Server auf 127.0.0.1:8765.
+- Rendering: index.html Zeile ~953 highways.forEach, Helper ab Zeile ~2050.
+- Design-Analyse: STREET_DESIGN.md.
+- Agenda: AGENDA.md.
+- Screenshots: research/screenshots/2026-12-29_strassen-3d-v1_zentrum.jpg.
