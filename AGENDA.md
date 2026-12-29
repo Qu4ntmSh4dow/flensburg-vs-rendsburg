@@ -1,5 +1,24 @@
 # Harte Agenda - 4 Wochen Grafik-Polish
 
+## ZIELBILD (bindend fuer jeden Build)
+
+**Referenz**: https://retroonline.net/Windows/Grand%20Theft%20Auto%202
+GTA 2 Retro-Online-Look, nur mit Flensburg und Rendsburg als Map.
+
+- **Perspektive**: Top-Down leicht geneigt wie GTA 2, Kamera folgt Spieler
+- **Farben**: gesaettigt, hart, GTA-2-Palette (Tuerkis, Orange, Lila, Giftgruen, Neon-Pink). Nicht naturalistisch.
+- **Schatten**: hart, keine Soft-Shadows oder Shadow-Maps
+- **Gebaeude**: flat shaded Pixel-Art mit markanten Einzelfarben, Pseudo-3D Side-Walls aber in satten Farben, nicht realistisch
+- **Strassen**: Schwarz-grau mit weissen Mittelstreifen und Zebrastreifen
+- **Fahrzeuge**: klein, rund, klare Grundfarbe pro Auto wie in GTA 2
+- **Beleuchtung**: nachts Neon-Schilder, Laternen-Kegel, Autoscheinwerfer - allesamt mit Bloom
+- **KEIN** Photorealismus, KEIN Shadow-Mapping, KEIN Normal-Mapping, KEIN Film-Grain, KEIN DOF
+- **JA** zu WebGL-Shadern wenn sie den GTA-2-Vibe verstaerken (Bloom, Chromatic Aberration an Neon, Vignette), nicht wenn sie realistischer machen
+
+Jeder Build vergleicht sein Ergebnis gedanklich mit Screenshots von GTA 2 Residential/Downtown/Industrial. Wenn's wie GTA 5 aussieht, falsch. Wenn's wie Google Maps aussieht, falsch. Wenn's wie GTA 2 Flensburg aussieht, richtig.
+
+---
+
 Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeiten strikt von oben nach unten. Wenn ein Tag-Thema fertig wird, abhaken und zum naechsten. Wenn ein Thema an einem Tag nicht ganz fertig wird, Unterpunkte im Backlog anlegen und am naechsten Tag weitermachen - die Agenda wartet.
 
 ## Woche 1 - Gebaeude-Volumen und Landmarks (29.12.2026 - 04.01.2027)
@@ -70,10 +89,72 @@ Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeite
 - [ ] **Tag 28 morgens**: Wochenmarkt-Staende an Marktplaetzen (an Wochenenden?)
 - [ ] **Tag 28 abends**: Alkoholbuden am Hafen, Fischbroetchen-Stand
 
+## Woche 5 - AAA-Grafik-Pipeline mit WebGL (26.01 - 01.02)
+
+Referenzen: PlayCanvas (Townscaper-Browser), Quake-3-WebGL-Ports, Modern-Warfare-Browser-Tech-Demos, die.io-Games mit Shader-Nutzung, Unity-WebGL-Showcases.
+
+- [ ] **Tag 29 slot1-04**: Phaser auf WebGL-Renderer zwingen, FX-Pipeline aktivieren
+- [ ] **Tag 29 slot2-06**: Custom-Pipeline Shader fuer Gebaeude (Fake-Normal-Map aus Pseudo-Hoehe)
+- [ ] **Tag 29 slot3-08**: Bloom-Post-FX aktiv (Dachkanten, Fenster, Laternen)
+- [ ] **Tag 29 slot4-10**: Partikelsystem fuer Schornstein-Rauch (Phaser 3 Particles)
+- [ ] **Tag 29 slot5-12**: Partikelsystem fuer Auspuffgase am Auto-Heck
+- [ ] **Tag 29 slot6-14**: Partikelsystem fuer Wasserspritzer bei Schiffen
+- [ ] **Tag 29 slot7-16**: Wind-Shader fuer Baumkronen (horizontales Wiggle)
+- [ ] **Tag 29 slot8-18**: Chromatic-Aberration-Post-FX bei Lichtkegeln nachts
+- [ ] **Tag 29 slot9-20**: Film-Grain-Post-FX (dezent, GTA-Trevor-Vibe)
+- [ ] **Tag 29 slot10-22**: Vignette-Post-FX
+- [ ] **Tag 29 slot11-00**: Spielername-Floating-Text ueber Spieler
+- [ ] **Tag 29 slot12-02**: Camera-Shake bei Explosionen oder Ampel zerstoeren
+- [ ] **Tag 29 slot13-04**: Depth-of-Field-Effekt an Raendern des Viewports
+
+- [ ] **Tag 30-35**: Fortgeschrittenes Shading
+  - Shadow-Maps fuer Gebaeude mit Sonnenstand
+  - Normal-Maps fuer Strassen (Pflastersteine)
+  - Water-Shader mit animierten Wellen
+  - Specular-Reflections auf Wasser
+  - Fenster-Reflections (Himmelsfarbe)
+  - Baum-Billboards mit Multi-Angle-Textures
+  - Instanced-Rendering fuer 1000+ Objekte
+
+## Woche 6 - Python-Pipeline-Ausbau (02.02 - 08.02)
+
+- [ ] Hoehendaten aus SH-Open-Data (DGM) in build.py einbauen
+- [ ] Spritesheet-Generator (Pillow) fuer Fahrzeuge, NPCs, Props
+- [ ] Automatischer Landmark-Erkenner via Wikidata-Query
+- [ ] GeoJSON-Simplify fuer schnelleres Laden
+- [ ] Vector-Tile-System: Welt in Chunks laden, nur sichtbare rendern
+- [ ] GTFS-Realtime-Proxy in Python (fuer NAH.SH-Busse Live)
+- [ ] Noise-Generator (Pillow + numpy) fuer Fake-Satellitenbilder im Hintergrund
+
+## Woche 7 - Gameplay-Tiefe (09.02 - 15.02)
+
+- [ ] Inventar-System (F fuer Interact, Items aufsammeln)
+- [ ] Fahrzeuge einsteigen und fahren
+- [ ] Wanted-Level 0-5 mit Polizei-NPCs
+- [ ] Missionen von Haendlern annehmen
+- [ ] Stealing-Mechanik fuer E-Scooter
+- [ ] Hunger und Erschoepfung
+- [ ] Mini-Karte unten links mit Zielmarker
+- [ ] Taxi-Rufen via Handy
+- [ ] Kaufen in Laeden
+
+## Woche 8 - Content-Push + Multiplayer-Stub (16.02 - 22.02)
+
+- [ ] 50 statt 20 Landmarks pro Stadt
+- [ ] Unterschiedliche NPC-Stile (Punks, Rentner, Touristen)
+- [ ] Jahreszeiten-Zyklus (Winter = Schnee + kahle Baeume)
+- [ ] Veranstaltungen (Weihnachtsmarkt, Hafenfest)
+- [ ] WebRTC-Multiplayer-Stub (2 Spieler)
+- [ ] Chat-Bubble ueber Spieler
+- [ ] Savegame via LocalStorage mit Versions-Fallback
+
 ## Backlog-Prinzip
 
-- Autobuild (morgens oder abends) nimmt oberstes offenes Tag-Item.
-- Nach Erledigung: `[x] (yyyy-mm-dd, morgens/abends, git-sha)` eintragen.
-- Falls ein Tag-Item in einem Lauf nicht komplett wird, Unteritems anhaengen und am naechsten Lauf abarbeiten.
-- Niemand ueberspringt die Agenda. Code-Cleanup und Refactoring ist verboten. Nur sichtbare Grafik.
-- Nach Woche 4: Neue Agenda, bis Release.
+- Jeder der 13 Tasks pro Tag nimmt den OBERSTEN offenen `- [ ]`-Punkt seiner Agenda-Zone.
+- Zonen (slot1-13) sind Grafik-, Infrastruktur-, Pipeline-Baustellen die parallel laufen koennen.
+- Nach Erledigung: `[x] (yyyy-mm-dd HH:MM, git-sha)` eintragen.
+- Falls ein Item in einem Lauf nicht komplett wird, Unteritems anhaengen.
+- Code-Cleanup und Refactoring ist VERBOTEN. Nur sichtbare oder spielbare Verbesserung.
+- Phaser 3 bleibt der Renderer, aber WebGL-Pipelines sind erlaubt.
+- Python-Pipeline-Verbesserungen (Woche 6) sind erlaubt wenn sie zu besserer Browser-Grafik fuehren.
+- Zielvision: GTA-3-Niveau im Browser, Flensburg und Rendsburg so detailliert erkennbar wie moeglich.
