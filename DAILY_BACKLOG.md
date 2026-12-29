@@ -39,7 +39,17 @@ Der Daily Autobuild arbeitet diese Liste von oben nach unten ab. Jeder Lauf nimm
 - [x] Score-HUD fuer zerstoerte Objekte
 - [x] Spawn-Validierung (teleport auf freie Strasse wenn im Gebaeude)
 
-## v0.5 - Live-Daten + echte Animation (daily backlog)
+## v0.6+0.7 - ERLEDIGT (2026-12-29 Abend)
+
+- [x] Zoom 2.0 -> 3.3 (GTA-3-Nahzoom)
+- [x] Smoothe Spieler-Bewegung (Acceleration-Lerp)
+- [x] Friesische Str. 73 korrekt auf 54.7811, 9.4271 (Stadtteil Exe)
+- [x] Pseudo-3D-Gebaeude: Side-Walls + versetztes Dach (GTA-2-Volumen)
+- [x] Gebaeudehoehe aus OSM building:levels oder Flaeche
+- [x] Fenster jetzt auf den sichtbaren Wand-Flaechen, pro Stockwerk
+- [x] Zweiter Autobuild 19:17 abends (Grafik-Fokus)
+
+## v0.8 - Mehr Grafik, Live-Daten (daily backlog)
 
 - [ ] **Live-Busse von NAH.SH/Busradar**: Recherche GTFS-Realtime fuer Flensburg
    (nah.sh, VBN, Bus-Netz SH), Proxy-Fetch (CORS-Problem), Overlay echter Bus-

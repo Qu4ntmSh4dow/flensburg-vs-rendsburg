@@ -70,7 +70,7 @@
 </head>
 <body>
     <h1>Flensburg vs. Rendsburg - Foerde-Krieg</h1>
-    <div class="subtitle">v0.6 GTA-3-Nahzoom - Smooth Movement + 3.3x Zoom</div>
+    <div class="subtitle">v0.7 Pseudo-3D-Flensburg - Gebaeude mit Volumen, Fenster pro Stockwerk</div>
     <div id="game-container"></div>
     <div class="controls">
         <strong>Steuerung:</strong>
@@ -131,7 +131,8 @@
             { name: 'Deutsches Haus', lat: 54.7792, lon: 9.4383 },
             { name: 'ZOB', lat: 54.7818, lon: 9.4395 },
             { name: 'Citypark', lat: 54.7703, lon: 9.4310 },
-            { name: 'Echse (Nord)', lat: 54.8080, lon: 9.4420 }
+            { name: 'Exe / Friesischer Berg', lat: 54.7811, lon: 9.4271 },
+            { name: 'Duburg-Nord', lat: 54.8020, lon: 9.4350 }
         ],
         startPos: { lat: 54.7850, lon: 9.4340 },  // Innenstadt
         teleportPos: { lat: 54.7898, lon: 9.4355 } // Hafen
@@ -965,19 +966,25 @@
                 this.railLayer.strokePath();
             });
 
-            // Gebaeude in mehreren Durchgaengen
-            // 1) Schatten (leicht versetzt)
+            // Pseudo-3D-Gebaeude im GTA-2-Stil: Side-Walls + versetztes Dach
+            // Sonne scheint von Suedosten (unten/rechts) -> Dach wird nach
+            // Nordwesten versetzt (oben/links), Suedost-Wand sichtbar
+            const SUN_OFFSET_X = -0.35;  // Nach links versetzen
+            const SUN_OFFSET_Y = -1.0;   // Nach oben versetzen (laenger als x)
+
+            // 1) Schatten (am Boden, nach Suedosten)
             buildings.forEach(w => {
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
                 if (!this.isClosed(pts)) return;
-                this.buildingLayer.fillStyle(0x000000, 0.4);
+                this.buildingLayer.fillStyle(0x000000, 0.45);
                 this.buildingLayer.beginPath();
-                this.buildingLayer.moveTo(pts[0].x + 4, pts[0].y + 5);
-                pts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x + 4, p.y + 5));
+                this.buildingLayer.moveTo(pts[0].x + 3, pts[0].y + 4);
+                pts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x + 3, p.y + 4));
                 this.buildingLayer.closePath();
                 this.buildingLayer.fillPath();
             });
-            // 2) Haus-Fuellung + Dachstruktur + Fenster + Kollider
+
+            // 2) Hauptrendern pro Gebaeude: Wand-Flaechen + Dach + Fenster
             buildings.forEach((w, idx) => {
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
                 if (!this.isClosed(pts)) return;
@@ -986,58 +993,107 @@
                 const bh = bounds.maxY - bounds.minY;
                 if (bw < 3 || bh < 3) return;
 
+                // Hoehe aus OSM levels oder Groesse
+                let levels = parseInt(w.tags['building:levels']);
+                if (!levels || isNaN(levels)) {
+                    levels = Math.max(2, Math.min(5, Math.floor(Math.sqrt(bw * bh) / 18) + 2));
+                }
+                const vh = Math.min(16, levels * 2.5);  // Visuelle Hoehe in Pixeln
+                const dx3d = SUN_OFFSET_X * vh;
+                const dy3d = SUN_OFFSET_Y * vh;
+
                 // Farbvariation
                 const baseColor = pal.building;
-                const color = this.varyColor(baseColor, (idx * 31) % 50 - 25);
+                const wallColor = this.varyColor(baseColor, (idx * 31) % 50 - 25);
+                const wallDark  = this.varyColor(wallColor, -30);
+                const wallDarker = this.varyColor(wallColor, -55);
                 const roofColor = this.varyColor(pal.buildingRoof, (idx * 17) % 30 - 15);
 
-                // Wand-Fuellung
-                this.buildingLayer.fillStyle(color, 1);
+                // Side-Walls: fuer jede Kante pruefen ob sie nach Suedosten
+                // schaut (dy > 0 oder dx > 0) - die werden als Wandflaeche gezeichnet
+                for (let i = 0; i < pts.length - 1; i++) {
+                    const p1 = pts[i];
+                    const p2 = pts[i+1];
+                    const edx = p2.x - p1.x;
+                    const edy = p2.y - p1.y;
+                    // Normale (zeigt "rechts" der Kante entlang Fahrtrichtung)
+                    // Wenn Normale nach Suedosten zeigt (nx > 0 oder ny > 0), ist
+                    // es eine sichtbare Wand (vor der Sonne)
+                    const nx = edy, ny = -edx;
+                    const facingVisible = (nx - ny) > 0;  // Suedost
+                    if (!facingVisible) continue;
+
+                    // Waehle Farbe je nach Orientierung (Suedwand heller, Ostwand dunkler)
+                    const brightness = (nx - ny) / Math.hypot(nx, ny);
+                    const wc = brightness > 0.5 ? wallColor : wallDark;
+
+                    // Wand-Polygon: Boden-Kante + Dach-Kante
+                    this.buildingLayer.fillStyle(wc, 1);
+                    this.buildingLayer.beginPath();
+                    this.buildingLayer.moveTo(p1.x, p1.y);
+                    this.buildingLayer.lineTo(p2.x, p2.y);
+                    this.buildingLayer.lineTo(p2.x + dx3d, p2.y + dy3d);
+                    this.buildingLayer.lineTo(p1.x + dx3d, p1.y + dy3d);
+                    this.buildingLayer.closePath();
+                    this.buildingLayer.fillPath();
+
+                    // Fenster-Raster auf dieser Wand (Fenster pro Stockwerk)
+                    const wallLen = Math.hypot(edx, edy);
+                    const floors = levels;
+                    const windowsX = Math.floor(wallLen / 5);
+                    for (let f = 0; f < floors; f++) {
+                        const fy = (f + 0.5) / floors;  // 0.5, 1.5, 2.5 ...
+                        for (let xi = 0; xi < windowsX; xi++) {
+                            const t = (xi + 0.5) / windowsX;
+                            const bx = p1.x + edx * t;
+                            const by = p1.y + edy * t;
+                            const wx = bx + dx3d * (1 - fy);
+                            const wy = by + dy3d * (1 - fy);
+                            const lit = ((xi * 7 + f * 3 + idx * 11) % 5 === 0);
+                            this.windowLayer.fillStyle(lit ? 0xffdd88 : 0x3a4a5a, 1);
+                            this.windowLayer.fillRect(wx - 0.5, wy - 0.5, 1.5, 1.5);
+                        }
+                    }
+
+                    // Bodenkante dunkler nachziehen
+                    this.buildingLayer.lineStyle(1, wallDarker, 1);
+                    this.buildingLayer.lineBetween(p1.x, p1.y, p2.x, p2.y);
+                }
+
+                // Dach: Polygon komplett versetzt nach Nordwest
+                const roofPts = pts.map(p => ({ x: p.x + dx3d, y: p.y + dy3d }));
+
+                // Dach-Fuellung
+                this.buildingLayer.fillStyle(roofColor, 1);
                 this.buildingLayer.beginPath();
-                this.buildingLayer.moveTo(pts[0].x, pts[0].y);
-                pts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x, p.y));
+                this.buildingLayer.moveTo(roofPts[0].x, roofPts[0].y);
+                roofPts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x, p.y));
                 this.buildingLayer.closePath();
                 this.buildingLayer.fillPath();
 
-                // Dachkante dunkler
-                this.buildingLayer.lineStyle(2, roofColor, 1);
+                // Dachkante
+                this.buildingLayer.lineStyle(1, this.varyColor(roofColor, -30), 1);
                 this.buildingLayer.beginPath();
-                this.buildingLayer.moveTo(pts[0].x, pts[0].y);
-                pts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x, p.y));
+                this.buildingLayer.moveTo(roofPts[0].x, roofPts[0].y);
+                roofPts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x, p.y));
                 this.buildingLayer.closePath();
                 this.buildingLayer.strokePath();
 
-                // Dachziegel-Linien (horizontal, alle 4px)
-                this.buildingLayer.lineStyle(1, this.varyColor(color, -25), 0.6);
-                for (let y = bounds.minY + 3; y < bounds.maxY - 1; y += 4) {
-                    this.buildingLayer.lineBetween(bounds.minX + 1, y, bounds.maxX - 1, y);
-                }
-
-                // Fenster: automatisch platzieren basierend auf Gebaeudegroesse
-                const windowColor = ((idx * 7) % 3 === 0) ? 0xffdd88 : 0x3a4a5a; // mal erleuchtet, mal dunkel
-                const windowSize = 2;
-                const spacing = 5;
-                const marginX = 3, marginY = 3;
-                for (let wy = bounds.minY + marginY; wy < bounds.maxY - marginY - windowSize; wy += spacing) {
-                    for (let wx = bounds.minX + marginX; wx < bounds.maxX - marginX - windowSize; wx += spacing) {
-                        // Pruefen ob Fenster-Punkt im Polygon liegt
-                        if (this.pointInPolygon({x: wx + 1, y: wy + 1}, pts)) {
-                            const wc = ((wx * 7 + wy * 3 + idx * 13) % 7 === 0) ? 0xffdd88 : windowColor;
-                            this.windowLayer.fillStyle(wc, 1);
-                            this.windowLayer.fillRect(wx, wy, windowSize, windowSize);
-                        }
+                // Dachziegel-Linien (horizontal), nur fuer kleine Gebaeude
+                if (bw < 60 && bh < 60) {
+                    this.buildingLayer.lineStyle(1, this.varyColor(roofColor, -15), 0.5);
+                    const rBounds = this.polygonBounds(roofPts);
+                    for (let y = rBounds.minY + 2; y < rBounds.maxY - 1; y += 3) {
+                        this.buildingLayer.lineBetween(rBounds.minX + 1, y, rBounds.maxX - 1, y);
                     }
                 }
 
-                // Kollider: AABB deutlich verkleinert (70% des bbox),
-                // damit alle Strassen und Gassen tatsaechlich passierbar sind.
-                // Sehr grosse Gebaeude zerlegen wir spaeter in mehrere Rechtecke.
+                // Kollider auf Grundflaeche
                 const shrink = 0.7;
                 const cw = Math.max(4, bw * shrink);
                 const ch = Math.max(4, bh * shrink);
                 const cx = (bounds.minX + bounds.maxX) / 2;
                 const cy = (bounds.minY + bounds.maxY) / 2;
-                // Nur Gebaeude mit sinnvoller Groesse colliden lassen (keine Mini-Dachflaechen)
                 if (bw > 8 && bh > 8) {
                     const collider = this.add.rectangle(cx, cy, cw, ch);
                     collider.setVisible(false);
@@ -1180,8 +1236,8 @@
                 this.peds.push(ped);
             }
 
-            // ZUHAUSE bei Friesische Str. 73 (ca. 54.7960, 9.4290)
-            const homeXY = latLonToXY(54.7960, 9.4290, city);
+            // ZUHAUSE bei Friesische Str. 73 (54.7811, 9.4271) - Stadtteil Exe
+            const homeXY = latLonToXY(54.7811, 9.4271, city);
             if (this.city.name === 'FLENSBURG') {
                 const home = this.add.rectangle(homeXY.x, homeXY.y, 24, 20, 0xff4080);
                 home.setStrokeStyle(2, 0xffffff);
