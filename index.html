@@ -70,7 +70,7 @@
 </head>
 <body>
     <h1>Flensburg vs. Rendsburg - Foerde-Krieg</h1>
-    <div class="subtitle">v0.5 GTA-Flensburg - Autos, Bus, E-Scooter, Fussgaenger, Zuhause</div>
+    <div class="subtitle">v0.6 GTA-3-Nahzoom - Smooth Movement + 3.3x Zoom</div>
     <div id="game-container"></div>
     <div class="controls">
         <strong>Steuerung:</strong>
@@ -96,9 +96,11 @@
     // Fuer unsere bbox-Groessen ergibt das Weltgroessen von ca. 1400x2200 Pixel
     // (Flensburg) bzw. 1200x1800 Pixel (Rendsburg) - 10x groesser als v0.2.
     const WORLD_SCALE = 100000;
-    const PLAYER_SPEED = 220;
-    const PLAYER_SPRINT = 420;
-    const CAMERA_ZOOM = 2.0;
+    const PLAYER_SPEED = 240;
+    const PLAYER_SPRINT = 460;
+    const CAMERA_ZOOM = 3.3;
+    const ACCEL = 0.18;      // 0 = kein movement, 1 = harter Snap. 0.18 = smooth
+    const DECEL = 0.22;      // Abbremsen etwas schneller als Beschleunigen
 
     // Flensburg - erweiterte Zone vom Citypark im Sueden bis zur Echse im Norden
     // Bounding Box (ca. 4 x 3 km): suedwest -> nordost
@@ -710,10 +712,14 @@
             this.inWater = false;
             this.waterCooldown = 0;
 
-            // Kamera folgt Spieler - weicher Follow mit Deadzone
-            this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
+            // Kamera folgt Spieler sehr smooth, kleine Deadzone, Lead-Ahead
+            this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
             this.cameras.main.setZoom(CAMERA_ZOOM);
-            this.cameras.main.setDeadzone(60, 60);
+            this.cameras.main.setDeadzone(20, 20);
+            this.cameras.main.setFollowOffset(0, 0);
+            // Smoothe Spieler-Velocity-State
+            this.velX = 0;
+            this.velY = 0;
 
             // Teleporter
             const tp = latLonToXY(city.teleportPos.lat, city.teleportPos.lon, city);
@@ -1359,13 +1365,27 @@
             if (this.inWater) speed *= 0.4;
             if (this.onScooter) speed *= 1.8;
 
-            let vx = 0, vy = 0;
-            if (left)  vx = -speed;
-            if (right) vx =  speed;
-            if (up)    vy = -speed;
-            if (down)  vy =  speed;
-            if (vx !== 0 && vy !== 0) { vx *= 0.707; vy *= 0.707; }
-            this.player.setVelocity(vx, vy);
+            // Zielgeschwindigkeit berechnen
+            let targetVx = 0, targetVy = 0;
+            if (left)  targetVx = -speed;
+            if (right) targetVx =  speed;
+            if (up)    targetVy = -speed;
+            if (down)  targetVy =  speed;
+            if (targetVx !== 0 && targetVy !== 0) {
+                targetVx *= 0.707; targetVy *= 0.707;
+            }
+
+            // Smoothe Beschleunigung / Abbremsen
+            const lerp = (targetVx === 0 && targetVy === 0) ? DECEL : ACCEL;
+            this.velX += (targetVx - this.velX) * lerp;
+            this.velY += (targetVy - this.velY) * lerp;
+            // Snap auf 0 wenn sehr nahe (vermeidet dauerhaftes Mikro-Wackeln)
+            if (Math.abs(this.velX) < 2) this.velX = 0;
+            if (Math.abs(this.velY) < 2) this.velY = 0;
+
+            this.player.setVelocity(this.velX, this.velY);
+            // Fuer Facing-Check nutzen wir die aktuelle (geglaettete) Velocity
+            const vx = this.velX, vy = this.velY;
 
             // Facing-Richtung + Sprite wechsel
             let newFacing = this.playerFacing;
@@ -1384,12 +1404,14 @@
                 this.playerFacing = newFacing;
             }
 
-            // Lauf-Animation: kleiner Hop (y-Offset) + leichte Rotation
-            const moving = (vx !== 0 || vy !== 0);
+            // Lauf-Animation: dezenter Bob, keine Rotation (bei Nahzoom sonst wackelig)
+            const moving = Math.abs(vx) > 5 || Math.abs(vy) > 5;
             if (moving) {
-                const hopT = (time / 90) % (Math.PI * 2);
-                this.player.setScale(1, 1 + Math.sin(hopT) * 0.05);
-                this.player.setRotation(Math.sin(hopT) * 0.03);
+                const magnitude = Math.hypot(vx, vy) / speed;
+                const hopT = (time / 110) % (Math.PI * 2);
+                const bob = Math.sin(hopT) * 0.03 * magnitude;
+                this.player.setScale(1, 1 + bob);
+                this.player.setRotation(0);
             } else {
                 this.player.setScale(1, 1);
                 this.player.setRotation(0);
