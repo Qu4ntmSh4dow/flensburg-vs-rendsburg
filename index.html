@@ -70,7 +70,7 @@
 </head>
 <body>
     <h1>Flensburg vs. Rendsburg - Foerde-Krieg</h1>
-    <div class="subtitle">v1.0 Satelliten-Look + Exe-Jahrmarkt + bessere Landmark-Schilder</div>
+    <div class="subtitle">v1.1 Johanniskirche mit Turm, Pyramidenhelm und Rundapsis</div>
     <div id="game-container"></div>
     <div class="controls">
         <strong>Steuerung:</strong>
@@ -755,6 +755,14 @@
                 if (lm.name === 'Nordertor' && city.name === 'FLENSBURG') {
                     this.drawNordertor(p.x, p.y);
                     this.add.text(p.x, p.y - 56, lm.name, {
+                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
+                    }).setOrigin(0.5).setDepth(85);
+                    return;
+                }
+                if (lm.name === 'Johanniskirche' && city.name === 'FLENSBURG') {
+                    this.drawJohanniskirche(p.x, p.y);
+                    this.add.text(p.x, p.y - 82, lm.name, {
                         fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
                         fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
                     }).setOrigin(0.5).setDepth(85);
@@ -1532,6 +1540,353 @@
             rp.body.setSize(pillarW, d);
         }
 
+        drawJohanniskirche(cx, cy) {
+            // St. Johannis Flensburg: romanische Backsteinkirche
+            // Westturm (hoch, Pyramidenhelm) + Langhaus (Satteldach) + Rundapsis im Osten
+            const g = this.buildingLayer;
+
+            // Farben
+            const brickRed   = 0xa84828;
+            const brickMid   = 0x7a2e18;
+            const brickDark  = 0x5a2010;
+            const bandWhite  = 0xdcd5b8;
+            const roofRedS   = 0x7a2010;
+            const roofRedN   = 0x4a1608;
+            const spireCopper = 0x3a8a68;
+            const spireDark   = 0x1a4a30;
+            const spireHi     = 0x5aaa88;
+            const crossGold   = 0xf0d040;
+            const windowYellow = 0xffd060;
+
+            // Grundrisse (nord-sued = y, west-ost = x)
+            // Gesamtbreite 85, zentriert auf cx
+            const towW = 22, towD = 22, towVH = 50;
+            const navW = 52, navD = 24, navVH = 22;
+            const apR  = 11, apVH  = 18;
+
+            const towX0 = cx - 42.5, towX1 = towX0 + towW;    // -42.5 .. -20.5
+            const navX0 = towX1,     navX1 = navX0 + navW;    // -20.5 .. +31.5
+            const apCX  = navX1,     apCY  = cy;              // Halbkreis nach Osten
+            const navY0 = cy - navD / 2, navY1 = cy + navD / 2;
+            const towY0 = cy - towD / 2, towY1 = cy + towD / 2;
+
+            const navDx = -0.35 * navVH, navDy = -1.0 * navVH;
+            const towDx = -0.35 * towVH, towDy = -1.0 * towVH;
+            const apDx  = -0.35 * apVH,  apDy  = -1.0 * apVH;
+
+            // 1) Grosser Bodenschatten (ganzer Komplex)
+            g.fillStyle(0x000000, 0.5);
+            g.fillRect(towX0 + 3, navY0 + 4, towW + navW, navD);
+            g.beginPath();
+            g.moveTo(apCX + 3, navY0 + 4);
+            const sSegs = 14;
+            for (let i = 0; i <= sSegs; i++) {
+                const t = i / sSegs;
+                const ang = -Math.PI / 2 + t * Math.PI;
+                g.lineTo(apCX + 3 + Math.cos(ang) * apR, apCY + 4 + Math.sin(ang) * apR);
+            }
+            g.closePath();
+            g.fillPath();
+
+            // --- APSIS (Rundung im Osten) ---
+            const apSegs = 16;
+            for (let i = 0; i < apSegs; i++) {
+                const t0 = i / apSegs;
+                const t1 = (i + 1) / apSegs;
+                const a0 = -Math.PI / 2 + t0 * Math.PI;
+                const a1 = -Math.PI / 2 + t1 * Math.PI;
+                const bx0 = apCX + Math.cos(a0) * apR;
+                const by0 = apCY + Math.sin(a0) * apR;
+                const bx1 = apCX + Math.cos(a1) * apR;
+                const by1 = apCY + Math.sin(a1) * apR;
+                const nyMid = Math.sin((a0 + a1) / 2);
+                g.fillStyle(nyMid > 0 ? brickRed : brickMid, 1);
+                g.beginPath();
+                g.moveTo(bx0, by0);
+                g.lineTo(bx1, by1);
+                g.lineTo(bx1 + apDx, by1 + apDy);
+                g.lineTo(bx0 + apDx, by0 + apDy);
+                g.closePath();
+                g.fillPath();
+            }
+            // Backstein-Lagen Apsis (Suedhalbe)
+            g.lineStyle(0.5, brickDark, 0.5);
+            for (let f = 0.15; f < 1.0; f += 0.12) {
+                g.beginPath();
+                g.moveTo(apCX + apDx * f, apCY - apR + apDy * f);
+                for (let i = 1; i <= 10; i++) {
+                    const t = i / 10;
+                    const ang = -Math.PI / 2 + t * Math.PI;
+                    g.lineTo(apCX + Math.cos(ang) * apR + apDx * f, apCY + Math.sin(ang) * apR + apDy * f);
+                }
+                g.strokePath();
+            }
+            // Apsis-Dach (Halbkegel vereinfacht als Halbkreis-Flaeche)
+            g.fillStyle(roofRedS, 1);
+            g.beginPath();
+            g.moveTo(apCX + apDx, apCY - apR + apDy);
+            for (let i = 1; i <= apSegs; i++) {
+                const t = i / apSegs;
+                const ang = -Math.PI / 2 + t * Math.PI;
+                g.lineTo(apCX + Math.cos(ang) * apR + apDx, apCY + Math.sin(ang) * apR + apDy);
+            }
+            g.closePath();
+            g.fillPath();
+            g.lineStyle(1, brickDark, 1);
+            g.beginPath();
+            g.moveTo(apCX + apDx, apCY - apR + apDy);
+            for (let i = 1; i <= apSegs; i++) {
+                const t = i / apSegs;
+                const ang = -Math.PI / 2 + t * Math.PI;
+                g.lineTo(apCX + Math.cos(ang) * apR + apDx, apCY + Math.sin(ang) * apR + apDy);
+            }
+            g.strokePath();
+
+            // --- LANGHAUS: Suedfassade ---
+            g.fillStyle(brickRed, 1);
+            g.beginPath();
+            g.moveTo(navX0, navY1);
+            g.lineTo(navX1, navY1);
+            g.lineTo(navX1 + navDx, navY1 + navDy);
+            g.lineTo(navX0 + navDx, navY1 + navDy);
+            g.closePath();
+            g.fillPath();
+            // Backstein-Lagen Suedwand
+            g.lineStyle(0.5, brickDark, 0.5);
+            for (let f = 0.1; f < 1.0; f += 0.1) {
+                const yf = navY1 + navDy * f;
+                g.lineBetween(navX0 + navDx * f, yf, navX1 + navDx * f, yf);
+            }
+            // Sockel-Band (heller Stein)
+            g.lineStyle(1.2, bandWhite, 0.75);
+            {
+                const f = 0.12;
+                const yf = navY1 + navDy * f;
+                g.lineBetween(navX0 + navDx * f, yf, navX1 + navDx * f, yf);
+            }
+            // 4 Rundbogen-Fenster in der Suedwand
+            const nWin = 4;
+            for (let i = 0; i < nWin; i++) {
+                const t = (i + 0.5) / nWin;
+                const wxBase = navX0 + navW * t;
+                const fWin = 0.55;
+                const winBaseY = navY1 + navDy * fWin;
+                const winCX = wxBase + navDx * fWin;
+                const wW = 2.6, wH = 6.5;
+                g.fillStyle(windowYellow, 0.9);
+                g.fillRect(winCX - wW / 2, winBaseY - wH, wW, wH);
+                g.beginPath();
+                g.moveTo(winCX - wW / 2, winBaseY - wH);
+                for (let s = 1; s <= 10; s++) {
+                    const ang = Math.PI + (s / 10) * Math.PI;
+                    g.lineTo(winCX + Math.cos(ang) * wW / 2, winBaseY - wH + Math.sin(ang) * wW / 2);
+                }
+                g.closePath();
+                g.fillPath();
+                g.lineStyle(0.6, brickDark, 1);
+                g.strokeRect(winCX - wW / 2, winBaseY - wH, wW, wH);
+            }
+
+            // --- SATTELDACH Langhaus (Nord- und Suedhaelfte) ---
+            const roofGeomTopY    = navY0 + navDy;
+            const roofGeomBottomY = navY1 + navDy;
+            const roofGeomLeftX   = navX0 + navDx;
+            const roofGeomRightX  = navX1 + navDx;
+            const firstY = (roofGeomTopY + roofGeomBottomY) / 2 - 7;  // First ragt hoch
+            // Suedhaelfte (sonnig)
+            g.fillStyle(roofRedS, 1);
+            g.beginPath();
+            g.moveTo(roofGeomLeftX, firstY);
+            g.lineTo(roofGeomRightX, firstY);
+            g.lineTo(roofGeomRightX, roofGeomBottomY);
+            g.lineTo(roofGeomLeftX, roofGeomBottomY);
+            g.closePath();
+            g.fillPath();
+            // Nordhaelfte (Schatten)
+            g.fillStyle(roofRedN, 1);
+            g.beginPath();
+            g.moveTo(roofGeomLeftX, roofGeomTopY);
+            g.lineTo(roofGeomRightX, roofGeomTopY);
+            g.lineTo(roofGeomRightX, firstY);
+            g.lineTo(roofGeomLeftX, firstY);
+            g.closePath();
+            g.fillPath();
+            // Umriss + Firstkante
+            g.lineStyle(1, 0x2a1004, 1);
+            g.strokeRect(roofGeomLeftX, roofGeomTopY, navW, navD);
+            g.lineStyle(1.5, 0x2a1004, 1);
+            g.lineBetween(roofGeomLeftX, firstY, roofGeomRightX, firstY);
+            // Dachziegel-Linien auf Suedhaelfte
+            g.lineStyle(0.4, this.varyColor(roofRedS, -20), 0.6);
+            for (let yy = firstY + 1.5; yy < roofGeomBottomY - 0.5; yy += 2.2) {
+                g.lineBetween(roofGeomLeftX + 1, yy, roofGeomRightX - 1, yy);
+            }
+
+            // --- TURM: Suedfassade ---
+            g.fillStyle(brickRed, 1);
+            g.beginPath();
+            g.moveTo(towX0, towY1);
+            g.lineTo(towX1, towY1);
+            g.lineTo(towX1 + towDx, towY1 + towDy);
+            g.lineTo(towX0 + towDx, towY1 + towDy);
+            g.closePath();
+            g.fillPath();
+            // Westwand (links sichtbar durch den Versatz)
+            g.fillStyle(brickMid, 1);
+            g.beginPath();
+            g.moveTo(towX0, towY0);
+            g.lineTo(towX0, towY1);
+            g.lineTo(towX0 + towDx, towY1 + towDy);
+            g.lineTo(towX0 + towDx, towY0 + towDy);
+            g.closePath();
+            g.fillPath();
+            // Backstein-Lagen Turm-Suedwand (viele, da hoch)
+            g.lineStyle(0.5, brickDark, 0.45);
+            for (let f = 0.05; f < 1.0; f += 0.05) {
+                const yf = towY1 + towDy * f;
+                g.lineBetween(towX0 + towDx * f, yf, towX1 + towDx * f, yf);
+            }
+            // Horizontale Gesimse (helle Baender)
+            g.lineStyle(1.5, bandWhite, 0.85);
+            for (const f of [0.28, 0.55, 0.78]) {
+                const yf = towY1 + towDy * f;
+                g.lineBetween(towX0 + towDx * f, yf, towX1 + towDx * f, yf);
+            }
+            // 2 Spitzbogen-Schallfenster im oberen Drittel (Glockenstube)
+            for (let i = 0; i < 2; i++) {
+                const t = (i + 0.5) / 2;
+                const wxBase = towX0 + towW * t;
+                const fWin = 0.88;
+                const winBaseY = towY1 + towDy * fWin;
+                const winCX = wxBase + towDx * fWin;
+                const wW = 2.4, wH = 5.5;
+                g.fillStyle(0x080402, 0.95);
+                g.fillRect(winCX - wW / 2, winBaseY - wH, wW, wH);
+                g.beginPath();
+                g.moveTo(winCX - wW / 2, winBaseY - wH);
+                g.lineTo(winCX, winBaseY - wH - wW * 0.9);
+                g.lineTo(winCX + wW / 2, winBaseY - wH);
+                g.closePath();
+                g.fillPath();
+                g.lineStyle(0.6, brickDark, 1);
+                g.strokeRect(winCX - wW / 2, winBaseY - wH, wW, wH);
+            }
+            // Rundes Zifferblatt-Fenster in der Mitte
+            {
+                const fW = 0.6;
+                const winCX = (towX0 + towW / 2) + towDx * fW;
+                const winCY = towY1 + towDy * fW - 4;
+                g.fillStyle(bandWhite, 0.92);
+                g.fillCircle(winCX, winCY, 2.6);
+                g.lineStyle(0.6, brickDark, 1);
+                g.strokeCircle(winCX, winCY, 2.6);
+                g.lineStyle(0.6, 0x2a1004, 1);
+                g.lineBetween(winCX, winCY, winCX, winCY - 2);
+                g.lineBetween(winCX, winCY, winCX + 1.6, winCY + 0.6);
+            }
+            // Rundbogen-Portal am Fuss der Turm-Suedwand
+            const portW = 6.5, portH = 9;
+            const portBaseY = towY1;
+            const portCX = (towX0 + towW / 2) + towDx * 0.04;
+            g.fillStyle(0x080402, 1);
+            g.fillRect(portCX - portW / 2, portBaseY - portH, portW, portH);
+            g.beginPath();
+            g.moveTo(portCX - portW / 2, portBaseY - portH);
+            for (let s = 1; s <= 10; s++) {
+                const ang = Math.PI + (s / 10) * Math.PI;
+                g.lineTo(portCX + Math.cos(ang) * portW / 2, portBaseY - portH + Math.sin(ang) * portW / 2);
+            }
+            g.closePath();
+            g.fillPath();
+            // Bogen-Rand aus Keilsteinen
+            g.lineStyle(1.2, brickDark, 1);
+            g.beginPath();
+            g.moveTo(portCX - portW / 2 - 1, portBaseY - portH);
+            for (let s = 1; s <= 10; s++) {
+                const ang = Math.PI + (s / 10) * Math.PI;
+                g.lineTo(portCX + Math.cos(ang) * (portW / 2 + 1), portBaseY - portH + Math.sin(ang) * (portW / 2 + 1));
+            }
+            g.strokePath();
+
+            // --- TURMDACH (Pyramidenhelm, kupfer-patiniert) ---
+            const tTopY   = towY0 + towDy;
+            const tBotY   = towY1 + towDy;
+            const tLeftX  = towX0 + towDx;
+            const tRightX = towX1 + towDx;
+            // Umlaufendes Gesims-Band oben auf der Turmmauer
+            g.fillStyle(bandWhite, 0.9);
+            g.fillRect(tLeftX - 1.5, tBotY - 0.8, towW + 3, 2);
+            g.lineStyle(0.6, brickDark, 1);
+            g.strokeRect(tLeftX - 1.5, tBotY - 0.8, towW + 3, 2);
+            // Spitze: nach NW versetzt fuer Konsistenz mit Perspektive
+            const spireH = 28;
+            const spireTipX = (tLeftX + tRightX) / 2 - 0.25 * spireH;
+            const spireTipY = tTopY - spireH;
+            // Suedflaeche (sichtbar, heller)
+            g.fillStyle(spireCopper, 1);
+            g.beginPath();
+            g.moveTo(tLeftX, tBotY);
+            g.lineTo(tRightX, tBotY);
+            g.lineTo(spireTipX, spireTipY);
+            g.closePath();
+            g.fillPath();
+            g.lineStyle(1, spireDark, 1);
+            g.beginPath();
+            g.moveTo(tLeftX, tBotY);
+            g.lineTo(tRightX, tBotY);
+            g.lineTo(spireTipX, spireTipY);
+            g.closePath();
+            g.strokePath();
+            // Ostflaeche (rechte Seite, dunkler)
+            g.fillStyle(spireDark, 1);
+            g.beginPath();
+            g.moveTo(tRightX, tBotY);
+            g.lineTo(tRightX, tTopY);
+            g.lineTo(spireTipX, spireTipY);
+            g.closePath();
+            g.fillPath();
+            g.lineStyle(1, 0x0a2518, 1);
+            g.beginPath();
+            g.moveTo(tRightX, tBotY);
+            g.lineTo(tRightX, tTopY);
+            g.lineTo(spireTipX, spireTipY);
+            g.closePath();
+            g.strokePath();
+            // Helle Kante Suedwest -> Spitze
+            g.lineStyle(1, spireHi, 0.9);
+            g.lineBetween(tLeftX, tBotY, spireTipX, spireTipY);
+            // Helle Kante zur Spitze zwischen Sued- und Ostflaeche
+            g.lineStyle(0.8, spireHi, 0.7);
+            g.lineBetween(tRightX, tBotY, spireTipX, spireTipY);
+
+            // Turmkugel + Kreuz
+            g.fillStyle(crossGold, 1);
+            g.fillCircle(spireTipX, spireTipY - 1.4, 1.6);
+            g.fillRect(spireTipX - 0.5, spireTipY - 10, 1, 8);  // Mast
+            g.fillRect(spireTipX - 2.5, spireTipY - 7, 5, 1);   // Querbalken
+            g.lineStyle(0.5, 0x7a5a00, 1);
+            g.strokeRect(spireTipX - 2.5, spireTipY - 7, 5, 1);
+
+            // --- Grundriss-Linien (Kanten am Boden) ---
+            g.lineStyle(1, brickDark, 1);
+            g.strokeRect(navX0, navY0, navW, navD);
+            g.strokeRect(towX0, towY0, towW, towD);
+
+            // Collider: Turm + Langhaus + Apsis-Approx
+            const tow = this.add.rectangle((towX0 + towX1) / 2, cy, towW, towD);
+            tow.setVisible(false);
+            this.buildingColliders.add(tow);
+            tow.body.setSize(towW, towD);
+            const nav = this.add.rectangle((navX0 + navX1) / 2, cy, navW, navD);
+            nav.setVisible(false);
+            this.buildingColliders.add(nav);
+            nav.body.setSize(navW, navD);
+            const ap = this.add.rectangle(apCX + apR / 2, cy, apR, apR * 1.6);
+            ap.setVisible(false);
+            this.buildingColliders.add(ap);
+            ap.body.setSize(apR, apR * 1.6);
+        }
+
         varyColor(base, amount) {
             const c = Phaser.Display.Color.IntegerToColor(base);
             const r = Phaser.Math.Clamp(c.red + amount, 0, 255);
@@ -2065,6 +2420,8 @@
     };
 
     const game = new Phaser.Game(config);
+    window.__game = game;
+    window.__latLonToXY = latLonToXY;
     </script>
 </body>
 </html>

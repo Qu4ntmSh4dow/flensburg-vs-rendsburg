@@ -27,7 +27,7 @@ Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeite
 
 - [x] **Tag 1 (29.12 morgens)**: Pseudo-3D-Grundgeruest, Side-Walls, versetztes Dach (v0.7)
 - [x] **Tag 1 (29.12 abends)**: Spezialrendering fuer Nordertor als 3D-Backsteintor mit Bogen und Spitzdach (2026-12-29 19:35, c7ff8cf)
-- [ ] **Tag 2 (30.12 morgens)**: Johanniskirche mit Turm und Spitze
+- [x] **Tag 2 (30.12 morgens)**: Johanniskirche mit Turm und Spitze (2026-12-29 20:40, SHA_PLACEHOLDER)
 - [ ] **Tag 2 (30.12 abends)**: Rathaus Flensburg mit Giebelfassade, Uhr
 - [ ] **Tag 3 (31.12 morgens)**: Marienkirche Rendsburg als 3D-Backsteinbau
 - [ ] **Tag 3 (31.12 abends)**: Hochbruecke Rendsburg als Stahlkonstruktion ueber den Kanal
