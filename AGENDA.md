@@ -54,7 +54,7 @@ Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeite
 - [ ] **Tag 12 abends**: Radfahrer-NPCs (schneller als Fussgaenger, auf Radwegen)
 - [ ] **Tag 13 morgens**: Strassennamen-Beschriftung (OSM-Name an laengeren Strassen)
 - [ ] **Tag 13 abends**: Hausnummern an Gebaeuden im Innenstadtbereich
-- [ ] **Tag 14 morgens**: Bordstein-Textur verfeinern (helle Oberkante, dunkler Fuss)
+- [x] **Tag 14 morgens**: Bordstein-Textur verfeinern (helle Oberkante, dunkler Fuss) (2026-12-29 22:00, Strassen-3D v1, V1 Lichtbordstein)
 - [ ] **Tag 14 abends**: Gullys und Kanalisation-Deckel auf Strassen
 
 ## Woche 3 - Beleuchtung und Tag/Nacht (12.01 - 18.01)

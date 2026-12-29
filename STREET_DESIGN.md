@@ -252,6 +252,9 @@ Stil wie der existierende Gebaeude-Schatten), aber sofortige
 und harmoniert mit der bereits gewaehlten Sonnenrichtung der
 Gebaeude. Jeder weitere Effekt wirkt danach glaubwuerdiger, weil das
 Grund-Relief steht.
+[x] UMGESETZT (Strassen-3D v1, Commit folgt am Ende dieses Laufs).
+    Shadow-Pass vor Bordstein/Asphalt, (+3,+4) Shift, alpha 0.28,
+    width+2. Screenshot: `research/screenshots/2026-12-29_strassen-3d-v1_zentrum.jpg`.
 
 ### E2 (danach): V1 - Bordstein mit Lichtrichtung
 Grund: Nutzt das selbe Sonnen-Modell wie der neue Schatten und wie die
@@ -260,6 +263,9 @@ Bordsteinlinien eine echte Kante mit Hell/Dunkel - das ist der
 klassische GTA-2-Trick. Aufwand mittel (Normalen pro Segment), aber
 nachdem wir im Buildings-Rendering schon fast identische Logik haben
 (nx/ny-Check in index.html:1072-1077), ist das Pattern bekannt.
+[x] UMGESETZT (Strassen-3D v1). `drawLitCurb` pro Segment: hell
+    (0xa89880) auf NW-Normal-Seite, dunkel (0x1e1a14) auf SE-Normal-
+    Seite, darunter eine dunkle Grundlinie gegen Kurven-Luecken.
 
 ### E3 (zuletzt, wenn Zeit): V5 - Fahrbahnmarkierungen offensiver
 Grund: Reiner Parameter-Umbau (Schwellen senken, Alpha erhoehen,
@@ -267,6 +273,10 @@ optional Doppel-Mittelline). Minimal-invasiv, liefert aber den letzten
 Punch, damit die Hauptstrassen sichtbar als "Fahrbahnen" lesbar sind.
 Sollte am Ende kommen, weil V8+V1 die Markierungen hervortreten
 lassen muessen, bevor man sie heller dreht - sonst wirkt es nur grell.
+[x] UMGESETZT (Strassen-3D v1). Mittellinie jetzt ab width>=8 (statt
+    9), alpha 0.85 (statt 0.7). Seitenlinien ab width>=7 (statt 10),
+    alpha 0.5 (statt 0.3). Bei width>=11 Doppel-Mittellinie via neuer
+    `drawDoubleDashedLine` (2 px Querversatz).
 
 Nicht in die Top 3: V4 (schoen, aber Perf-Risiko ohne RenderTexture-
 Cache), V6/V7 (nur lokal spuerbar), V2 (bei echter Top-down-Kamera zu

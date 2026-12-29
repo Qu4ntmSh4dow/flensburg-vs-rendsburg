@@ -960,9 +960,20 @@
 
                 const color = isMajor ? pal.road : pal.roadMinor;
 
-                // Bordstein (helle Kante)
-                this.roadLayer.lineStyle(width + 2, 0x5a5048, 1);
+                // V8: Strassen-Schatten in Suedost-Richtung (Hochrelief-Effekt).
+                // Sonne von NW -> Schatten nach SE, passend zu Gebaeude-Schatten.
+                const shadowShiftX = 3, shadowShiftY = 4;
+                this.roadLayer.lineStyle(width + 2, 0x000000, 0.28);
+                this.roadLayer.beginPath();
+                this.roadLayer.moveTo(pts[0].x + shadowShiftX, pts[0].y + shadowShiftY);
+                pts.slice(1).forEach(p => this.roadLayer.lineTo(p.x + shadowShiftX, p.y + shadowShiftY));
+                this.roadLayer.strokePath();
+
+                // V1: Bordstein mit Lichtrichtung (hell auf NW-Seite, dunkel auf SE-Seite).
+                // Zuerst eine duenne Grundlinie, damit Kurven keine Luecken zeigen.
+                this.roadLayer.lineStyle(width + 2, 0x4a4238, 1);
                 this.strokePolyline(this.roadLayer, pts);
+                this.drawLitCurb(this.roadLayer, pts, width);
 
                 // Asphalt
                 this.roadLayer.lineStyle(width, color, 1);
@@ -972,13 +983,17 @@
                 this.roadLayer.lineStyle(Math.max(1, width - 4), this.varyColor(color, 15), 0.5);
                 this.strokePolyline(this.roadLayer, pts);
 
-                // Mittellinie: gestrichelt, nur bei breiten Strassen
-                if (width >= 9) {
-                    this.drawDashedLine(this.roadLayer, pts, 1, 0xf0d040, 0.7, 8, 6);
+                // V5: Fahrbahnmarkierungen offensiver.
+                // Doppel-Mittellinie bei grossen Strassen (width>=11), sonst
+                // einfache Mittellinie ab width>=8 (statt 9) mit hoeherer Alpha.
+                if (width >= 11) {
+                    this.drawDoubleDashedLine(this.roadLayer, pts, 1, 0xf0d040, 0.85, 8, 6, 1.5);
+                } else if (width >= 8) {
+                    this.drawDashedLine(this.roadLayer, pts, 1, 0xf0d040, 0.85, 8, 6);
                 }
-                // Weisse Seitenlinien bei groesseren Strassen
-                if (width >= 10) {
-                    this.drawDashedLine(this.roadLayer, pts, 1, 0xd0d0d0, 0.3, 12, 4);
+                // Weisse Seitenlinien schon ab width>=7 (statt 10), alpha 0.5 (statt 0.3)
+                if (width >= 7) {
+                    this.drawDashedLine(this.roadLayer, pts, 1, 0xd8d8d8, 0.5, 12, 4);
                 }
             });
 
@@ -2063,6 +2078,70 @@
                     gfx.lineTo(pts[i-1].x + ux * end,   pts[i-1].y + uy * end);
                     gfx.strokePath();
                 }
+            }
+        }
+
+        // V5: Zwei parallele gestrichelte Linien quer zur Fahrtrichtung versetzt.
+        drawDoubleDashedLine(gfx, pts, lineWidth, color, alpha, dashLen, gapLen, offset) {
+            gfx.lineStyle(lineWidth, color, alpha);
+            for (let i = 1; i < pts.length; i++) {
+                const dx = pts[i].x - pts[i-1].x;
+                const dy = pts[i].y - pts[i-1].y;
+                const segLen = Math.hypot(dx, dy);
+                if (segLen < 0.1) continue;
+                const ux = dx / segLen, uy = dy / segLen;
+                const nx = -uy, ny = ux;
+                const steps = Math.floor(segLen / (dashLen + gapLen));
+                for (let s = 0; s < steps; s++) {
+                    const start = s * (dashLen + gapLen);
+                    const end = start + dashLen;
+                    for (const sign of [-1, 1]) {
+                        const ox = nx * offset * sign;
+                        const oy = ny * offset * sign;
+                        gfx.beginPath();
+                        gfx.moveTo(pts[i-1].x + ux * start + ox, pts[i-1].y + uy * start + oy);
+                        gfx.lineTo(pts[i-1].x + ux * end + ox,   pts[i-1].y + uy * end + oy);
+                        gfx.strokePath();
+                    }
+                }
+            }
+        }
+
+        // V1: Zeichnet pro Segment zwei Rand-Linien parallel zur Strasse:
+        // hell auf der NW-Seite (Sonnenseite), dunkel auf der SE-Seite.
+        drawLitCurb(gfx, pts, width) {
+            const bright = 0xa89880;
+            const dark   = 0x1e1a14;
+            const halfW  = width / 2 + 0.5;
+            for (let i = 1; i < pts.length; i++) {
+                const p1 = pts[i-1];
+                const p2 = pts[i];
+                const dx = p2.x - p1.x;
+                const dy = p2.y - p1.y;
+                const len = Math.hypot(dx, dy);
+                if (len < 0.1) continue;
+                // Normale (perpendikular zur Segmentrichtung)
+                let nx = -dy / len;
+                let ny = dx / len;
+                // Dark side zeigt nach Suedosten (nx+ny > 0). Bright-Seite ist die Gegenseite.
+                let brightNx, brightNy, darkNx, darkNy;
+                if (nx + ny > 0) {
+                    darkNx = nx;   darkNy = ny;
+                    brightNx = -nx; brightNy = -ny;
+                } else {
+                    darkNx = -nx;  darkNy = -ny;
+                    brightNx = nx;  brightNy = ny;
+                }
+                gfx.lineStyle(2, bright, 0.85);
+                gfx.beginPath();
+                gfx.moveTo(p1.x + brightNx * halfW, p1.y + brightNy * halfW);
+                gfx.lineTo(p2.x + brightNx * halfW, p2.y + brightNy * halfW);
+                gfx.strokePath();
+                gfx.lineStyle(2, dark, 0.9);
+                gfx.beginPath();
+                gfx.moveTo(p1.x + darkNx * halfW, p1.y + darkNy * halfW);
+                gfx.lineTo(p2.x + darkNx * halfW, p2.y + darkNy * halfW);
+                gfx.strokePath();
             }
         }
 
