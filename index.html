@@ -70,7 +70,7 @@
 </head>
 <body>
     <h1>Flensburg vs. Rendsburg - Foerde-Krieg</h1>
-    <div class="subtitle">v0.9 Massstab korrigiert - Welt 2.2x groesser, Spieler schlanker, Zoom 3.0</div>
+    <div class="subtitle">v1.0 Satelliten-Look + Exe-Jahrmarkt + bessere Landmark-Schilder</div>
     <div id="game-container"></div>
     <div class="controls">
         <strong>Steuerung:</strong>
@@ -99,7 +99,9 @@
     const PLAYER_SPEED = 320;   // auf groessere Welt skaliert
     const PLAYER_SPRINT = 620;
     const PLAYER_SCALE = 0.7;   // Spieler-Sprite leicht verkleinern (von 20x28 auf 14x20)
-    const CAMERA_ZOOM = 3.0;    // Zoom hoch fuer GTA-Feel, Spieler trotzdem klein wegen WORLD_SCALE
+    const CAMERA_ZOOM = 2.6;    // Mehr Welt sichtbar fuer Orientierung, Spieler bleibt gross
+    const MARKT_LAT = 54.7795;  // Exerzierplatz / Exe Katharinenstrasse (echter Jahrmarktplatz)
+    const MARKT_LON = 9.4261;
     const ACCEL = 0.18;      // 0 = kein movement, 1 = harter Snap. 0.18 = smooth
     const DECEL = 0.22;      // Abbremsen etwas schneller als Beschleunigen
     const MINIMAP_W = 240;    // Minimap-Breite
@@ -113,15 +115,18 @@
         center: { lat: 54.7900, lon: 9.4380 },
         bbox: { s: 54.7620, w: 9.4100, n: 54.8160, e: 9.4620 },
         palette: {
-            sky:       0x2a3844,
-            ground:    0x3a4428,
-            road:      0x1c1c1e,
-            roadMinor: 0x3a342a,
-            building:  0x7a3828,
-            buildingRoof: 0x4a1a0a,
-            water:     0x1a3a5a,
-            park:      0x2a5a1a,
-            landmark:  0xf0d05a
+            // Satelliten-Tag-Look: Flensburg wirkt wie aus der Luft
+            sky:       0x9ac6e0,  // Himmel hellblau (Hintergrund)
+            ground:    0x7ca040,  // Rasen satt grün (Satellit-Mittelgrün)
+            road:      0x3a3a42,  // Asphalt anthrazit
+            roadMinor: 0x7a7868,  // Nebenstrasse hellgrau-Beton
+            building:  0xb85838,  // Flensburger Backstein-Rot
+            buildingRoof: 0x6a2810,  // Terrakotta-Dach dunkelrot
+            water:     0x3a7ca8,  // Foerde-Blau (Fjord-tuerkis)
+            park:      0x4a8028,  // Park dunkleres Gruen
+            landmark:  0xffe060,  // Landmarks warmes Gold
+            marktZelt: 0xe24040,  // Jahrmarkt-Zelt-Rot
+            marktAkzent: 0xffdd44  // Jahrmarkt-Gelb
         },
         landmarks: [
             { name: 'Nordertor', lat: 54.7918, lon: 9.4318 },
@@ -148,15 +153,16 @@
         center: { lat: 54.3043, lon: 9.6639 },
         bbox: { s: 54.2850, w: 9.6400, n: 54.3200, e: 9.6900 },
         palette: {
-            sky:       0x2a3828,
-            ground:    0x38402a,
-            road:      0x1a1a1c,
-            roadMinor: 0x383028,
-            building:  0x4a5a7a,
-            buildingRoof: 0x1a2a4a,
-            water:     0x1a4068,
-            park:      0x2a5a1a,
-            landmark:  0xd4b040
+            // Satelliten-Tag-Look: Rendsburg ist mehr Fachwerk-beige am Kanal
+            sky:       0x9ac6e0,
+            ground:    0x74983a,
+            road:      0x3a3a42,
+            roadMinor: 0x7a7868,
+            building:  0xc0a070,  // Fachwerk-beige dominiert
+            buildingRoof: 0x6a4030,  // Dunkelbraunes Dach
+            water:     0x2a6ea0,  // Nord-Ostsee-Kanal tiefblau
+            park:      0x4a8028,
+            landmark:  0xf0d050
         },
         landmarks: [
             { name: 'Marienkirche', lat: 54.3053, lon: 9.6650 },
@@ -742,18 +748,22 @@
                 backgroundColor: '#000a', padding: { x: 4, y: 2 }
             }).setOrigin(0.5).setDepth(90);
 
-            // Landmark-Marker
+            // Landmark-Marker mit sichtbarem Schild
             city.landmarks.forEach(lm => {
                 const p = latLonToXY(lm.lat, lm.lon, city);
-                const marker = this.add.rectangle(p.x, p.y, 8, 8, city.palette.landmark);
-                marker.setStrokeStyle(2, 0x000000);
+                // Grosses goldenes Dreieck als Marker
+                const marker = this.add.triangle(p.x, p.y, 0, 10, 10, -8, -10, -8, city.palette.landmark);
+                marker.setStrokeStyle(2, 0x1a1a1a);
                 marker.setDepth(80);
-                this.add.text(p.x, p.y - 12, lm.name, {
-                    fontSize: '10px', color: '#fff', fontFamily: 'Courier New',
-                    fontStyle: 'bold',
-                    backgroundColor: '#000a', padding: { x: 3, y: 1 }
-                }).setOrigin(0.5).setDepth(80);
+                // Beschriftung mit Schlagschatten fuer Lesbarkeit
+                this.add.text(p.x, p.y - 20, lm.name, {
+                    fontSize: '11px', color: '#ffffff', fontFamily: 'Arial Black, Arial',
+                    fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
+                }).setOrigin(0.5).setDepth(85);
             });
+
+            // Wochentag-System: Jahrmarkt auf der Exe an Wochenenden
+            this.spawnJahrmarktIfOpen(city);
 
             // Eingaben
             this.cursors = this.input.keyboard.createCursorKeys();
@@ -1315,6 +1325,102 @@
             if (pts.length < 3) return false;
             const first = pts[0], last = pts[pts.length - 1];
             return Math.abs(first.x - last.x) < 1 && Math.abs(first.y - last.y) < 1;
+        }
+
+        spawnJahrmarktIfOpen(city) {
+            // Flensburger Volksfest (Jahrmarkt) auf der Exe:
+            // Platz ist immer da, Buden und Fahrgeschaefte nur Fr/Sa/So.
+            if (city.name !== 'FLENSBURG') return;
+            const center = latLonToXY(MARKT_LAT, MARKT_LON, city);
+            const pal = city.palette;
+
+            // Boden-Markierung: grosser heller Platz (immer sichtbar)
+            this.add.rectangle(center.x, center.y, 180, 120, 0xa89870, 0.85)
+                .setDepth(5)
+                .setStrokeStyle(2, 0x6a5848);
+
+            const d = new Date();
+            const day = d.getDay();  // 0=So, 5=Fr, 6=Sa
+            const isWeekend = (day === 0 || day === 5 || day === 6);
+            const wochentag = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][day];
+
+            if (!isWeekend) {
+                // Platz leer, Schild mit Infotext
+                this.add.text(center.x, center.y - 75, 'EXE - Jahrmarktplatz',
+                    { fontSize: '14px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                      fontStyle: 'bold', stroke: '#000', strokeThickness: 3 }
+                ).setOrigin(0.5).setDepth(90);
+                const daysUntilFriday = (5 - day + 7) % 7;
+                const naechster = daysUntilFriday === 0 ? 'heute' :
+                                  daysUntilFriday === 1 ? 'morgen' : `in ${daysUntilFriday} Tagen`;
+                this.add.text(center.x, center.y, 'Naechster Jahrmarkt:\n' + naechster,
+                    { fontSize: '10px', color: '#ffffff', fontFamily: 'Arial',
+                      align: 'center', stroke: '#000', strokeThickness: 2 }
+                ).setOrigin(0.5).setDepth(90);
+                return;
+            }
+
+            // Riesenrad (links oben)
+            const wheelX = center.x - 70, wheelY = center.y - 35;
+            const wheel = this.add.circle(wheelX, wheelY, 22, 0xffffff, 0)
+                .setStrokeStyle(3, 0xffffff).setDepth(72);
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2;
+                const gondel = this.add.circle(
+                    wheelX + Math.cos(a) * 22,
+                    wheelY + Math.sin(a) * 22,
+                    4,
+                    (i % 2) ? pal.marktZelt : pal.marktAkzent, 1
+                ).setStrokeStyle(1, 0x000).setDepth(73);
+                // Speichen
+                this.add.line(wheelX, wheelY, 0, 0,
+                    Math.cos(a) * 22, Math.sin(a) * 22, 0x444444, 1)
+                    .setLineWidth(1).setDepth(71);
+            }
+            this.add.circle(wheelX, wheelY, 4, 0x3a2a1a, 1).setDepth(74);
+            // Standbein
+            this.add.rectangle(wheelX, wheelY + 28, 4, 24, 0x3a2a1a, 1).setDepth(70);
+
+            // Karussell (rechts)
+            const karX = center.x + 55, karY = center.y - 30;
+            this.add.circle(karX, karY, 18, pal.marktZelt, 1)
+                .setStrokeStyle(2, 0xffdd44).setDepth(72);
+            this.add.polygon(karX, karY - 14, [0,-10, 18,8, -18,8], pal.marktAkzent, 1)
+                .setStrokeStyle(1, 0x000).setDepth(73);
+            // Spitze
+            this.add.triangle(karX, karY - 24, 0, -8, 5, 0, -5, 0, 0xff4040)
+                .setDepth(74);
+
+            // Imbiss-Zelte (bunte Streifen)
+            const budeFarben = [0xe24040, 0x40a0e2, 0x40e040, 0xffdd44, 0xe040a0];
+            for (let i = 0; i < 10; i++) {
+                const bx = center.x - 60 + (i % 5) * 28;
+                const by = center.y + 25 + Math.floor(i / 5) * 24;
+                const fc = budeFarben[i % budeFarben.length];
+                // Zeltdach
+                this.add.triangle(bx, by - 8, 0, -8, 14, 4, -14, 4, fc, 1)
+                    .setStrokeStyle(1, 0x000).setDepth(72);
+                // Bude
+                this.add.rectangle(bx, by + 4, 24, 10, 0xd8c098, 1)
+                    .setStrokeStyle(1, 0x3a2a1a).setDepth(71);
+                // Vordach-Streifen
+                this.add.rectangle(bx, by - 2, 24, 3, fc, 1).setDepth(72);
+            }
+
+            // Jahrmarkt-Label gross drueber
+            this.add.text(center.x, center.y - 75, 'EXE-JAHRMARKT',
+                {
+                    fontSize: '16px', color: '#ffe060',
+                    fontFamily: 'Arial Black, Arial', fontStyle: 'bold',
+                    stroke: '#000', strokeThickness: 4
+                }
+            ).setOrigin(0.5).setDepth(90);
+
+            // Wochentag-Hinweis
+            this.add.text(center.x, center.y - 60, 'heute ' + wochentag + ' - GEOEFFNET', {
+                fontSize: '10px', color: '#ffee44', fontFamily: 'Arial Black, Arial',
+                stroke: '#000', strokeThickness: 2
+            }).setOrigin(0.5).setDepth(90);
         }
 
         findSafeSpawn(startXY) {
