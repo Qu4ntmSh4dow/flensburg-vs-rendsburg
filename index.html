@@ -784,6 +784,14 @@
                     }).setOrigin(0.5).setDepth(85);
                     return;
                 }
+                if (lm.name === 'Hochbruecke' && city.name === 'RENDSBURG') {
+                    this.drawHochbruecke(p.x, p.y);
+                    this.add.text(p.x, p.y - 122, lm.name, {
+                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
+                    }).setOrigin(0.5).setDepth(85);
+                    return;
+                }
                 // Grosses goldenes Dreieck als Marker
                 const marker = this.add.triangle(p.x, p.y, 0, 10, 10, -8, -10, -8, city.palette.landmark);
                 marker.setStrokeStyle(2, 0x1a1a1a);
@@ -3323,6 +3331,347 @@
             nav.setVisible(false);
             this.buildingColliders.add(nav);
             nav.body.setSize(navW, navD);
+        }
+
+        drawHochbruecke(cx, cy) {
+            // Hochbruecke Rendsburg (1913): Stahl-Fachwerk-Eisenbahnbruecke ueber
+            // den Nord-Ostsee-Kanal. Zwei massive A-Rahmen-Pylonen auf den Ufern,
+            // dazwischen Fachwerk-Deck mit 2 Gleisen, darunter die rote
+            // Schwebefaehre-Gondel. Orientierung: Deck Nord-Sued, Kanal E-W.
+            const g = this.buildingLayer;
+
+            // Palette - Stahl in mehreren Toenen, Rost, Beton, Gondel-Rot, Amber-Fenster
+            const steelDark  = 0x2a3844;
+            const steelMid   = 0x4a5868;
+            const steelHi    = 0x9cacbc;
+            const steelEdge  = 0x14202a;
+            const rust       = 0x8a4028;
+            const rivetDk    = 0x0a1014;
+            const cable      = 0x101418;
+            const rail       = 0x2a2420;
+            const railHi     = 0x807060;
+            const sleeper    = 0x5a3820;
+            const sleeperDk  = 0x2a1810;
+            const gondolaRed = 0xc83820;
+            const gondolaDk  = 0x5a1810;
+            const gondolaHi  = 0xf06838;
+            const winAmber   = 0xffd040;
+            const deckGrey   = 0x3a4048;
+            const deckLight  = 0x6a7078;
+            const concrete   = 0xa89d8e;
+            const concreteDk = 0x5a4a38;
+
+            // Grundmasse
+            const spanL  = 140;
+            const deckW  = 14;
+            const towH   = 72;
+            const towW   = 38;
+            const towGap = 70;
+            const towY1  = cy - towGap / 2;
+            const towY2  = cy + towGap / 2;
+            const towDx  = -0.35 * towH;
+            const towDy  = -1.0  * towH;
+            const trH    = 14;
+            const trDx   = -0.35 * trH;
+            const trDy   = -1.0  * trH;
+
+            // ---------- 1) BODEN-SCHATTEN (Deck + Turmbasen) ----------
+            g.fillStyle(0x000000, 0.45);
+            g.fillRect(cx - deckW / 2 + 4, cy - spanL / 2 + 5, deckW, spanL);
+            g.fillStyle(0x000000, 0.4);
+            g.fillRect(cx - towW / 2 + 4, towY1 - 4 + 5, towW, 9);
+            g.fillRect(cx - towW / 2 + 4, towY2 - 4 + 5, towW, 9);
+
+            // ---------- 2) APPROACH-VIADUKTE (kleine Pfeiler N + S) ----------
+            const pH = 26;
+            const pDx = -0.35 * pH, pDy = -1.0 * pH;
+            for (let side = -1; side <= 1; side += 2) {
+                for (let i = 1; i <= 3; i++) {
+                    const py = cy + side * (towGap / 2 + 10 + i * 12);
+                    // Betonbasis + Schatten
+                    g.fillStyle(0x000000, 0.35);
+                    g.fillRect(cx - 5 + 2, py - 3 + 3, 10, 6);
+                    g.fillStyle(concrete, 1);
+                    g.fillRect(cx - 5, py - 3, 10, 6);
+                    g.fillStyle(concreteDk, 1);
+                    g.fillRect(cx - 5, py + 1.5, 10, 1.5);
+                    // Stahl-Trapez nach oben (pseudo-3D)
+                    g.fillStyle(steelMid, 1);
+                    g.beginPath();
+                    g.moveTo(cx - 5, py - 3);
+                    g.lineTo(cx + 5, py - 3);
+                    g.lineTo(cx + 3 + pDx, py - 3 + pDy);
+                    g.lineTo(cx - 3 + pDx, py - 3 + pDy);
+                    g.closePath();
+                    g.fillPath();
+                    // Lichtkante links
+                    g.fillStyle(steelHi, 0.85);
+                    g.beginPath();
+                    g.moveTo(cx - 5, py - 3);
+                    g.lineTo(cx - 4.3, py - 3);
+                    g.lineTo(cx - 2.3 + pDx, py - 3 + pDy);
+                    g.lineTo(cx - 3 + pDx, py - 3 + pDy);
+                    g.closePath();
+                    g.fillPath();
+                    // Lattice-X-Muster
+                    g.lineStyle(0.5, steelEdge, 0.9);
+                    for (let k = 0; k < 5; k++) {
+                        const t1 = k / 5, t2 = (k + 1) / 5;
+                        const lfX1 = cx - 5 + ((cx - 3 + pDx) - (cx - 5)) * t1;
+                        const lfY1 = py - 3 + pDy * t1;
+                        const rfX1 = cx + 5 + ((cx + 3 + pDx) - (cx + 5)) * t1;
+                        const rfY1 = py - 3 + pDy * t1;
+                        const lfX2 = cx - 5 + ((cx - 3 + pDx) - (cx - 5)) * t2;
+                        const lfY2 = py - 3 + pDy * t2;
+                        const rfX2 = cx + 5 + ((cx + 3 + pDx) - (cx + 5)) * t2;
+                        const rfY2 = py - 3 + pDy * t2;
+                        g.lineBetween(lfX1, lfY1, rfX2, rfY2);
+                        g.lineBetween(rfX1, rfY1, lfX2, lfY2);
+                        // Horizontale Verstrebung
+                        g.lineStyle(0.55, steelDark, 1);
+                        g.lineBetween(lfX2, lfY2, rfX2, rfY2);
+                        g.lineStyle(0.5, steelEdge, 0.9);
+                    }
+                    // Oberer Abschluss
+                    g.fillStyle(steelDark, 1);
+                    g.fillRect(cx - 3 + pDx, py - 3 + pDy - 0.8, 6, 1.4);
+                    g.fillStyle(steelHi, 0.85);
+                    g.fillRect(cx - 3 + pDx, py - 3 + pDy - 0.8, 6, 0.4);
+                }
+            }
+
+            // ---------- 3) DECK (Hauptspannweite - Stahl-Deckplatte) ----------
+            g.fillStyle(deckGrey, 1);
+            g.fillRect(cx - deckW / 2, cy - spanL / 2, deckW, spanL);
+            g.fillStyle(deckLight, 1);
+            g.fillRect(cx - deckW / 2, cy - spanL / 2, 1.8, spanL);
+            g.fillStyle(steelEdge, 1);
+            g.fillRect(cx + deckW / 2 - 1.8, cy - spanL / 2, 1.8, spanL);
+            g.lineStyle(0.5, steelEdge, 0.7);
+            for (let y = -spanL / 2; y <= spanL / 2; y += 4) {
+                g.lineBetween(cx - deckW / 2, cy + y, cx + deckW / 2, cy + y);
+            }
+
+            // ---------- 4) HOLZSCHWELLEN quer + 4 SCHIENEN (2 Gleise) ----------
+            g.fillStyle(sleeper, 1);
+            for (let y = -spanL / 2 + 2; y <= spanL / 2 - 2; y += 3) {
+                g.fillRect(cx - deckW / 2 + 1, cy + y, deckW - 2, 1.5);
+            }
+            g.fillStyle(sleeperDk, 0.7);
+            for (let y = -spanL / 2 + 2; y <= spanL / 2 - 2; y += 3) {
+                g.fillRect(cx - deckW / 2 + 1, cy + y + 1.3, deckW - 2, 0.4);
+            }
+            const railOffsets = [-4.5, -2.0, 1.0, 3.5];
+            g.fillStyle(rail, 1);
+            railOffsets.forEach(rx => g.fillRect(cx + rx, cy - spanL / 2, 1.0, spanL));
+            g.fillStyle(railHi, 0.85);
+            railOffsets.forEach(rx => g.fillRect(cx + rx, cy - spanL / 2, 0.35, spanL));
+
+            // ---------- 5) SEITEN-FACHWERK (Trusses, pseudo-3D nach oben) ----------
+            for (let side = -1; side <= 1; side += 2) {
+                const sx = cx + side * (deckW / 2);
+                g.fillStyle(steelMid, 1);
+                g.beginPath();
+                g.moveTo(sx, cy - spanL / 2);
+                g.lineTo(sx + trDx, cy - spanL / 2 + trDy);
+                g.lineTo(sx + trDx, cy + spanL / 2 + trDy);
+                g.lineTo(sx, cy + spanL / 2);
+                g.closePath();
+                g.fillPath();
+                g.fillStyle(steelHi, 0.9);
+                g.fillRect(sx + trDx, cy - spanL / 2 + trDy, 1, spanL);
+                g.lineStyle(0.5, steelEdge, 0.9);
+                const latSteps = 28;
+                for (let i = 0; i < latSteps; i++) {
+                    const y1 = cy - spanL / 2 + (spanL / latSteps) * i;
+                    const y2 = cy - spanL / 2 + (spanL / latSteps) * (i + 1);
+                    g.lineBetween(sx, y1, sx + trDx, y2 + trDy);
+                    g.lineBetween(sx + trDx, y1 + trDy, sx, y2);
+                }
+                g.lineStyle(0.65, steelDark, 1);
+                for (let y = -spanL / 2; y <= spanL / 2; y += 10) {
+                    g.lineBetween(sx, cy + y, sx + trDx, cy + y + trDy);
+                }
+                g.lineStyle(0.75, steelEdge, 1);
+                g.beginPath();
+                g.moveTo(sx, cy - spanL / 2);
+                g.lineTo(sx + trDx, cy - spanL / 2 + trDy);
+                g.lineTo(sx + trDx, cy + spanL / 2 + trDy);
+                g.lineTo(sx, cy + spanL / 2);
+                g.strokePath();
+                g.fillStyle(rust, 0.4);
+                for (let r = 0; r < 7; r++) {
+                    const ry = cy - spanL / 2 + Math.random() * spanL;
+                    const rt = 0.2 + Math.random() * 0.6;
+                    g.fillRect(sx + trDx * rt, ry + trDy * rt, 1.6, 1.2);
+                }
+                g.fillStyle(rivetDk, 1);
+                for (let y = -spanL / 2; y <= spanL / 2; y += 10) {
+                    g.fillCircle(sx + trDx * 0.5, cy + y + trDy * 0.5, 0.4);
+                    g.fillCircle(sx + trDx * 0.5, cy + y + trDy * 0.5 + 3, 0.35);
+                }
+            }
+
+            // ---------- 6) TUERME (A-Rahmen-Pylonen, 2 Ufer) ----------
+            for (let tIdx = 0; tIdx < 2; tIdx++) {
+                const ty = tIdx === 0 ? towY1 : towY2;
+                g.fillStyle(concrete, 1);
+                g.fillRect(cx - towW / 2 - 2, ty - 5, towW + 4, 10);
+                g.fillStyle(concreteDk, 1);
+                g.fillRect(cx - towW / 2 - 2, ty + 3, towW + 4, 2);
+                for (let k = 0; k < 2; k++) {
+                    const sign = k === 0 ? -1 : 1;
+                    const footXo = cx + sign * (towW / 2 - 1);
+                    const footXi = cx + sign * (towW / 2 - 4);
+                    const topXi  = cx + sign * 2 + towDx;
+                    const topXo  = cx + sign * 3 + towDx;
+                    // Vorderflaeche des schraegen Pfostens
+                    g.fillStyle(steelMid, 1);
+                    g.beginPath();
+                    g.moveTo(footXi, ty - 3);
+                    g.lineTo(footXo, ty - 3);
+                    g.lineTo(topXo, ty + towDy);
+                    g.lineTo(topXi, ty + towDy);
+                    g.closePath();
+                    g.fillPath();
+                    // Lichtkante (aussen)
+                    g.fillStyle(steelHi, 0.85);
+                    g.beginPath();
+                    g.moveTo(footXo, ty - 3);
+                    g.lineTo(footXo - sign * 0.7, ty - 3);
+                    g.lineTo(topXo - sign * 0.7, ty + towDy);
+                    g.lineTo(topXo, ty + towDy);
+                    g.closePath();
+                    g.fillPath();
+                    // Schatten-Kante (innen)
+                    g.fillStyle(steelEdge, 0.75);
+                    g.beginPath();
+                    g.moveTo(footXi, ty - 3);
+                    g.lineTo(footXi + sign * 0.7, ty - 3);
+                    g.lineTo(topXi + sign * 0.7, ty + towDy);
+                    g.lineTo(topXi, ty + towDy);
+                    g.closePath();
+                    g.fillPath();
+                    // Lattice-X-Muster + horizontale Streben
+                    const steps = 12;
+                    for (let i = 0; i < steps; i++) {
+                        const t1 = i / steps, t2 = (i + 1) / steps;
+                        const li1x = footXi + (topXi - footXi) * t1;
+                        const li1y = ty - 3 + (ty + towDy - (ty - 3)) * t1;
+                        const lo1x = footXo + (topXo - footXo) * t1;
+                        const lo1y = ty - 3 + (ty + towDy - (ty - 3)) * t1;
+                        const li2x = footXi + (topXi - footXi) * t2;
+                        const li2y = ty - 3 + (ty + towDy - (ty - 3)) * t2;
+                        const lo2x = footXo + (topXo - footXo) * t2;
+                        const lo2y = ty - 3 + (ty + towDy - (ty - 3)) * t2;
+                        g.lineStyle(0.5, steelEdge, 0.95);
+                        g.lineBetween(li1x, li1y, lo2x, lo2y);
+                        g.lineBetween(lo1x, lo1y, li2x, li2y);
+                        g.lineStyle(0.6, steelDark, 1);
+                        g.lineBetween(li2x, li2y, lo2x, lo2y);
+                    }
+                    // Nieten an den Ecken
+                    g.fillStyle(rivetDk, 1);
+                    for (let i = 0; i <= steps; i++) {
+                        const t = i / steps;
+                        const lix = footXi + (topXi - footXi) * t;
+                        const liy = ty - 3 + (ty + towDy - (ty - 3)) * t;
+                        const lox = footXo + (topXo - footXo) * t;
+                        const loy = ty - 3 + (ty + towDy - (ty - 3)) * t;
+                        g.fillCircle(lix, liy, 0.4);
+                        g.fillCircle(lox, loy, 0.4);
+                    }
+                }
+                // Querstreben zwischen den beiden Pfosten
+                const hiY = ty + towDy;
+                const mdY = ty + towDy * 0.55;
+                const mdX = cx + towDx * 0.55;
+                const bdY = ty + towDy * 0.22;
+                const bdX = cx + towDx * 0.22;
+                // Obere Strebe
+                g.fillStyle(steelDark, 1);
+                g.fillRect(cx - 6 + towDx, hiY - 1, 12, 2.4);
+                g.fillStyle(steelHi, 0.85);
+                g.fillRect(cx - 6 + towDx, hiY - 1, 12, 0.6);
+                // Mitte-Strebe
+                g.fillStyle(steelDark, 1);
+                g.fillRect(mdX - towW / 2 * 0.72, mdY - 1, towW * 0.72, 2);
+                g.fillStyle(steelHi, 0.8);
+                g.fillRect(mdX - towW / 2 * 0.72, mdY - 1, towW * 0.72, 0.5);
+                // Unten-Strebe (nahe Deck-Hoehe)
+                g.fillStyle(steelDark, 1);
+                g.fillRect(bdX - towW / 2 * 0.92, bdY - 1, towW * 0.92, 2);
+                // X-Diagonalen in den Feldern zwischen den Streben
+                g.lineStyle(0.6, steelEdge, 0.95);
+                g.lineBetween(mdX - towW / 2 * 0.72, mdY, cx + 6 + towDx, hiY);
+                g.lineBetween(mdX + towW / 2 * 0.72, mdY, cx - 6 + towDx, hiY);
+                g.lineBetween(bdX - towW / 2 * 0.92, bdY, mdX + towW / 2 * 0.72, mdY);
+                g.lineBetween(bdX + towW / 2 * 0.92, bdY, mdX - towW / 2 * 0.72, mdY);
+                // A-Scheitel (Dreieck ganz oben)
+                g.fillStyle(steelMid, 1);
+                g.fillTriangle(
+                    cx - 4 + towDx, hiY - 1,
+                    cx + 4 + towDx, hiY - 1,
+                    cx + towDx, hiY - 6
+                );
+                g.fillStyle(steelHi, 0.9);
+                g.fillTriangle(
+                    cx - 2 + towDx, hiY - 1.5,
+                    cx + towDx, hiY - 5,
+                    cx - 0.5 + towDx, hiY - 2.5
+                );
+                g.lineStyle(0.5, steelEdge, 1);
+                g.strokeTriangle(
+                    cx - 4 + towDx, hiY - 1,
+                    cx + 4 + towDx, hiY - 1,
+                    cx + towDx, hiY - 6
+                );
+            }
+
+            // ---------- 7) SCHWEBEFAEHRE-GONDEL (unten am Deck, markant rot) ----------
+            const gx = cx, gy = cy + 2;
+            // 4 Trageseile
+            g.lineStyle(0.6, cable, 0.9);
+            g.lineBetween(cx - deckW / 2 + 2, cy - 5, gx - 11, gy + 3);
+            g.lineBetween(cx - deckW / 2 + 2, cy + 5, gx - 11, gy + 6);
+            g.lineBetween(cx + deckW / 2 - 2, cy - 5, gx + 11, gy + 3);
+            g.lineBetween(cx + deckW / 2 - 2, cy + 5, gx + 11, gy + 6);
+            // Gondel-Schatten
+            g.fillStyle(0x000000, 0.55);
+            g.fillRect(gx - 13 + 2, gy + 2, 26, 10);
+            // Gondel-Hauptkoerper
+            g.fillStyle(gondolaDk, 1);
+            g.fillRect(gx - 13, gy + 1, 26, 10);
+            g.fillStyle(gondolaRed, 1);
+            g.fillRect(gx - 13, gy + 1, 26, 7.5);
+            g.fillStyle(gondolaHi, 0.9);
+            g.fillRect(gx - 13, gy + 1, 26, 1.4);
+            g.fillStyle(gondolaDk, 1);
+            g.fillRect(gx - 13, gy + 8, 26, 1.5);
+            // Fenster-Reihe (5 Scheiben)
+            g.fillStyle(winAmber, 0.9);
+            for (let fx = 0; fx < 5; fx++) {
+                g.fillRect(gx - 11 + fx * 5, gy + 3, 3.4, 2);
+            }
+            g.lineStyle(0.35, 0x000000, 1);
+            for (let fx = 0; fx < 5; fx++) {
+                g.strokeRect(gx - 11 + fx * 5, gy + 3, 3.4, 2);
+            }
+            // Dach-Trennlinie + Umriss
+            g.lineStyle(0.4, gondolaDk, 1);
+            g.lineBetween(gx - 13, gy + 2.5, gx + 13, gy + 2.5);
+            g.lineStyle(0.7, 0x1a0404, 1);
+            g.strokeRect(gx - 13, gy + 1, 26, 10);
+
+            // ---------- 8) KOLLIDER (nur die Turmbasen) ----------
+            const col1 = this.add.rectangle(cx, towY1, towW + 4, 10);
+            col1.setVisible(false);
+            this.buildingColliders.add(col1);
+            col1.body.setSize(towW + 4, 10);
+            const col2 = this.add.rectangle(cx, towY2, towW + 4, 10);
+            col2.setVisible(false);
+            this.buildingColliders.add(col2);
+            col2.body.setSize(towW + 4, 10);
         }
 
         varyColor(base, amount) {
