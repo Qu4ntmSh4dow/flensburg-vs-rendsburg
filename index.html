@@ -70,13 +70,15 @@
 </head>
 <body>
     <h1>Flensburg vs. Rendsburg - Foerde-Krieg</h1>
-    <div class="subtitle">v0.4 GTA-Flensburg - Echte Karten, fahrende Autos, Bus</div>
+    <div class="subtitle">v0.5 GTA-Flensburg - Autos, Bus, E-Scooter, Fussgaenger, Zuhause</div>
     <div id="game-container"></div>
     <div class="controls">
         <strong>Steuerung:</strong>
-        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Pfeile = Laufen |
-        <kbd>Shift</kbd> = Sprinten |
-        <kbd>Leertaste</kbd> = Attacke (Laternen) |
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> = Laufen |
+        <kbd>Shift</kbd> = Sprint |
+        <kbd>Leer</kbd> = Attacke |
+        <kbd>F</kbd> = E-Scooter |
+        <kbd>H</kbd> = Nach Hause |
         <kbd>E</kbd> = Teleporter |
         <kbd>M</kbd> = Minimap
     </div>
@@ -243,6 +245,8 @@
             this.makeTeleporterSprite();
             this.makeTreeSprite();
             this.makeCarSprite();
+            this.makeScooterSprite();
+            this.makePedestrianSprite();
             this.makeShipSprite();
             this.makeLampSprite();
         }
@@ -379,27 +383,165 @@
         }
 
         makeCarSprite() {
-            const colors = [0xcc3030, 0x3050cc, 0xe0b020, 0xf0f0f0, 0x303030];
+            // GTA-2-Style Fahrzeuge in Pixel-Art, Draufsicht
+            // Sprite-Format: 24x14 (Nase rechts, Heck links)
+
+            const buildCar = (key, opts) => {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                const w = opts.width || 24;
+                const h = opts.height || 14;
+                const body = opts.body;
+                const roof = opts.roof;
+
+                // Reifen-Schatten links/rechts
+                g.fillStyle(0x000000, 0.35);
+                g.fillRect(0, h, w, 2);
+
+                // Reifen (sichtbar seitlich)
+                g.fillStyle(0x1a1a1a, 1);
+                g.fillRect(3, 0, 3, 2);
+                g.fillRect(3, h - 2, 3, 2);
+                g.fillRect(w - 6, 0, 3, 2);
+                g.fillRect(w - 6, h - 2, 3, 2);
+
+                // Karosserie
+                g.fillStyle(body, 1);
+                g.fillRect(1, 2, w - 2, h - 4);
+
+                // Front abgerundet
+                g.fillRect(w - 1, 3, 1, h - 6);
+                g.fillRect(0, 3, 1, h - 6);
+
+                // Dach
+                g.fillStyle(roof, 1);
+                g.fillRect(6, 3, w - 12, h - 6);
+
+                // Fenster (Windschutzscheibe + Heckscheibe)
+                g.fillStyle(0x6a94a8, 1);
+                g.fillRect(w - 8, 4, 2, h - 8);  // Frontscheibe
+                g.fillRect(5, 4, 2, h - 8);      // Heckscheibe
+
+                // Seitenfenster
+                g.fillStyle(0x8ab4c8, 1);
+                g.fillRect(7, 4, w - 14, 1);
+                g.fillRect(7, h - 5, w - 14, 1);
+
+                // Scheinwerfer vorn
+                g.fillStyle(0xfff0a0, 1);
+                g.fillRect(w - 1, 3, 1, 2);
+                g.fillRect(w - 1, h - 5, 1, 2);
+                // Blendlicht
+                g.fillStyle(0xffffff, 0.4);
+                g.fillRect(w - 2, 4, 1, 1);
+                g.fillRect(w - 2, h - 5, 1, 1);
+
+                // Ruecklichter
+                g.fillStyle(0xff3030, 1);
+                g.fillRect(0, 3, 1, 2);
+                g.fillRect(0, h - 5, 1, 2);
+
+                // Mittellinie Dach (Trennung)
+                g.fillStyle(Phaser.Display.Color.IntegerToColor(roof).darken(20).color, 1);
+                g.fillRect(6, h/2 - 1, w - 12, 1);
+
+                // Antenne / Extras
+                if (opts.lightBar) {
+                    // Polizei-Lichtleiste
+                    g.fillStyle(0x3050ff, 1);
+                    g.fillRect(w/2 - 2, 5, 2, 1);
+                    g.fillStyle(0xff3030, 1);
+                    g.fillRect(w/2, 5, 2, 1);
+                }
+                if (opts.taxiSign) {
+                    // Taxi-Schild
+                    g.fillStyle(0x1a1a1a, 1);
+                    g.fillRect(w/2 - 2, 5, 4, 2);
+                    g.fillStyle(0xffdd20, 1);
+                    g.fillRect(w/2 - 1, 5, 2, 1);
+                }
+
+                g.generateTexture(key, w, h + 2);
+                g.destroy();
+            };
+
+            // Zivilfahrzeuge
+            buildCar('car0', { body: 0xc02030, roof: 0x7a1020 });  // Rotes Auto
+            buildCar('car1', { body: 0x2050c0, roof: 0x103070 });  // Blaues Auto
+            buildCar('car2', { body: 0xe0b020, roof: 0xa07010, taxiSign: true });  // Taxi gelb
+            buildCar('car3', { body: 0xf0f0f0, roof: 0xa0a0a0 });  // Weiss
+            buildCar('car4', { body: 0x303030, roof: 0x1a1a1a });  // Schwarz
+
+            // Spezial-Fahrzeuge
+            buildCar('car5', { body: 0x2a4a9a, roof: 0xf0f0f0, lightBar: true });  // Polizei
+            buildCar('car6', { body: 0x7a9a3a, roof: 0x4a6a1a });  // Grüner Jeep-Look
+            buildCar('car7', { body: 0xd04020, roof: 0xf0f0f0, width: 30, height: 14 });  // Kleiner LKW
+        }
+
+        makeScooterSprite() {
+            // E-Scooter in Draufsicht, 10x18 Pixel
+            const colors = [
+                { body: 0xffcc10, text: 0x000000 },   // TIER gelb
+                { body: 0x20d060, text: 0xffffff },   // Lime gruen
+                { body: 0xd02060, text: 0xffffff },   // Voi rot
+                { body: 0x202020, text: 0xffffff }    // Bolt schwarz
+            ];
             colors.forEach((c, i) => {
                 const g = this.make.graphics({ x: 0, y: 0, add: false });
                 // Schatten
+                g.fillStyle(0x000000, 0.35);
+                g.fillEllipse(5, 17, 8, 2);
+                // Trittflaeche
+                g.fillStyle(c.body, 1);
+                g.fillRect(3, 5, 4, 11);
+                // Lenker vorne (horizontal)
+                g.fillStyle(0x1a1a1a, 1);
+                g.fillRect(1, 2, 8, 2);
+                // Lenkstange
+                g.fillRect(4, 3, 2, 3);
+                // Hinterrad
+                g.fillStyle(0x1a1a1a, 1);
+                g.fillRect(3, 14, 4, 3);
+                // Vorderrad (vorne)
+                g.fillRect(3, 4, 4, 2);
+                // Reflektor
+                g.fillStyle(c.text, 1);
+                g.fillRect(4, 10, 2, 1);
+                g.generateTexture('scooter' + i, 10, 20);
+                g.destroy();
+            });
+        }
+
+        makePedestrianSprite() {
+            // Fussgaenger in verschiedenen Farben (12x16 Pixel)
+            const outfits = [
+                { body: 0xc02040, hair: 0x3a2a1a },
+                { body: 0x206080, hair: 0x1a1a1a },
+                { body: 0x50a070, hair: 0x806030 },
+                { body: 0xa05020, hair: 0x4a2a1a },
+                { body: 0x8030a0, hair: 0x202020 }
+            ];
+            outfits.forEach((o, i) => {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
                 g.fillStyle(0x000000, 0.3);
-                g.fillRect(2, 16, 16, 2);
-                // Karosserie
-                g.fillStyle(c, 1);
-                g.fillRect(2, 2, 16, 14);
-                // Dach dunkler
-                g.fillStyle(Phaser.Display.Color.IntegerToColor(c).darken(20).color, 1);
-                g.fillRect(3, 5, 14, 9);
-                // Windschutzscheibe
-                g.fillStyle(0x7090a0, 1);
-                g.fillRect(4, 3, 12, 3);
-                g.fillRect(4, 13, 12, 2);
-                // Scheinwerfer
-                g.fillStyle(0xffff80, 1);
-                g.fillRect(2, 3, 1, 2);
-                g.fillRect(17, 3, 1, 2);
-                g.generateTexture('car' + i, 20, 18);
+                g.fillEllipse(6, 15, 8, 2);
+                // Beine
+                g.fillStyle(0x2a2a3a, 1);
+                g.fillRect(4, 11, 2, 3);
+                g.fillRect(6, 11, 2, 3);
+                // Koerper
+                g.fillStyle(o.body, 1);
+                g.fillRect(3, 6, 6, 6);
+                // Kopf
+                g.fillStyle(0xf5c89b, 1);
+                g.fillRect(4, 1, 4, 5);
+                // Haare
+                g.fillStyle(o.hair, 1);
+                g.fillRect(4, 1, 4, 2);
+                // Arme
+                g.fillStyle(o.body, 1);
+                g.fillRect(2, 7, 1, 4);
+                g.fillRect(9, 7, 1, 4);
+                g.generateTexture('ped' + i, 12, 16);
                 g.destroy();
             });
         }
@@ -554,9 +696,9 @@
             this.player = this.physics.add.sprite(startXY.x, startXY.y, 'player_down');
             this.player.setCollideWorldBounds(true);
             this.player.setDepth(100);
-            // Kleinere Hitbox als das Sprite, damit man durch enge Gassen passt
-            this.player.body.setSize(10, 10);
-            this.player.body.setOffset(5, 15);
+            // Sehr schlanke Hitbox: Spieler ist nur 6x6 effektiv
+            this.player.body.setSize(6, 6);
+            this.player.body.setOffset(7, 18);
             this.playerFacing = 'down';
 
             // Kollisionen Spieler <-> Gebaeude (hart)
@@ -613,6 +755,10 @@
             this.minimapKey  = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.M);
             this.shiftKey    = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
             this.attackKey   = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+            this.homeKey     = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.H);
+            this.scooterKey  = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F);
+            this.onScooter = false;
+            this.scooterSprite = null;
             // Lokaler Score-Text
             this.scoreTextLocal = this.add.text(16, 48, '', {
                 fontSize: '14px', color: '#ffd040', fontFamily: 'Courier New',
@@ -877,16 +1023,21 @@
                     }
                 }
 
-                // Kollider: AABB leicht verkleinert, damit enge Gassen passierbar bleiben
-                const shrink = 0.9;
-                const cw = bw * shrink;
-                const ch = bh * shrink;
+                // Kollider: AABB deutlich verkleinert (70% des bbox),
+                // damit alle Strassen und Gassen tatsaechlich passierbar sind.
+                // Sehr grosse Gebaeude zerlegen wir spaeter in mehrere Rechtecke.
+                const shrink = 0.7;
+                const cw = Math.max(4, bw * shrink);
+                const ch = Math.max(4, bh * shrink);
                 const cx = (bounds.minX + bounds.maxX) / 2;
                 const cy = (bounds.minY + bounds.maxY) / 2;
-                const collider = this.add.rectangle(cx, cy, cw, ch);
-                collider.setVisible(false);
-                this.buildingColliders.add(collider);
-                collider.body.setSize(cw, ch);
+                // Nur Gebaeude mit sinnvoller Groesse colliden lassen (keine Mini-Dachflaechen)
+                if (bw > 8 && bh > 8) {
+                    const collider = this.add.rectangle(cx, cy, cw, ch);
+                    collider.setVisible(false);
+                    this.buildingColliders.add(collider);
+                    collider.body.setSize(cw, ch);
+                }
             });
 
             // Baeume entlang von Fussgaengerwegen und in Parks platzieren
@@ -909,20 +1060,26 @@
             // Fahrende Autos auf Strassen (GTA-Style)
             this.cars = [];
             const drivable = highways.filter(w => ['primary','secondary','tertiary','residential','unclassified','service'].includes(w.tags.highway));
-            // Max 30 Autos
-            const carTargetCount = Math.min(30, drivable.length);
+            // 50 fahrende Autos, 8 Typen
+            const carTargetCount = Math.min(50, drivable.length);
             for (let i = 0; i < carTargetCount; i++) {
                 const w = drivable[Math.floor(Math.random() * drivable.length)];
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
                 if (pts.length < 2) continue;
                 const startIdx = Math.floor(Math.random() * (pts.length - 1));
-                const car = this.add.image(pts[startIdx].x, pts[startIdx].y, 'car' + (i % 5));
+                const typeIdx = Math.floor(Math.random() * 8);
+                const car = this.add.image(pts[startIdx].x, pts[startIdx].y, 'car' + typeIdx);
                 car.setDepth(45);
                 car.pathPts = pts;
                 car.pathIdx = startIdx;
                 car.pathT = 0;
-                car.speed = 0.6 + Math.random() * 0.8;
+                // Polizei und Sportwagen schneller, LKW langsamer
+                let speed = 0.6 + Math.random() * 0.8;
+                if (typeIdx === 5) speed = 1.3 + Math.random() * 0.5;  // Polizei
+                if (typeIdx === 7) speed = 0.4 + Math.random() * 0.3;  // LKW
+                car.speed = speed;
                 car.direction = Math.random() < 0.5 ? 1 : -1;
+                car.isPolice = typeIdx === 5;
                 this.cars.push(car);
                 this.decorLayer.add(car);
             }
@@ -971,6 +1128,69 @@
                 bus.isBus = true;
                 this.cars.push(bus);
                 this.decorLayer.add(bus);
+            }
+
+            // E-Scooter verstreut an Strassen
+            this.scooters = [];
+            const scooterTargetCount = Math.min(35, drivable.length);
+            for (let i = 0; i < scooterTargetCount; i++) {
+                const w = drivable[Math.floor(Math.random() * drivable.length)];
+                const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
+                if (pts.length < 2) continue;
+                const pIdx = Math.floor(Math.random() * pts.length);
+                const offset = (Math.random() - 0.5) * 20;
+                const dx = (pts[Math.min(pIdx+1, pts.length-1)].x - pts[Math.max(pIdx-1, 0)].x);
+                const dy = (pts[Math.min(pIdx+1, pts.length-1)].y - pts[Math.max(pIdx-1, 0)].y);
+                const len = Math.hypot(dx, dy) || 1;
+                const sx = pts[pIdx].x + (-dy / len) * offset;
+                const sy = pts[pIdx].y + ( dx / len) * offset;
+                if (this.isInBuildingCollider(sx, sy)) continue;
+                const scooter = this.physics.add.staticSprite(sx, sy, 'scooter' + (i % 4));
+                scooter.setDepth(50);
+                scooter.setRotation(Math.random() * Math.PI * 2);
+                scooter.available = true;
+                this.scooters.push(scooter);
+            }
+
+            // Fussgaenger
+            this.peds = [];
+            const pedTargetCount = 45;
+            for (let i = 0; i < pedTargetCount; i++) {
+                const w = drivable[Math.floor(Math.random() * drivable.length)];
+                const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
+                if (pts.length < 2) continue;
+                const pIdx = Math.floor(Math.random() * pts.length);
+                const offset = (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 6);
+                const dx = (pts[Math.min(pIdx+1, pts.length-1)].x - pts[Math.max(pIdx-1, 0)].x);
+                const dy = (pts[Math.min(pIdx+1, pts.length-1)].y - pts[Math.max(pIdx-1, 0)].y);
+                const len = Math.hypot(dx, dy) || 1;
+                const px = pts[pIdx].x + (-dy / len) * offset;
+                const py = pts[pIdx].y + ( dx / len) * offset;
+                if (this.isInBuildingCollider(px, py)) continue;
+                const ped = this.add.image(px, py, 'ped' + (i % 5));
+                ped.setDepth(55);
+                ped.vx = (Math.random() - 0.5) * 0.3;
+                ped.vy = (Math.random() - 0.5) * 0.3;
+                this.peds.push(ped);
+            }
+
+            // ZUHAUSE bei Friesische Str. 73 (ca. 54.7960, 9.4290)
+            const homeXY = latLonToXY(54.7960, 9.4290, city);
+            if (this.city.name === 'FLENSBURG') {
+                const home = this.add.rectangle(homeXY.x, homeXY.y, 24, 20, 0xff4080);
+                home.setStrokeStyle(2, 0xffffff);
+                home.setDepth(60);
+                this.tweens.add({
+                    targets: home,
+                    alpha: { from: 1, to: 0.6 },
+                    duration: 600, yoyo: true, repeat: -1
+                });
+                this.add.text(homeXY.x, homeXY.y - 18, 'ZUHAUSE\nFriesische 73', {
+                    fontSize: '9px', color: '#fff', fontFamily: 'Courier New',
+                    fontStyle: 'bold', align: 'center',
+                    backgroundColor: '#000d', padding: { x: 3, y: 1 }
+                }).setOrigin(0.5).setDepth(60);
+                this.homePos = homeXY;
             }
 
             // Zerstoerbare Laternen entlang Hauptstrassen
@@ -1137,6 +1357,7 @@
             const down  = this.cursors.down.isDown  || this.wasd.down.isDown;
             let speed = this.shiftKey.isDown ? PLAYER_SPRINT : PLAYER_SPEED;
             if (this.inWater) speed *= 0.4;
+            if (this.onScooter) speed *= 1.8;
 
             let vx = 0, vy = 0;
             if (left)  vx = -speed;
@@ -1197,9 +1418,42 @@
                 this.doAttack();
             }
 
+            // Home-Teleport
+            if (Phaser.Input.Keyboard.JustDown(this.homeKey) && this.homePos) {
+                this.cameras.main.flash(250, 255, 128, 64);
+                this.player.x = this.homePos.x;
+                this.player.y = this.homePos.y + 24;
+            }
+
+            // E-Scooter aufsteigen/absteigen
+            if (Phaser.Input.Keyboard.JustDown(this.scooterKey)) {
+                this.toggleScooter();
+            }
+
+            // Scooter bewegt sich mit Spieler (wenn drauf)
+            if (this.onScooter && this.scooterSprite) {
+                this.scooterSprite.x = this.player.x;
+                this.scooterSprite.y = this.player.y + 4;
+                if (vx !== 0 || vy !== 0) {
+                    this.scooterSprite.setRotation(Math.atan2(vy, vx));
+                }
+            }
+
             // Fahrende Autos und Bus
             if (this.cars) {
                 this.cars.forEach(c => this.updateCar(c, delta));
+            }
+
+            // Fussgaenger bewegen (zufaellige langsame Streune)
+            if (this.peds) {
+                this.peds.forEach(ped => {
+                    ped.x += ped.vx * (delta / 16.66);
+                    ped.y += ped.vy * (delta / 16.66);
+                    if (Math.random() < 0.01) {
+                        ped.vx = (Math.random() - 0.5) * 0.4;
+                        ped.vy = (Math.random() - 0.5) * 0.4;
+                    }
+                });
             }
 
             // Animierte Schiffe
@@ -1298,6 +1552,35 @@
         updateScoreLocal() {
             if (this.scoreTextLocal) {
                 this.scoreTextLocal.setText(`Zerstoert: ${GameState.score} | Laternen kaputt`);
+            }
+        }
+
+        toggleScooter() {
+            if (this.onScooter) {
+                // Absteigen: Scooter stehen lassen
+                this.scooterSprite.x = this.player.x + 8;
+                this.scooterSprite.y = this.player.y + 4;
+                this.scooterSprite.available = true;
+                this.onScooter = false;
+                this.scooterSprite = null;
+                return;
+            }
+            // Naechsten Scooter suchen
+            if (!this.scooters) return;
+            let best = null, bestDist = 35;
+            this.scooters.forEach(s => {
+                if (!s.available) return;
+                const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, s.x, s.y);
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = s;
+                }
+            });
+            if (best) {
+                best.available = false;
+                this.scooterSprite = best;
+                this.onScooter = true;
+                this.cameras.main.flash(120, 100, 255, 100);
             }
         }
 
