@@ -118,13 +118,15 @@ Referenzen: PlayCanvas (Townscaper-Browser), Quake-3-WebGL-Ports, Modern-Warfare
 
 ## Woche 6 - Python-Pipeline-Ausbau (02.02 - 08.02)
 
-- [ ] Hoehendaten aus SH-Open-Data (DGM) in build.py einbauen
-- [ ] Spritesheet-Generator (Pillow) fuer Fahrzeuge, NPCs, Props
+Pipeline liegt unter `pipeline/`. Erst `python pipeline/build.py` lokal ausfuehren, dann die erzeugten `data/*.json` committen, damit der Browser sie laedt.
+
+- [ ] Hoehendaten aus SH-Open-Data (DGM) in pipeline/build.py einbauen
+- [ ] Spritesheet-Generator (Pillow) fuer Fahrzeuge, NPCs, Props (pipeline/sprites.py)
 - [ ] Automatischer Landmark-Erkenner via Wikidata-Query
-- [ ] GeoJSON-Simplify fuer schnelleres Laden
+- [ ] GeoJSON-Simplify fuer schnelleres Laden (shapely.simplify)
 - [ ] Vector-Tile-System: Welt in Chunks laden, nur sichtbare rendern
 - [ ] GTFS-Realtime-Proxy in Python (fuer NAH.SH-Busse Live)
-- [ ] Noise-Generator (Pillow + numpy) fuer Fake-Satellitenbilder im Hintergrund
+- [ ] Noise-Generator (Pillow + numpy) fuer GTA-2-artige Pflasterstein-Texturen
 
 ## Woche 7 - Gameplay-Tiefe (09.02 - 15.02)
 
