@@ -24,7 +24,7 @@ Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeite
 ## Woche 1 - Gebaeude-Volumen und Landmarks (29.12.2026 - 04.01.2027)
 
 - [x] **Tag 1 (29.12 morgens)**: Pseudo-3D-Grundgeruest, Side-Walls, versetztes Dach (v0.7)
-- [ ] **Tag 1 (29.12 abends)**: Spezialrendering fuer Nordertor als 3D-Backsteintor mit Bogen und Spitzdach
+- [x] **Tag 1 (29.12 abends)**: Spezialrendering fuer Nordertor als 3D-Backsteintor mit Bogen und Spitzdach (2026-12-29 19:35)
 - [ ] **Tag 2 (30.12 morgens)**: Johanniskirche mit Turm und Spitze
 - [ ] **Tag 2 (30.12 abends)**: Rathaus Flensburg mit Giebelfassade, Uhr
 - [ ] **Tag 3 (31.12 morgens)**: Marienkirche Rendsburg als 3D-Backsteinbau
