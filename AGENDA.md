@@ -17,6 +17,8 @@ GTA 2 Retro-Online-Look, nur mit Flensburg und Rendsburg als Map.
 
 Jeder Build vergleicht sein Ergebnis gedanklich mit Screenshots von GTA 2 Residential/Downtown/Industrial. Wenn's wie GTA 5 aussieht, falsch. Wenn's wie Google Maps aussieht, falsch. Wenn's wie GTA 2 Flensburg aussieht, richtig.
 
+**DETAIL-REGEL**: Jeder Punkt der Agenda, der nicht explizit minimal verlangt wird, bringt mehr Pixel-Detail als die vorige Version. Keine platten Farbflaechen. Dachziegel sichtbar, Mauerwerk mit Fuge, Fenster-Rahmen, Schatten-Stufen. Wenn ein Rendering mit weniger als drei Farbvarianten derselben Flaeche auskommt, ist es zu platt - mehr Nuance rein.
+
 ---
 
 Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeiten strikt von oben nach unten. Wenn ein Tag-Thema fertig wird, abhaken und zum naechsten. Wenn ein Thema an einem Tag nicht ganz fertig wird, Unterpunkte im Backlog anlegen und am naechsten Tag weitermachen - die Agenda wartet.
