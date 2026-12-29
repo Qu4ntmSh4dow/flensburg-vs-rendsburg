@@ -1,0 +1,23 @@
+# Node (fuer spaeteren Vite-Build)
+node_modules/
+dist/
+build/
+.vite/
+*.log
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Temp
+*.tmp
+*.bak
+scratchpad/
+
+# Asset-Quellen (die rohen Datei-Formate, z.B. .ase/.aseprite werden eingecheckt, aber keine zufaelligen Exporte)
+assets/**/*.export.png
+assets/**/_wip/

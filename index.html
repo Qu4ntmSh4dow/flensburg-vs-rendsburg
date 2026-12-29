@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flensburg vs. Rendsburg - Foerde-Krieg</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0f;
+            color: #d0d0d0;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        h1 {
+            color: #e8c547;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 24px;
+            text-shadow: 2px 2px 0 #000;
+        }
+        .subtitle {
+            color: #888;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        #game-container {
+            border: 4px solid #e8c547;
+            box-shadow: 0 0 40px rgba(232, 197, 71, 0.3);
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+        .controls {
+            margin-top: 20px;
+            padding: 15px 25px;
+            background: #1a1a25;
+            border: 2px solid #333;
+            border-radius: 4px;
+            font-size: 13px;
+            max-width: 800px;
+            text-align: center;
+        }
+        .controls strong { color: #e8c547; }
+        .controls kbd {
+            background: #333;
+            padding: 2px 8px;
+            border-radius: 3px;
+            color: #e8c547;
+            font-weight: bold;
+            margin: 0 2px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Flensburg vs. Rendsburg - Foerde-Krieg</h1>
+    <div class="subtitle">v0.1 Prototyp - Graybox</div>
+    <div id="game-container"></div>
+    <div class="controls">
+        <strong>Steuerung:</strong>
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> oder Pfeiltasten = Laufen |
+        <kbd>Leertaste</kbd> = Attacke |
+        <kbd>E</kbd> = Teleporter benutzen
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+    <script>
+    // ============================================================
+    //  FOERDE-KRIEG - Flensburg vs. Rendsburg
+    //  v0.1 - Graybox Prototyp
+    // ============================================================
+
+    // ---------- Globale Konstanten ----------
+    const GAME_WIDTH = 800;
+    const GAME_HEIGHT = 600;
+    const TILE_SIZE = 32;
+    const PLAYER_SPEED = 160;
+
+    // Farbpalette (Platzhalter - spaeter echte Pixel-Art-Tiles)
+    const COLORS = {
+        FLENSBURG_SKY:     0x5d8aa8,  // Foerde-Blau
+        FLENSBURG_GROUND:  0x8b6f47,  // Pflaster
+        FLENSBURG_BUILD:   0xc0392b,  // Rot-Backstein
+        FLENSBURG_ACCENT:  0xe8c547,  // Flensburger Gelb
+        RENDSBURG_SKY:     0x6a8e5a,  // Kanal-Gruen
+        RENDSBURG_GROUND:  0x7a7a7a,  // Betongrau (Kanalhafen)
+        RENDSBURG_BUILD:   0x2c5aa0,  // Blau (Eisenbahnhochbruecke-Referenz)
+        RENDSBURG_ACCENT:  0xd4ac0d,  // Sand-Gelb
+        PLAYER:            0xf4f4f4,  // Weiss
+        ENEMY:             0xcc3333,  // Rot
+        DESTRUCTIBLE:      0x5a4a2a,  // Muelltonne / Kiste
+        TELEPORTER:        0xaa44ff,  // Lila-Portal
+        ROAD:              0x3a3a3a,
+        WATER:             0x3579a8
+    };
+
+    // ---------- Spiel-Zustand (global, einfach) ----------
+    const GameState = {
+        score: 0,
+        currentCity: 'flensburg',
+        flensburgDestroyed: 0,
+        rendsburgDestroyed: 0,
+        winTarget: 5
+    };
+
+    // ============================================================
+    //  BOOT-SZENE - laedt Assets (hier: Platzhalter-Grafik)
+    // ============================================================
+    class BootScene extends Phaser.Scene {
+        constructor() { super({ key: 'BootScene' }); }
+
+        preload() {
+            // Pixel-Sprites aus Code generieren (Graybox-Phase)
+            this.makeRect('player',       16, 20, COLORS.PLAYER);
+            this.makeRect('enemy',        16, 20, COLORS.ENEMY);
+            this.makeRect('destructible', 24, 24, COLORS.DESTRUCTIBLE);
+            this.makeRect('teleporter',   40, 40, COLORS.TELEPORTER);
+        }
+
+        makeRect(key, w, h, color) {
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            g.fillStyle(color, 1);
+            g.fillRect(0, 0, w, h);
+            // Dunkle Umrandung fuer Pixel-Optik
+            g.lineStyle(2, 0x000000, 1);
+            g.strokeRect(0, 0, w, h);
+            g.generateTexture(key, w, h);
+            g.destroy();
+        }
+
+        create() {
+            this.scene.start('FlensburgScene');
+            this.scene.launch('UIScene');
+        }
+    }
+
+    // ============================================================
+    //  BASIS-STADT-SZENE (Flensburg und Rendsburg erben davon)
+    // ============================================================
+    class CityScene extends Phaser.Scene {
+        constructor(key, config) {
+            super({ key });
+            this.cityKey = key;
+            this.config = config;
+        }
+
+        create() {
+            const { skyColor, groundColor, buildingColor, accentColor, cityName, landmarks } = this.config;
+
+            // Hintergrund (Himmel / Wasserfarbe)
+            this.cameras.main.setBackgroundColor(skyColor);
+
+            // Boden-Flaeche (einfache Rechtecke als Graybox)
+            this.add.rectangle(GAME_WIDTH/2, GAME_HEIGHT/2 + 50, GAME_WIDTH - 100, GAME_HEIGHT - 150, groundColor);
+
+            // Strassen (Kreuz durch die Stadt)
+            this.add.rectangle(GAME_WIDTH/2, GAME_HEIGHT/2 + 50, 80, GAME_HEIGHT - 150, COLORS.ROAD);
+            this.add.rectangle(GAME_WIDTH/2, GAME_HEIGHT/2 + 50, GAME_WIDTH - 100, 80, COLORS.ROAD);
+
+            // Wasser-Streifen am Rand (Flensburger Foerde / Rendsburger Kanal)
+            this.add.rectangle(GAME_WIDTH/2, 40, GAME_WIDTH, 60, COLORS.WATER);
+
+            // Gebaeude-Bloecke
+            this.spawnBuilding(120, 180, 140, 90, buildingColor);
+            this.spawnBuilding(680, 180, 140, 90, buildingColor);
+            this.spawnBuilding(120, 450, 140, 90, buildingColor);
+            this.spawnBuilding(680, 450, 140, 90, buildingColor);
+
+            // Stadt-Landmark (Highlight-Block)
+            this.landmark = this.add.rectangle(GAME_WIDTH/2, 150, 100, 60, accentColor);
+            this.add.text(GAME_WIDTH/2, 150, landmarks[0], {
+                fontSize: '11px', color: '#000', fontFamily: 'Courier New',
+                fontStyle: 'bold'
+            }).setOrigin(0.5);
+
+            // Stadt-Name oben links
+            this.add.text(16, 16, cityName, {
+                fontSize: '18px', color: '#fff', fontFamily: 'Courier New',
+                fontStyle: 'bold', backgroundColor: '#000', padding: { x: 8, y: 4 }
+            });
+
+            // Zerstoerbare Objekte (Muelltonnen, Kisten)
+            this.destructibles = this.physics.add.staticGroup();
+            const dPositions = [
+                [200, 300], [600, 300], [300, 450], [500, 450],
+                [250, 200], [550, 200], [400, 350]
+            ];
+            dPositions.forEach(([x, y]) => {
+                const d = this.destructibles.create(x, y, 'destructible');
+                d.setData('hp', 2);
+            });
+
+            // Teleporter (unten rechts)
+            this.teleporter = this.physics.add.staticSprite(GAME_WIDTH - 80, GAME_HEIGHT - 80, 'teleporter');
+            this.teleporter.setData('target', this.cityKey === 'FlensburgScene' ? 'RendsburgScene' : 'FlensburgScene');
+            // Teleporter-Glow-Effekt
+            this.tweens.add({
+                targets: this.teleporter,
+                scale: { from: 1, to: 1.15 },
+                duration: 600, yoyo: true, repeat: -1
+            });
+            this.add.text(GAME_WIDTH - 80, GAME_HEIGHT - 35, 'Portal (E)', {
+                fontSize: '10px', color: '#fff', fontFamily: 'Courier New'
+            }).setOrigin(0.5);
+
+            // Spieler
+            this.player = this.physics.add.sprite(GAME_WIDTH/2, GAME_HEIGHT - 120, 'player');
+            this.player.setCollideWorldBounds(true);
+            this.player.setData('isAttacking', false);
+
+            // Gegner (ein paar Patrouillen)
+            this.enemies = this.physics.add.group();
+            this.spawnEnemy(150, 350);
+            this.spawnEnemy(650, 350);
+            this.spawnEnemy(400, 250);
+
+            // Kollisionen
+            this.physics.add.collider(this.player, this.destructibles);
+            this.physics.add.collider(this.player, this.enemies, this.onPlayerHit, null, this);
+
+            // Eingaben
+            this.cursors = this.input.keyboard.createCursorKeys();
+            this.wasd = this.input.keyboard.addKeys({
+                up: Phaser.Input.Keyboard.KeyCodes.W,
+                down: Phaser.Input.Keyboard.KeyCodes.S,
+                left: Phaser.Input.Keyboard.KeyCodes.A,
+                right: Phaser.Input.Keyboard.KeyCodes.D
+            });
+            this.attackKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+            this.teleportKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
+
+            // Zerstoerungs-Zaehler
+            this.destructionText = this.add.text(GAME_WIDTH - 16, 16, '', {
+                fontSize: '14px', color: '#fff', fontFamily: 'Courier New',
+                backgroundColor: '#000', padding: { x: 8, y: 4 }
+            }).setOrigin(1, 0);
+            this.updateDestructionText();
+        }
+
+        spawnBuilding(x, y, w, h, color) {
+            const b = this.add.rectangle(x, y, w, h, color);
+            b.setStrokeStyle(2, 0x000000);
+            const wallBody = this.physics.add.existing(b, true);
+            return b;
+        }
+
+        spawnEnemy(x, y) {
+            const e = this.enemies.create(x, y, 'enemy');
+            e.setVelocity(
+                Phaser.Math.Between(-60, 60),
+                Phaser.Math.Between(-60, 60)
+            );
+            e.setBounce(1).setCollideWorldBounds(true);
+            e.setData('hp', 2);
+        }
+
+        update() {
+            if (!this.player.active) return;
+
+            // Bewegung
+            const left  = this.cursors.left.isDown  || this.wasd.left.isDown;
+            const right = this.cursors.right.isDown || this.wasd.right.isDown;
+            const up    = this.cursors.up.isDown    || this.wasd.up.isDown;
+            const down  = this.cursors.down.isDown  || this.wasd.down.isDown;
+
+            let vx = 0, vy = 0;
+            if (left)  vx = -PLAYER_SPEED;
+            if (right) vx =  PLAYER_SPEED;
+            if (up)    vy = -PLAYER_SPEED;
+            if (down)  vy =  PLAYER_SPEED;
+
+            this.player.setVelocity(vx, vy);
+
+            // Attacke
+            if (Phaser.Input.Keyboard.JustDown(this.attackKey)) {
+                this.doAttack();
+            }
+
+            // Teleport
+            if (Phaser.Input.Keyboard.JustDown(this.teleportKey)) {
+                const dist = Phaser.Math.Distance.Between(
+                    this.player.x, this.player.y,
+                    this.teleporter.x, this.teleporter.y
+                );
+                if (dist < 50) {
+                    this.doTeleport();
+                }
+            }
+        }
+
+        doAttack() {
+            const ax = this.player.x, ay = this.player.y;
+            const radius = 50;
+
+            // Attack-Visual
+            const slash = this.add.circle(ax, ay, radius, 0xffffff, 0.3);
+            this.tweens.add({
+                targets: slash, alpha: 0, scale: 1.5, duration: 200,
+                onComplete: () => slash.destroy()
+            });
+
+            // Treffer-Check auf zerstoerbare Objekte
+            this.destructibles.getChildren().forEach(d => {
+                if (!d.active) return;
+                const dist = Phaser.Math.Distance.Between(ax, ay, d.x, d.y);
+                if (dist < radius) {
+                    const hp = d.getData('hp') - 1;
+                    d.setData('hp', hp);
+                    this.cameras.main.shake(80, 0.005);
+                    if (hp <= 0) {
+                        this.onDestructibleDestroyed(d);
+                    } else {
+                        this.tweens.add({
+                            targets: d, alpha: 0.5, duration: 80, yoyo: true
+                        });
+                    }
+                }
+            });
+
+            // Treffer-Check auf Gegner
+            this.enemies.getChildren().forEach(e => {
+                if (!e.active) return;
+                const dist = Phaser.Math.Distance.Between(ax, ay, e.x, e.y);
+                if (dist < radius) {
+                    const hp = e.getData('hp') - 1;
+                    e.setData('hp', hp);
+                    if (hp <= 0) {
+                        this.showScorePopup(e.x, e.y, '+10');
+                        GameState.score += 10;
+                        e.destroy();
+                    } else {
+                        this.tweens.add({
+                            targets: e, tint: { from: 0xff0000, to: 0xffffff },
+                            duration: 150
+                        });
+                    }
+                }
+            });
+        }
+
+        onDestructibleDestroyed(d) {
+            // Explosions-Partikel (simple)
+            for (let i = 0; i < 8; i++) {
+                const p = this.add.rectangle(d.x, d.y, 4, 4, 0xffaa00);
+                const angle = (i / 8) * Math.PI * 2;
+                this.tweens.add({
+                    targets: p,
+                    x: d.x + Math.cos(angle) * 40,
+                    y: d.y + Math.sin(angle) * 40,
+                    alpha: 0, duration: 400,
+                    onComplete: () => p.destroy()
+                });
+            }
+            this.cameras.main.shake(120, 0.008);
+
+            const isFlensburg = this.cityKey === 'FlensburgScene';
+            // Zerstoerung zaehlt im GEGNERISCHEN Sinne:
+            // In Flensburg = der Rendsburger Spieler richtet Schaden an
+            // (Fuer Prototyp vereinfacht: alle Zerstoerungen gehen auf Score)
+            if (isFlensburg) {
+                GameState.flensburgDestroyed++;
+                this.showScorePopup(d.x, d.y, '+5 Flensburg');
+            } else {
+                GameState.rendsburgDestroyed++;
+                this.showScorePopup(d.x, d.y, '+5 Rendsburg');
+            }
+            GameState.score += 5;
+            d.destroy();
+            this.updateDestructionText();
+            this.checkWinCondition();
+        }
+
+        showScorePopup(x, y, text) {
+            const t = this.add.text(x, y, text, {
+                fontSize: '14px', color: '#ffff00',
+                fontFamily: 'Courier New', fontStyle: 'bold'
+            }).setOrigin(0.5);
+            this.tweens.add({
+                targets: t, y: y - 40, alpha: 0, duration: 800,
+                onComplete: () => t.destroy()
+            });
+        }
+
+        onPlayerHit(player, enemy) {
+            // Spieler nimmt kurz Schaden (Knockback)
+            const angle = Phaser.Math.Angle.Between(enemy.x, enemy.y, player.x, player.y);
+            player.setVelocity(Math.cos(angle) * 300, Math.sin(angle) * 300);
+            player.setTint(0xff6666);
+            this.time.delayedCall(200, () => player.clearTint());
+            this.cameras.main.shake(100, 0.01);
+        }
+
+        updateDestructionText() {
+            this.destructionText.setText(
+                `Flensburg: ${GameState.flensburgDestroyed} | Rendsburg: ${GameState.rendsburgDestroyed}\nZiel: ${GameState.winTarget} in der Gegenstadt`
+            );
+        }
+
+        checkWinCondition() {
+            if (GameState.flensburgDestroyed >= GameState.winTarget) {
+                this.endGame('Rendsburg gewinnt! Flensburg liegt in Truemmern.');
+            } else if (GameState.rendsburgDestroyed >= GameState.winTarget) {
+                this.endGame('Flensburg gewinnt! Rendsburg ist besiegt.');
+            }
+        }
+
+        endGame(message) {
+            this.physics.pause();
+            const overlay = this.add.rectangle(GAME_WIDTH/2, GAME_HEIGHT/2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.75);
+            this.add.text(GAME_WIDTH/2, GAME_HEIGHT/2 - 30, message, {
+                fontSize: '20px', color: '#ffff00', fontFamily: 'Courier New',
+                fontStyle: 'bold', align: 'center', wordWrap: { width: 600 }
+            }).setOrigin(0.5);
+            this.add.text(GAME_WIDTH/2, GAME_HEIGHT/2 + 30, '[F5 zum Neustart]', {
+                fontSize: '14px', color: '#ffffff', fontFamily: 'Courier New'
+            }).setOrigin(0.5);
+        }
+
+        doTeleport() {
+            const target = this.teleporter.getData('target');
+            // Flash-Effekt
+            this.cameras.main.flash(300, 170, 68, 255);
+            this.time.delayedCall(300, () => {
+                this.scene.start(target);
+                GameState.currentCity = target === 'FlensburgScene' ? 'flensburg' : 'rendsburg';
+            });
+        }
+    }
+
+    // ============================================================
+    //  FLENSBURG-SZENE
+    // ============================================================
+    class FlensburgScene extends CityScene {
+        constructor() {
+            super('FlensburgScene', {
+                cityName: 'FLENSBURG',
+                skyColor:      COLORS.FLENSBURG_SKY,
+                groundColor:   COLORS.FLENSBURG_GROUND,
+                buildingColor: COLORS.FLENSBURG_BUILD,
+                accentColor:   COLORS.FLENSBURG_ACCENT,
+                landmarks: ['Nordertor']
+            });
+        }
+    }
+
+    // ============================================================
+    //  RENDSBURG-SZENE
+    // ============================================================
+    class RendsburgScene extends CityScene {
+        constructor() {
+            super('RendsburgScene', {
+                cityName: 'RENDSBURG',
+                skyColor:      COLORS.RENDSBURG_SKY,
+                groundColor:   COLORS.RENDSBURG_GROUND,
+                buildingColor: COLORS.RENDSBURG_BUILD,
+                accentColor:   COLORS.RENDSBURG_ACCENT,
+                landmarks: ['Hochbruecke']
+            });
+        }
+    }
+
+    // ============================================================
+    //  UI-SZENE (Overlay fuer Score)
+    // ============================================================
+    class UIScene extends Phaser.Scene {
+        constructor() { super({ key: 'UIScene', active: false }); }
+
+        create() {
+            this.scoreText = this.add.text(GAME_WIDTH/2, 16, '', {
+                fontSize: '16px', color: '#ffff00', fontFamily: 'Courier New',
+                fontStyle: 'bold', backgroundColor: '#000', padding: { x: 10, y: 4 }
+            }).setOrigin(0.5, 0);
+            this.updateScore();
+        }
+
+        update() {
+            this.updateScore();
+        }
+
+        updateScore() {
+            if (this.scoreText) {
+                this.scoreText.setText(`SCORE: ${GameState.score}`);
+            }
+        }
+    }
+
+    // ============================================================
+    //  PHASER-KONFIGURATION
+    // ============================================================
+    const config = {
+        type: Phaser.AUTO,
+        width: GAME_WIDTH,
+        height: GAME_HEIGHT,
+        parent: 'game-container',
+        backgroundColor: '#000000',
+        pixelArt: true,
+        physics: {
+            default: 'arcade',
+            arcade: {
+                gravity: { y: 0 },
+                debug: false
+            }
+        },
+        scene: [BootScene, FlensburgScene, RendsburgScene, UIScene]
+    };
+
+    // Spiel starten
+    const game = new Phaser.Game(config);
+    </script>
+</body>
+</html>
