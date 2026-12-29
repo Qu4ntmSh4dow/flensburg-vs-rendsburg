@@ -70,7 +70,7 @@
 </head>
 <body>
     <h1>Flensburg vs. Rendsburg - Foerde-Krieg</h1>
-    <div class="subtitle">v0.8 Zoom und Minimap tuned - GTA-2-Nahzoom, bessere Minimap mit Spieler-Marker</div>
+    <div class="subtitle">v0.9 Massstab korrigiert - Welt 2.2x groesser, Spieler schlanker, Zoom 3.0</div>
     <div id="game-container"></div>
     <div class="controls">
         <strong>Steuerung:</strong>
@@ -92,13 +92,14 @@
 
     const VIEW_W = 1100;
     const VIEW_H = 750;
-    // WORLD_SCALE: Lat-Degrees * SCALE = Pixel. 100000 -> 1° = 100000 Pixel.
-    // Fuer unsere bbox-Groessen ergibt das Weltgroessen von ca. 1400x2200 Pixel
-    // (Flensburg) bzw. 1200x1800 Pixel (Rendsburg) - 10x groesser als v0.2.
-    const WORLD_SCALE = 100000;
-    const PLAYER_SPEED = 240;
-    const PLAYER_SPRINT = 460;
-    const CAMERA_ZOOM = 2.2;  // GTA-2-Nahzoom aber so dass Welt noch weit genug sichtbar ist
+    // WORLD_SCALE: Lat-Degrees * SCALE = Pixel. 220000 -> 1° = 220000 Pixel.
+    // Flensburg ca. 12000x12000 Pixel, Rendsburg ca. 7700x11000 Pixel -
+    // Strassen sind so breit wie in GTA 2 im Verhaeltnis zum Spieler.
+    const WORLD_SCALE = 220000;
+    const PLAYER_SPEED = 320;   // auf groessere Welt skaliert
+    const PLAYER_SPRINT = 620;
+    const PLAYER_SCALE = 0.7;   // Spieler-Sprite leicht verkleinern (von 20x28 auf 14x20)
+    const CAMERA_ZOOM = 3.0;    // Zoom hoch fuer GTA-Feel, Spieler trotzdem klein wegen WORLD_SCALE
     const ACCEL = 0.18;      // 0 = kein movement, 1 = harter Snap. 0.18 = smooth
     const DECEL = 0.22;      // Abbremsen etwas schneller als Beschleunigen
     const MINIMAP_W = 240;    // Minimap-Breite
@@ -226,7 +227,7 @@
         return data;
     }
 
-    const CACHE_VERSION = 'v3';  // bump wenn bbox oder Query sich aendern
+    const CACHE_VERSION = 'v4';  // bump wenn bbox oder Query sich aendern
 
     function loadCachedOsm(city) {
         try {
@@ -702,7 +703,8 @@
             this.player = this.physics.add.sprite(startXY.x, startXY.y, 'player_down');
             this.player.setCollideWorldBounds(true);
             this.player.setDepth(100);
-            // Sehr schlanke Hitbox: Spieler ist nur 6x6 effektiv
+            this.player.setScale(PLAYER_SCALE);
+            // Sehr schlanke Hitbox: Spieler ist nur 6x6 effektiv (im Sprite-Koord-System)
             this.player.body.setSize(6, 6);
             this.player.body.setOffset(7, 18);
             this.playerFacing = 'down';
@@ -1487,10 +1489,10 @@
                 const magnitude = Math.hypot(vx, vy) / speed;
                 const hopT = (time / 110) % (Math.PI * 2);
                 const bob = Math.sin(hopT) * 0.03 * magnitude;
-                this.player.setScale(1, 1 + bob);
+                this.player.setScale(PLAYER_SCALE, PLAYER_SCALE * (1 + bob));
                 this.player.setRotation(0);
             } else {
-                this.player.setScale(1, 1);
+                this.player.setScale(PLAYER_SCALE, PLAYER_SCALE);
                 this.player.setRotation(0);
             }
 
