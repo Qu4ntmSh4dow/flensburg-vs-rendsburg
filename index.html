@@ -70,7 +70,7 @@
 </head>
 <body>
     <h1>Flensburg vs. Rendsburg - Foerde-Krieg</h1>
-    <div class="subtitle">v0.7 Pseudo-3D-Flensburg - Gebaeude mit Volumen, Fenster pro Stockwerk</div>
+    <div class="subtitle">v0.8 Zoom und Minimap tuned - GTA-2-Nahzoom, bessere Minimap mit Spieler-Marker</div>
     <div id="game-container"></div>
     <div class="controls">
         <strong>Steuerung:</strong>
@@ -98,9 +98,12 @@
     const WORLD_SCALE = 100000;
     const PLAYER_SPEED = 240;
     const PLAYER_SPRINT = 460;
-    const CAMERA_ZOOM = 3.3;
+    const CAMERA_ZOOM = 2.2;  // GTA-2-Nahzoom aber so dass Welt noch weit genug sichtbar ist
     const ACCEL = 0.18;      // 0 = kein movement, 1 = harter Snap. 0.18 = smooth
     const DECEL = 0.22;      // Abbremsen etwas schneller als Beschleunigen
+    const MINIMAP_W = 240;    // Minimap-Breite
+    const MINIMAP_H = 180;    // Minimap-Hoehe
+    const MINIMAP_ZOOM = 0.28; // Zeigt ca. 860x640 Pixel Umgebung um Spieler
 
     // Flensburg - erweiterte Zone vom Citypark im Sueden bis zur Echse im Norden
     // Bounding Box (ca. 4 x 3 km): suedwest -> nordost
@@ -773,14 +776,32 @@
             }).setScrollFactor(0).setDepth(300);
             this.updateScoreLocal();
 
-            // Minimap (zweite Kamera die ganze Welt zeigt)
-            const miniW = 180, miniH = 140;
-            this.minimap = this.cameras.add(VIEW_W - miniW - 10, 10, miniW, miniH)
-                .setZoom(Math.min(miniW/worldWidth, miniH/worldHeight))
+            // Minimap: GTA-2-Style - zeigt Umgebung um Spieler, nicht die ganze Welt
+            const miniW = MINIMAP_W, miniH = MINIMAP_H;
+            const miniX = VIEW_W - miniW - 12;
+            const miniY = VIEW_H - miniH - 12;  // unten rechts wie in GTA 2
+
+            // Rahmen hinter der Minimap
+            this.minimapFrame = this.add.rectangle(
+                miniX + miniW/2, miniY + miniH/2,
+                miniW + 6, miniH + 6,
+                0x000000, 0.75
+            ).setScrollFactor(0).setDepth(290).setStrokeStyle(2, 0xffd040, 1);
+
+            this.minimap = this.cameras.add(miniX, miniY, miniW, miniH)
+                .setZoom(MINIMAP_ZOOM)
                 .setBounds(0, 0, worldWidth, worldHeight)
-                .setBackgroundColor(0x000000)
-                .startFollow(this.player);
-            this.minimap.ignore([this.overlayLayer]);
+                .setBackgroundColor(0x1a2420)
+                .startFollow(this.player, true, 0.15, 0.15);
+            this.minimap.ignore([this.overlayLayer, this.minimapFrame]);
+
+            // Spieler-Marker auf Minimap: grosser heller Punkt der nur die Minimap sieht
+            this.minimapPlayerDot = this.add.circle(0, 0, 8, 0xff4040, 1)
+                .setStrokeStyle(2, 0xffffff, 1)
+                .setDepth(5000);
+            this.cameras.main.ignore([this.minimapPlayerDot]);
+            // Auf Minimap wird dieser Dot mitgerendert; die Hauptkamera ignoriert ihn
+
             this.minimapVisible = true;
 
             GameState.currentCity = city.name.toLowerCase();
@@ -1485,10 +1506,16 @@
                 if (dist < 60) this.doTeleport();
             }
 
+            // Minimap: Spieler-Dot mitbewegen (nur sichtbar auf Minimap)
+            if (this.minimapPlayerDot) {
+                this.minimapPlayerDot.setPosition(this.player.x, this.player.y);
+            }
+
             // Minimap toggle
             if (Phaser.Input.Keyboard.JustDown(this.minimapKey)) {
                 this.minimapVisible = !this.minimapVisible;
                 this.minimap.setVisible(this.minimapVisible);
+                if (this.minimapFrame) this.minimapFrame.setVisible(this.minimapVisible);
             }
 
             // Attack (Laternen zerstoeren)
