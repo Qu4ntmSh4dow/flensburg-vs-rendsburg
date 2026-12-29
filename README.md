@@ -6,7 +6,9 @@ Entwickelt als erstes Spieleprojekt des Quantum-Shadow-Teams (Joschka + Marvin).
 
 ## Status
 
-**Version 0.1 - Graybox-Prototyp**. Kein Pixel-Art, keine echten Assets, keine Maps nach Google Maps. Platzhalter-Rechtecke und harte Farben. Zweck: Mechaniken funktionieren (Bewegung, Teleport, Zerstoerung, Score, Win-Condition), damit wir in v0.2 nur noch Grafik und Content darauf setzen muessen.
+**Version 0.2 - OSM-Pipeline**. Echte Karten von Flensburger Innenstadt (Nordertor bis Suedermarkt) und Rendsburger Altstadt (Markt bis Kanalhafen), live aus OpenStreetMap geladen via Overpass API. Pixel-Art-Spieler, Kamera-Follow, Minimap, Teleporter zwischen den Staedten. Zerstoerungsmechanik kommt in v0.4 zurueck.
+
+Die Entwicklung laeuft **taeglich automatisch**: Ein Scheduled Task arbeitet den obersten Punkt aus [DAILY_BACKLOG.md](DAILY_BACKLOG.md) ab, commitet und pusht. So waechst das Projekt ohne tagtaegliche manuelle Arbeit.
 
 ## Spielen
 
