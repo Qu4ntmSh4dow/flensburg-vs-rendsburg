@@ -87,18 +87,22 @@
     //  Daten: OpenStreetMap (c) OSM contributors, ODbL
     // ============================================================
 
-    const VIEW_W = 1000;
-    const VIEW_H = 700;
-    const WORLD_SCALE = 8000;   // Meter -> Pixel-Skalierung (1m = ~0.8 Pixel bei 10000)
-    const PLAYER_SPEED = 180;
-    const PLAYER_SPRINT = 320;
+    const VIEW_W = 1100;
+    const VIEW_H = 750;
+    // WORLD_SCALE: Lat-Degrees * SCALE = Pixel. 100000 -> 1° = 100000 Pixel.
+    // Fuer unsere bbox-Groessen ergibt das Weltgroessen von ca. 1400x2200 Pixel
+    // (Flensburg) bzw. 1200x1800 Pixel (Rendsburg) - 10x groesser als v0.2.
+    const WORLD_SCALE = 100000;
+    const PLAYER_SPEED = 220;
+    const PLAYER_SPRINT = 420;
+    const CAMERA_ZOOM = 2.0;
 
-    // Flensburg Innenstadt - Zentrum: Nordermarkt / Rote Strasse / Nordertor
-    // Bounding Box: suedwest -> nordost (ca. 1.5 x 1.5 km)
+    // Flensburg - erweiterte Zone vom Citypark im Sueden bis zur Echse im Norden
+    // Bounding Box (ca. 4 x 3 km): suedwest -> nordost
     const FLENSBURG = {
         name: 'FLENSBURG',
-        center: { lat: 54.7850, lon: 9.4340 },
-        bbox: { s: 54.7740, w: 9.4220, n: 54.7960, e: 9.4460 },
+        center: { lat: 54.7900, lon: 9.4380 },
+        bbox: { s: 54.7620, w: 9.4100, n: 54.8160, e: 9.4620 },
         palette: {
             sky:       0x6ea8c4,
             ground:    0x5a7a3a,
@@ -114,17 +118,25 @@
             { name: 'Nordertor', lat: 54.7918, lon: 9.4318 },
             { name: 'Rote Strasse', lat: 54.7843, lon: 9.4291 },
             { name: 'Nordermarkt', lat: 54.7892, lon: 9.4319 },
-            { name: 'Hafen', lat: 54.7898, lon: 9.4355 }
+            { name: 'Suedermarkt', lat: 54.7828, lon: 9.4357 },
+            { name: 'Hafen', lat: 54.7898, lon: 9.4355 },
+            { name: 'Hafenspitze', lat: 54.7965, lon: 9.4390 },
+            { name: 'Rathaus', lat: 54.7814, lon: 9.4369 },
+            { name: 'Johanniskirche', lat: 54.7805, lon: 9.4394 },
+            { name: 'Deutsches Haus', lat: 54.7792, lon: 9.4383 },
+            { name: 'ZOB', lat: 54.7818, lon: 9.4395 },
+            { name: 'Citypark', lat: 54.7703, lon: 9.4310 },
+            { name: 'Echse (Nord)', lat: 54.8080, lon: 9.4420 }
         ],
         startPos: { lat: 54.7850, lon: 9.4340 },  // Innenstadt
         teleportPos: { lat: 54.7898, lon: 9.4355 } // Hafen
     };
 
-    // Rendsburg Altstadt
+    // Rendsburg - erweitert von Hochbruecke bis Schleuse
     const RENDSBURG = {
         name: 'RENDSBURG',
         center: { lat: 54.3043, lon: 9.6639 },
-        bbox: { s: 54.2960, w: 9.6550, n: 54.3140, e: 9.6760 },
+        bbox: { s: 54.2850, w: 9.6400, n: 54.3200, e: 9.6900 },
         palette: {
             sky:       0x7a9a7a,
             ground:    0x6a7a4a,
@@ -200,14 +212,16 @@
         const data = await resp.json();
         GameState.osmCache[city.name] = data;
         try {
-            localStorage.setItem('osm_' + city.name, JSON.stringify(data));
+            localStorage.setItem('osm_' + city.name + '_' + CACHE_VERSION, JSON.stringify(data));
         } catch(e) { /* storage voll */ }
         return data;
     }
 
+    const CACHE_VERSION = 'v3';  // bump wenn bbox oder Query sich aendern
+
     function loadCachedOsm(city) {
         try {
-            const cached = localStorage.getItem('osm_' + city.name);
+            const cached = localStorage.getItem('osm_' + city.name + '_' + CACHE_VERSION);
             if (cached) {
                 GameState.osmCache[city.name] = JSON.parse(cached);
                 return GameState.osmCache[city.name];
@@ -228,40 +242,79 @@
             this.makeTeleporterSprite();
             this.makeTreeSprite();
             this.makeCarSprite();
+            this.makeShipSprite();
             this.makeLampSprite();
         }
 
         makePlayerSprite() {
-            // 16x20 Pixel-Charakter von oben
-            const g = this.make.graphics({ x: 0, y: 0, add: false });
-            // Schatten
-            g.fillStyle(0x000000, 0.3);
-            g.fillEllipse(8, 18, 12, 4);
-            // Koerper (blaue Jacke)
-            g.fillStyle(0x2d5aa0, 1);
-            g.fillRect(4, 8, 8, 10);
-            // Kopf
-            g.fillStyle(0xf5c89b, 1);
-            g.fillRect(5, 2, 6, 7);
-            // Haare (schwarz)
-            g.fillStyle(0x1a1a1a, 1);
-            g.fillRect(5, 2, 6, 3);
-            g.fillRect(4, 3, 1, 2);
-            g.fillRect(11, 3, 1, 2);
-            // Arme
-            g.fillStyle(0x2d5aa0, 1);
-            g.fillRect(2, 10, 2, 6);
-            g.fillRect(12, 10, 2, 6);
-            // Haende
-            g.fillStyle(0xf5c89b, 1);
-            g.fillRect(2, 15, 2, 2);
-            g.fillRect(12, 15, 2, 2);
-            // Beine
-            g.fillStyle(0x1a1a3a, 1);
-            g.fillRect(5, 17, 3, 2);
-            g.fillRect(8, 17, 3, 2);
-            g.generateTexture('player', 16, 20);
-            g.destroy();
+            // 20x28 Pixel-Charakter von oben, 4 Richtungen (down, up, left, right)
+            const draw = (key, facing) => {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                // Schatten
+                g.fillStyle(0x000000, 0.35);
+                g.fillEllipse(10, 26, 14, 5);
+                // Beine (dunkle Hose)
+                g.fillStyle(0x1a2048, 1);
+                g.fillRect(6, 22, 3, 4);
+                g.fillRect(11, 22, 3, 4);
+                // Schuhe
+                g.fillStyle(0x1a1a1a, 1);
+                g.fillRect(6, 25, 3, 2);
+                g.fillRect(11, 25, 3, 2);
+                // Koerper (blaue Jacke, Flensburger Farbe)
+                g.fillStyle(0x2d5aa0, 1);
+                g.fillRect(4, 10, 12, 13);
+                // Jacken-Mittelnaht
+                g.fillStyle(0x1a3a70, 1);
+                g.fillRect(9, 10, 2, 13);
+                // Guertel
+                g.fillStyle(0x3a2a1a, 1);
+                g.fillRect(4, 20, 12, 2);
+                // Arme
+                g.fillStyle(0x2d5aa0, 1);
+                g.fillRect(2, 12, 2, 8);
+                g.fillRect(16, 12, 2, 8);
+                // Haende
+                g.fillStyle(0xf5c89b, 1);
+                g.fillRect(2, 19, 2, 2);
+                g.fillRect(16, 19, 2, 2);
+                // Kopf
+                g.fillStyle(0xf5c89b, 1);
+                g.fillRect(6, 3, 8, 8);
+                // Haare (schwarz)
+                g.fillStyle(0x1a1a1a, 1);
+                if (facing === 'up') {
+                    g.fillRect(6, 3, 8, 8);
+                    g.fillRect(5, 4, 1, 4);
+                    g.fillRect(14, 4, 1, 4);
+                } else {
+                    g.fillRect(6, 3, 8, 4);
+                    g.fillRect(5, 4, 1, 3);
+                    g.fillRect(14, 4, 1, 3);
+                }
+                // Gesicht (nur wenn nicht upward)
+                if (facing === 'down' || facing === 'side') {
+                    // Augen
+                    g.fillStyle(0x1a1a1a, 1);
+                    if (facing === 'down') {
+                        g.fillRect(7, 7, 2, 1);
+                        g.fillRect(11, 7, 2, 1);
+                    } else {
+                        g.fillRect(8, 7, 2, 1);
+                        g.fillRect(12, 7, 1, 1);
+                    }
+                    // Mund
+                    g.fillStyle(0xc06040, 1);
+                    g.fillRect(8, 9, 4, 1);
+                }
+                g.generateTexture(key, 20, 28);
+                g.destroy();
+            };
+            draw('player_down', 'down');
+            draw('player_up', 'up');
+            draw('player_side', 'side');
+            // alias
+            draw('player', 'down');
         }
 
         makeEnemySprite() {
@@ -350,6 +403,49 @@
             });
         }
 
+        makeShipSprite() {
+            // Faehre/Segelboot von oben, 32x18 Pixel
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            // Rumpf (dunkelrot)
+            g.fillStyle(0x7a2a1a, 1);
+            g.fillRect(4, 3, 24, 12);
+            // Bug spitz
+            g.fillStyle(0x7a2a1a, 1);
+            g.fillTriangle(28, 3, 32, 9, 28, 15);
+            // Heck
+            g.fillStyle(0x5a1a0a, 1);
+            g.fillRect(0, 5, 4, 8);
+            // Deck
+            g.fillStyle(0xcaa070, 1);
+            g.fillRect(6, 6, 18, 6);
+            // Kabine
+            g.fillStyle(0xf0e8d0, 1);
+            g.fillRect(10, 7, 10, 4);
+            // Fenster
+            g.fillStyle(0x3a5aa0, 1);
+            g.fillRect(11, 8, 2, 2);
+            g.fillRect(14, 8, 2, 2);
+            g.fillRect(17, 8, 2, 2);
+            // Mast
+            g.fillStyle(0x3a2a1a, 1);
+            g.fillRect(15, 3, 1, 12);
+            g.generateTexture('ship', 32, 18);
+            g.destroy();
+
+            // Kleineres Boot
+            const g2 = this.make.graphics({ x: 0, y: 0, add: false });
+            g2.fillStyle(0xe0d0a0, 1);
+            g2.fillRect(2, 3, 16, 8);
+            g2.fillStyle(0xe0d0a0, 1);
+            g2.fillTriangle(18, 3, 22, 7, 18, 11);
+            g2.fillStyle(0x7a5a3a, 1);
+            g2.fillRect(0, 5, 2, 4);
+            g2.fillStyle(0xffffff, 1);
+            g2.fillTriangle(10, 2, 14, 7, 10, 7);
+            g2.generateTexture('boat', 22, 14);
+            g2.destroy();
+        }
+
         makeLampSprite() {
             const g = this.make.graphics({ x: 0, y: 0, add: false });
             g.fillStyle(0x000000, 0.3);
@@ -436,9 +532,14 @@
             this.roadLayer     = this.add.graphics();
             this.railLayer     = this.add.graphics();
             this.buildingLayer = this.add.graphics();
+            this.windowLayer   = this.add.graphics();
             this.decorLayer    = this.add.container();
             this.entityLayer   = this.add.container();
             this.overlayLayer  = this.add.graphics();
+
+            // Physik-Collider-Gruppen (unsichtbar, nur Hitbox)
+            this.buildingColliders = this.physics.add.staticGroup();
+            this.waterColliders    = this.physics.add.staticGroup();
 
             // OSM-Elemente rendern
             this.renderOsm(osm);
@@ -448,15 +549,27 @@
 
             // Spieler
             const startXY = latLonToXY(city.startPos.lat, city.startPos.lon, city);
-            this.player = this.physics.add.sprite(startXY.x, startXY.y, 'player');
+            this.player = this.physics.add.sprite(startXY.x, startXY.y, 'player_down');
             this.player.setCollideWorldBounds(true);
             this.player.setDepth(100);
-            // Player-Light (via Overlay-Mask)
-            this.playerLightRadius = 160;
+            // Kleinere Hitbox als das Sprite, damit man durch enge Gassen passt
+            this.player.body.setSize(10, 10);
+            this.player.body.setOffset(5, 15);
+            this.playerFacing = 'down';
 
-            // Kamera folgt Spieler
-            this.cameras.main.startFollow(this.player, true, 0.15, 0.15);
-            this.cameras.main.setZoom(1.6);
+            // Kollisionen Spieler <-> Gebaeude (hart)
+            this.physics.add.collider(this.player, this.buildingColliders);
+            // Wasser: Overlap statt Collider -> Splash-Effekt und Slow-Modus
+            this.physics.add.overlap(this.player, this.waterColliders, () => {
+                this.onWaterEnter();
+            });
+            this.inWater = false;
+            this.waterCooldown = 0;
+
+            // Kamera folgt Spieler - weicher Follow mit Deadzone
+            this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
+            this.cameras.main.setZoom(CAMERA_ZOOM);
+            this.cameras.main.setDeadzone(60, 60);
 
             // Teleporter
             const tp = latLonToXY(city.teleportPos.lat, city.teleportPos.lon, city);
@@ -544,19 +657,70 @@
                 }
             });
 
+            // Schiffe-Container initialisieren
+            this.ships = [];
+
             // Wasser (Foerde / Kanal)
             waters.forEach(w => {
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
                 if (this.isClosed(pts)) {
-                    this.waterLayer.fillStyle(pal.water, 1);
+                    // Dunklere Grundfarbe
+                    this.waterLayer.fillStyle(this.varyColor(pal.water, -30), 1);
                     this.waterLayer.beginPath();
                     this.waterLayer.moveTo(pts[0].x, pts[0].y);
                     pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
                     this.waterLayer.closePath();
                     this.waterLayer.fillPath();
+                    // Hellerer Rand (Uferzone)
+                    this.waterLayer.lineStyle(3, this.varyColor(pal.water, 20), 0.6);
+                    this.waterLayer.beginPath();
+                    this.waterLayer.moveTo(pts[0].x, pts[0].y);
+                    pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
+                    this.waterLayer.closePath();
+                    this.waterLayer.strokePath();
+
+                    // Overlap-Hitbox fuer Wasser (AABB, minimal verkleinert)
+                    const bounds = this.polygonBounds(pts);
+                    const cw = (bounds.maxX - bounds.minX) * 0.85;
+                    const ch = (bounds.maxY - bounds.minY) * 0.85;
+                    if (cw > 5 && ch > 5) {
+                        const wc = this.add.rectangle(
+                            (bounds.minX + bounds.maxX)/2,
+                            (bounds.minY + bounds.maxY)/2,
+                            cw, ch
+                        );
+                        wc.setVisible(false);
+                        this.waterColliders.add(wc);
+                        wc.body.setSize(cw, ch);
+                    }
+                    // Schiffe in grossen Wasserflaechen spawnen
+                    const area = (bounds.maxX - bounds.minX) * (bounds.maxY - bounds.minY);
+                    if (area > 15000) {
+                        const shipCount = Math.min(5, Math.floor(area / 25000));
+                        for (let i = 0; i < shipCount; i++) {
+                            const sx = bounds.minX + 20 + Math.random() * (bounds.maxX - bounds.minX - 40);
+                            const sy = bounds.minY + 10 + Math.random() * (bounds.maxY - bounds.minY - 20);
+                            const texture = Math.random() < 0.6 ? 'ship' : 'boat';
+                            const s = this.add.image(sx, sy, texture);
+                            s.setDepth(45);
+                            s.heading = Math.random() * Math.PI * 2;
+                            s.speed = 0.15 + Math.random() * 0.25;
+                            s.minX = bounds.minX + 20;
+                            s.maxX = bounds.maxX - 20;
+                            s.minY = bounds.minY + 10;
+                            s.maxY = bounds.maxY - 10;
+                            this.ships.push(s);
+                            this.decorLayer.add(s);
+                        }
+                    }
                 } else if (w.tags.waterway) {
-                    // Fluss/Kanal als Linie
-                    this.waterLayer.lineStyle(10, pal.water, 1);
+                    this.waterLayer.lineStyle(14, pal.water, 1);
+                    this.waterLayer.beginPath();
+                    this.waterLayer.moveTo(pts[0].x, pts[0].y);
+                    pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
+                    this.waterLayer.strokePath();
+                    // Heller Hauch oben
+                    this.waterLayer.lineStyle(2, this.varyColor(pal.water, 40), 0.5);
                     this.waterLayer.beginPath();
                     this.waterLayer.moveTo(pts[0].x, pts[0].y);
                     pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
@@ -615,38 +779,80 @@
                 this.railLayer.strokePath();
             });
 
-            // Gebaeude (in zwei Durchgaengen: Schatten, dann Haus)
-            // Schatten
+            // Gebaeude in mehreren Durchgaengen
+            // 1) Schatten (leicht versetzt)
             buildings.forEach(w => {
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
                 if (!this.isClosed(pts)) return;
-                this.buildingLayer.fillStyle(0x000000, 0.35);
+                this.buildingLayer.fillStyle(0x000000, 0.4);
                 this.buildingLayer.beginPath();
-                this.buildingLayer.moveTo(pts[0].x + 3, pts[0].y + 4);
-                pts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x + 3, p.y + 4));
+                this.buildingLayer.moveTo(pts[0].x + 4, pts[0].y + 5);
+                pts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x + 4, p.y + 5));
                 this.buildingLayer.closePath();
                 this.buildingLayer.fillPath();
             });
-            // Haus
+            // 2) Haus-Fuellung + Dachstruktur + Fenster + Kollider
             buildings.forEach((w, idx) => {
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
                 if (!this.isClosed(pts)) return;
-                // Leichte Farbvariation pro Haus
+                const bounds = this.polygonBounds(pts);
+                const bw = bounds.maxX - bounds.minX;
+                const bh = bounds.maxY - bounds.minY;
+                if (bw < 3 || bh < 3) return;
+
+                // Farbvariation
                 const baseColor = pal.building;
-                const color = this.varyColor(baseColor, (idx * 31) % 40 - 20);
+                const color = this.varyColor(baseColor, (idx * 31) % 50 - 25);
+                const roofColor = this.varyColor(pal.buildingRoof, (idx * 17) % 30 - 15);
+
+                // Wand-Fuellung
                 this.buildingLayer.fillStyle(color, 1);
                 this.buildingLayer.beginPath();
                 this.buildingLayer.moveTo(pts[0].x, pts[0].y);
                 pts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x, p.y));
                 this.buildingLayer.closePath();
                 this.buildingLayer.fillPath();
-                // Dachkante
-                this.buildingLayer.lineStyle(1, this.varyColor(pal.buildingRoof, -20), 1);
+
+                // Dachkante dunkler
+                this.buildingLayer.lineStyle(2, roofColor, 1);
                 this.buildingLayer.beginPath();
                 this.buildingLayer.moveTo(pts[0].x, pts[0].y);
                 pts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x, p.y));
                 this.buildingLayer.closePath();
                 this.buildingLayer.strokePath();
+
+                // Dachziegel-Linien (horizontal, alle 4px)
+                this.buildingLayer.lineStyle(1, this.varyColor(color, -25), 0.6);
+                for (let y = bounds.minY + 3; y < bounds.maxY - 1; y += 4) {
+                    this.buildingLayer.lineBetween(bounds.minX + 1, y, bounds.maxX - 1, y);
+                }
+
+                // Fenster: automatisch platzieren basierend auf Gebaeudegroesse
+                const windowColor = ((idx * 7) % 3 === 0) ? 0xffdd88 : 0x3a4a5a; // mal erleuchtet, mal dunkel
+                const windowSize = 2;
+                const spacing = 5;
+                const marginX = 3, marginY = 3;
+                for (let wy = bounds.minY + marginY; wy < bounds.maxY - marginY - windowSize; wy += spacing) {
+                    for (let wx = bounds.minX + marginX; wx < bounds.maxX - marginX - windowSize; wx += spacing) {
+                        // Pruefen ob Fenster-Punkt im Polygon liegt
+                        if (this.pointInPolygon({x: wx + 1, y: wy + 1}, pts)) {
+                            const wc = ((wx * 7 + wy * 3 + idx * 13) % 7 === 0) ? 0xffdd88 : windowColor;
+                            this.windowLayer.fillStyle(wc, 1);
+                            this.windowLayer.fillRect(wx, wy, windowSize, windowSize);
+                        }
+                    }
+                }
+
+                // Kollider: AABB leicht verkleinert, damit enge Gassen passierbar bleiben
+                const shrink = 0.9;
+                const cw = bw * shrink;
+                const ch = bh * shrink;
+                const cx = (bounds.minX + bounds.maxX) / 2;
+                const cy = (bounds.minY + bounds.maxY) / 2;
+                const collider = this.add.rectangle(cx, cy, cw, ch);
+                collider.setVisible(false);
+                this.buildingColliders.add(collider);
+                collider.body.setSize(cw, ch);
             });
 
             // Baeume entlang von Fussgaengerwegen und in Parks platzieren
@@ -715,6 +921,42 @@
             return Math.abs(first.x - last.x) < 1 && Math.abs(first.y - last.y) < 1;
         }
 
+        pointInPolygon(point, polygon) {
+            let inside = false;
+            for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+                const xi = polygon[i].x, yi = polygon[i].y;
+                const xj = polygon[j].x, yj = polygon[j].y;
+                const intersect = ((yi > point.y) !== (yj > point.y)) &&
+                    (point.x < (xj - xi) * (point.y - yi) / (yj - yi) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        onWaterEnter() {
+            if (this.waterCooldown > 0) return;
+            this.waterCooldown = 30;
+            // Splash-Partikel
+            for (let i = 0; i < 10; i++) {
+                const p = this.add.circle(this.player.x, this.player.y + 8, 2, 0xa0d0f0);
+                p.setDepth(110);
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 30 + Math.random() * 60;
+                this.tweens.add({
+                    targets: p,
+                    x: p.x + Math.cos(angle) * speed,
+                    y: p.y + Math.sin(angle) * speed * 0.5,
+                    alpha: 0, scale: 0.5,
+                    duration: 500,
+                    onComplete: () => p.destroy()
+                });
+            }
+            // Player blinkt
+            this.player.setTint(0x80c0ff);
+            this.time.delayedCall(200, () => this.player.clearTint());
+            this.inWater = true;
+        }
+
         polygonBounds(pts) {
             let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
             pts.forEach(p => {
@@ -724,22 +966,56 @@
             return { minX, minY, maxX, maxY };
         }
 
-        update() {
+        update(time, delta) {
             if (!this.player.active) return;
+            // Water Cooldown
+            if (this.waterCooldown > 0) this.waterCooldown -= delta/16;
+
             const left  = this.cursors.left.isDown  || this.wasd.left.isDown;
             const right = this.cursors.right.isDown || this.wasd.right.isDown;
             const up    = this.cursors.up.isDown    || this.wasd.up.isDown;
             const down  = this.cursors.down.isDown  || this.wasd.down.isDown;
-            const speed = this.shiftKey.isDown ? PLAYER_SPRINT : PLAYER_SPEED;
+            let speed = this.shiftKey.isDown ? PLAYER_SPRINT : PLAYER_SPEED;
+            if (this.inWater) speed *= 0.4;
 
             let vx = 0, vy = 0;
             if (left)  vx = -speed;
             if (right) vx =  speed;
             if (up)    vy = -speed;
             if (down)  vy =  speed;
-            // Diagonal normalisieren
             if (vx !== 0 && vy !== 0) { vx *= 0.707; vy *= 0.707; }
             this.player.setVelocity(vx, vy);
+
+            // Facing-Richtung + Sprite wechsel
+            let newFacing = this.playerFacing;
+            if (Math.abs(vx) > Math.abs(vy)) {
+                newFacing = 'side';
+                this.player.setFlipX(vx < 0);
+            } else if (vy < 0) {
+                newFacing = 'up';
+                this.player.setFlipX(false);
+            } else if (vy > 0) {
+                newFacing = 'down';
+                this.player.setFlipX(false);
+            }
+            if (newFacing !== this.playerFacing) {
+                this.player.setTexture('player_' + newFacing);
+                this.playerFacing = newFacing;
+            }
+
+            // Lauf-Animation: kleiner Hop (y-Offset) + leichte Rotation
+            const moving = (vx !== 0 || vy !== 0);
+            if (moving) {
+                const hopT = (time / 90) % (Math.PI * 2);
+                this.player.setScale(1, 1 + Math.sin(hopT) * 0.05);
+                this.player.setRotation(Math.sin(hopT) * 0.03);
+            } else {
+                this.player.setScale(1, 1);
+                this.player.setRotation(0);
+            }
+
+            // Reset inWater flag (wird in overlap wieder gesetzt wenn immer noch drin)
+            this.inWater = this.waterCooldown > 20;
 
             // Teleport
             if (Phaser.Input.Keyboard.JustDown(this.teleportKey)) {
@@ -754,6 +1030,22 @@
             if (Phaser.Input.Keyboard.JustDown(this.minimapKey)) {
                 this.minimapVisible = !this.minimapVisible;
                 this.minimap.setVisible(this.minimapVisible);
+            }
+
+            // Animierte Schiffe
+            if (this.ships) {
+                this.ships.forEach(s => {
+                    s.x += Math.cos(s.heading) * s.speed;
+                    s.y += Math.sin(s.heading) * s.speed;
+                    s.setRotation(s.heading + Math.PI/2);
+                    // bounce an bounds
+                    if (s.x < s.minX || s.x > s.maxX) {
+                        s.heading = Math.PI - s.heading;
+                    }
+                    if (s.y < s.minY || s.y > s.maxY) {
+                        s.heading = -s.heading;
+                    }
+                });
             }
         }
 
