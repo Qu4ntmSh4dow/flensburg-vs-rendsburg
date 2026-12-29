@@ -70,7 +70,7 @@
 </head>
 <body>
     <h1>Flensburg vs. Rendsburg - Foerde-Krieg</h1>
-    <div class="subtitle">v1.1 Johanniskirche mit Turm, Pyramidenhelm und Rundapsis</div>
+    <div class="subtitle">v1.2 Rathaus Flensburg mit Giebelfassade, Uhr und Dachreiter</div>
     <div id="game-container"></div>
     <div class="controls">
         <strong>Steuerung:</strong>
@@ -763,6 +763,14 @@
                 if (lm.name === 'Johanniskirche' && city.name === 'FLENSBURG') {
                     this.drawJohanniskirche(p.x, p.y);
                     this.add.text(p.x, p.y - 82, lm.name, {
+                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
+                    }).setOrigin(0.5).setDepth(85);
+                    return;
+                }
+                if (lm.name === 'Rathaus' && city.name === 'FLENSBURG') {
+                    this.drawRathaus(p.x, p.y);
+                    this.add.text(p.x, p.y - 96, lm.name, {
                         fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
                         fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
                     }).setOrigin(0.5).setDepth(85);
@@ -1900,6 +1908,533 @@
             ap.setVisible(false);
             this.buildingColliders.add(ap);
             ap.body.setSize(apR, apR * 1.6);
+        }
+
+        drawRathaus(cx, cy) {
+            // Historisches Flensburger Rathaus-Motiv: breiter Backsteinbau mit
+            // repraesentativer Giebelfassade nach Sueden, grosser Uhr im Giebel,
+            // Stufengiebel, Dachreiter mit Kupferhelm und Flaggenmasten.
+            const g = this.buildingLayer;
+
+            // Grundriss (breit E-W, flach N-S -> Giebelfassade zeigt nach Sueden)
+            const w = 72, d = 36;
+            const halfW = w / 2, halfD = d / 2;
+            const x0 = cx - halfW, y0 = cy - halfD;
+            const x1 = cx + halfW, y1 = cy + halfD;
+            const vh = 30;                      // Visuelle Mauerhoehe
+            const dx = -0.35 * vh;
+            const dy = -1.0 * vh;
+
+            // Farben
+            const brickRed  = 0xb04a28;
+            const brickMid  = 0x7e2e18;
+            const brickDark = 0x4e1c0e;
+            const bandWhite = 0xe4dcbe;
+            const sandstone = 0xd0b680;
+            const sandstoneDk = 0x8a7a50;
+            const roofRedS  = 0x8a2614;
+            const roofRedN  = 0x4e1608;
+            const ridgeDk   = 0x1e0804;
+            const copperHi  = 0x4ea888;
+            const copper    = 0x2f7a60;
+            const copperDk  = 0x163e30;
+            const clockFace = 0xf2e8c8;
+            const clockRim  = 0xc89830;
+            const clockDark = 0x110a04;
+            const winLit    = 0xffd060;
+            const doorWood  = 0x3a1a08;
+            const flagRed   = 0xd82820;
+            const flagWhite = 0xf0e8d8;
+
+            // 1) Bodenschatten
+            g.fillStyle(0x000000, 0.5);
+            g.fillRect(x0 + 4, y0 + 5, w + 1, d + 1);
+
+            // 2) Suedfassade (die Giebelseite - Haupt-Blick-Flaeche)
+            g.fillStyle(brickRed, 1);
+            g.beginPath();
+            g.moveTo(x0, y1);
+            g.lineTo(x1, y1);
+            g.lineTo(x1 + dx, y1 + dy);
+            g.lineTo(x0 + dx, y1 + dy);
+            g.closePath();
+            g.fillPath();
+            // Backstein-Lagen
+            g.lineStyle(0.5, brickDark, 0.5);
+            for (let f = 0.06; f < 1.0; f += 0.06) {
+                const yf = y1 + dy * f;
+                g.lineBetween(x0 + dx * f, yf, x1 + dx * f, yf);
+            }
+
+            // 3) Ostwand (schattig)
+            g.fillStyle(brickMid, 1);
+            g.beginPath();
+            g.moveTo(x1, y0);
+            g.lineTo(x1, y1);
+            g.lineTo(x1 + dx, y1 + dy);
+            g.lineTo(x1 + dx, y0 + dy);
+            g.closePath();
+            g.fillPath();
+            g.lineStyle(0.5, brickDark, 0.5);
+            for (let f = 0.06; f < 1.0; f += 0.06) {
+                const xf = x1 + dx * f;
+                g.lineBetween(xf, y0 + dy * f, xf, y1 + dy * f);
+            }
+
+            // 4) Sockel-Band Sandstein unten (ueber die ganze Sued- + Ostwand)
+            g.fillStyle(sandstone, 0.95);
+            {
+                const f = 0.11;
+                const yf = y1 + dy * f;
+                g.fillRect(x0 + dx * f, yf - 2, w, 2.2);
+                // Ostwand-Sockel als Trapez
+                g.beginPath();
+                g.moveTo(x1, y1 - 2);
+                g.lineTo(x1, y0 + 2);
+                g.lineTo(x1 + dx * f, y0 + 2 + dy * f);
+                g.lineTo(x1 + dx * f, y1 - 2 + dy * f);
+                g.closePath();
+                g.fillPath();
+            }
+            g.lineStyle(0.5, sandstoneDk, 0.9);
+            {
+                const f = 0.11;
+                const yf = y1 + dy * f;
+                g.lineBetween(x0 + dx * f, yf, x1 + dx * f, yf);
+            }
+
+            // 5) Zwei weisse Horizontalbaender (Geschoss-Trennung)
+            g.lineStyle(1.3, bandWhite, 0.9);
+            for (const f of [0.38, 0.72]) {
+                const yf = y1 + dy * f;
+                g.lineBetween(x0 + dx * f, yf, x1 + dx * f, yf);
+                // ostlich auch
+                g.lineBetween(x1 + dx * f, y0 + dy * f, x1 + dx * f, yf);
+            }
+
+            // 6) Fensterreihen in der Suedwand (2 Etagen, 7 Fenster)
+            const nCols = 7;
+            const floors = [
+                { f: 0.52, wH: 6.5 },  // Erdgeschoss hoeher wirkend
+                { f: 0.86, wH: 6.0 }   // Obergeschoss
+            ];
+            for (const fl of floors) {
+                const baseY = y1 + dy * fl.f;
+                for (let i = 0; i < nCols; i++) {
+                    // Mittleres Fenster im EG = Haupteingang, spaeter extra gezeichnet
+                    if (fl.f < 0.6 && i === Math.floor(nCols / 2)) continue;
+                    const t = (i + 0.5) / nCols;
+                    const wxBase = x0 + w * t;
+                    const winCX = wxBase + dx * fl.f;
+                    const wW = 3.4, wH = fl.wH;
+                    // Fensterrahmen (Sandstein)
+                    g.fillStyle(sandstone, 0.95);
+                    g.fillRect(winCX - wW / 2 - 0.6, baseY - wH - 0.6, wW + 1.2, wH + 1.2);
+                    // Fensterglas - mittags leicht lit
+                    g.fillStyle(winLit, 0.85);
+                    g.fillRect(winCX - wW / 2, baseY - wH, wW, wH);
+                    // Sprossen (Kreuz)
+                    g.lineStyle(0.6, brickDark, 1);
+                    g.lineBetween(winCX, baseY - wH, winCX, baseY);
+                    g.lineBetween(winCX - wW / 2, baseY - wH / 2, winCX + wW / 2, baseY - wH / 2);
+                    // Fensterbank (Sandstein)
+                    g.fillStyle(sandstoneDk, 1);
+                    g.fillRect(winCX - wW / 2 - 0.8, baseY + 0.1, wW + 1.6, 0.8);
+                }
+            }
+
+            // Ostwand-Fenster (2 Etagen, 3 Fenster)
+            for (const fl of floors) {
+                for (let i = 0; i < 3; i++) {
+                    const t = (i + 0.5) / 3;
+                    const yBase = y0 + d * t;
+                    const winCX = x1 + dx * fl.f;
+                    const winCY = yBase + dy * fl.f;
+                    const wW = 2.6, wH = fl.wH - 0.8;
+                    g.fillStyle(sandstone, 0.9);
+                    g.fillRect(winCX - 0.4, winCY - wH - 0.4, wW + 0.8, wH + 0.8);
+                    g.fillStyle(winLit, 0.8);
+                    g.fillRect(winCX, winCY - wH, wW, wH);
+                    g.lineStyle(0.5, brickDark, 1);
+                    g.lineBetween(winCX + wW / 2, winCY - wH, winCX + wW / 2, winCY);
+                }
+            }
+
+            // 7) Grosses Haupt-Portal in der Mitte (Rundbogen, Sandstein-Rahmen)
+            const portW = 10, portH = 13;
+            const portBaseY = y1;
+            const portCX = cx;
+            // Sandstein-Rahmen
+            g.fillStyle(sandstone, 1);
+            g.fillRect(portCX - portW / 2 - 1.2, portBaseY - portH - 1.2, portW + 2.4, portH + 1.4);
+            g.beginPath();
+            g.moveTo(portCX - portW / 2 - 1.2, portBaseY - portH);
+            for (let s = 1; s <= 14; s++) {
+                const ang = Math.PI + (s / 14) * Math.PI;
+                g.lineTo(portCX + Math.cos(ang) * (portW / 2 + 1.2), portBaseY - portH + Math.sin(ang) * (portW / 2 + 1.2));
+            }
+            g.closePath();
+            g.fillPath();
+            // Dunkle Oeffnung
+            g.fillStyle(doorWood, 1);
+            g.fillRect(portCX - portW / 2, portBaseY - portH, portW, portH);
+            g.beginPath();
+            g.moveTo(portCX - portW / 2, portBaseY - portH);
+            for (let s = 1; s <= 14; s++) {
+                const ang = Math.PI + (s / 14) * Math.PI;
+                g.lineTo(portCX + Math.cos(ang) * portW / 2, portBaseY - portH + Math.sin(ang) * portW / 2);
+            }
+            g.closePath();
+            g.fillPath();
+            // Tuerfluegel-Trennung
+            g.lineStyle(0.6, 0x1a0a04, 1);
+            g.lineBetween(portCX, portBaseY, portCX, portBaseY - portH);
+            // Tuer-Beschlaege (zwei goldene Knopfpunkte)
+            g.fillStyle(clockRim, 1);
+            g.fillCircle(portCX - 1.6, portBaseY - portH / 2, 0.7);
+            g.fillCircle(portCX + 1.6, portBaseY - portH / 2, 0.7);
+            // Schlussstein ueber dem Bogen
+            g.fillStyle(sandstoneDk, 1);
+            g.fillRect(portCX - 1.6, portBaseY - portH - 2.4, 3.2, 2.4);
+            // Treppenstufen vor dem Portal
+            g.fillStyle(sandstone, 0.95);
+            g.fillRect(portCX - portW / 2 - 2, portBaseY, portW + 4, 1.4);
+            g.fillStyle(sandstoneDk, 0.95);
+            g.fillRect(portCX - portW / 2 - 3, portBaseY + 1.3, portW + 6, 1.3);
+            g.lineStyle(0.5, 0x3a2810, 1);
+            g.strokeRect(portCX - portW / 2 - 2, portBaseY, portW + 4, 1.4);
+            g.strokeRect(portCX - portW / 2 - 3, portBaseY + 1.3, portW + 6, 1.3);
+
+            // 8) Dachplatte (hinter dem Giebel, flach aus Vogelsicht)
+            g.fillStyle(roofRedS, 1);
+            g.fillRect(x0 + dx, y0 + dy, w, d);
+            g.lineStyle(1, ridgeDk, 1);
+            g.strokeRect(x0 + dx, y0 + dy, w, d);
+            // Dachziegel-Linien
+            g.lineStyle(0.4, this.varyColor(roofRedS, -25), 0.6);
+            for (let yy = y0 + dy + 2.5; yy < y1 + dy - 1; yy += 2.6) {
+                g.lineBetween(x0 + dx + 1.2, yy, x1 + dx - 1.2, yy);
+            }
+            // Dachkante dunkler zum Firstschatten hin
+            g.lineStyle(1.2, ridgeDk, 0.9);
+            g.lineBetween(x0 + dx, y0 + dy, x1 + dx, y0 + dy);
+
+            // 9) STUFENGIEBEL ueber der Suedfassade (vorragend, ragt in den Himmel)
+            // Stufengiebel: 5 Stufen, in der Mitte ein grosser Uhren-Avantcorps
+            const gableBaseY = y1 + dy;
+            const gableBaseX0 = x0 + dx;
+            const gableBaseX1 = x1 + dx;
+            const gableBaseW = w;
+
+            // Giebel-Flaeche grundieren (Dreiecks-Umriss als Backsteinflaeche)
+            // Wir zeichnen die Flaeche als grosses stufig abgetrepptes Polygon.
+            const gableSteps = [
+                { w: 70, h: 2.4 },
+                { w: 60, h: 3.2 },
+                { w: 50, h: 3.2 },
+                { w: 40, h: 3.2 },
+                { w: 30, h: 3.2 },
+                { w: 20, h: 3.2 }
+            ];
+            // Zuerst die gesamte Backstein-Giebelflaeche als Polygon malen
+            g.fillStyle(brickRed, 1);
+            g.beginPath();
+            let gy = gableBaseY;
+            // Vom linken Ende der Basis nach oben in Stufen
+            g.moveTo(cx - gableSteps[0].w / 2, gy);
+            for (let i = 0; i < gableSteps.length; i++) {
+                const s = gableSteps[i];
+                const nxtW = (i + 1 < gableSteps.length) ? gableSteps[i + 1].w : 0;
+                const sx0 = cx - s.w / 2;
+                const nxt0 = cx - nxtW / 2;
+                const newY = gy - s.h;
+                g.lineTo(sx0, newY);
+                g.lineTo(nxt0, newY);
+                gy = newY;
+            }
+            // Spitze
+            g.lineTo(cx, gy - 3.6);
+            // und zurueck absteigend auf der Ostseite
+            gy = gableBaseY;
+            // Baue die rechten Stufen (von unten nach oben) als Punkte
+            const rightPts = [];
+            let gy2 = gableBaseY;
+            for (let i = 0; i < gableSteps.length; i++) {
+                const s = gableSteps[i];
+                const nxtW = (i + 1 < gableSteps.length) ? gableSteps[i + 1].w : 0;
+                const sx1 = cx + s.w / 2;
+                const nxt1 = cx + nxtW / 2;
+                const newY = gy2 - s.h;
+                rightPts.push({ x: nxt1, y: newY });
+                rightPts.push({ x: sx1, y: newY });
+                gy2 = newY;
+            }
+            // In umgekehrter Reihenfolge nach unten (nach dem Spitze-Punkt)
+            for (let i = rightPts.length - 1; i >= 0; i--) {
+                g.lineTo(rightPts[i].x, rightPts[i].y);
+            }
+            g.lineTo(cx + gableSteps[0].w / 2, gableBaseY);
+            g.closePath();
+            g.fillPath();
+
+            // Backstein-Lagen auf Giebelflaeche (horizontale Linien, auf Giebel-Breite begrenzt)
+            g.lineStyle(0.5, brickDark, 0.55);
+            let giebelMaxH = 0;
+            gableSteps.forEach(s => giebelMaxH += s.h);
+            giebelMaxH += 3.6;  // inkl. Spitze
+            for (let row = 1; row < 10; row++) {
+                const ty = gableBaseY - (row / 10) * giebelMaxH;
+                // Bestimme Breite des Giebels auf dieser Hoehe
+                let hAcc = 0;
+                let rowW = gableSteps[0].w;
+                for (let i = 0; i < gableSteps.length; i++) {
+                    hAcc += gableSteps[i].h;
+                    if (gableBaseY - hAcc <= ty) { rowW = gableSteps[i + 1] ? gableSteps[i + 1].w : 0; break; }
+                }
+                if (rowW > 0) {
+                    g.lineBetween(cx - rowW / 2 + 0.5, ty, cx + rowW / 2 - 0.5, ty);
+                }
+            }
+
+            // Stufenkanten: weisse Simsbaender auf Stufenoberseiten
+            g.lineStyle(1.1, bandWhite, 0.9);
+            {
+                let gy3 = gableBaseY;
+                for (let i = 0; i < gableSteps.length; i++) {
+                    const s = gableSteps[i];
+                    const nxtW = (i + 1 < gableSteps.length) ? gableSteps[i + 1].w : 0;
+                    const newY = gy3 - s.h;
+                    // Horizontale Oberkante der Stufe (zwischen aktuell und naechst-innerem)
+                    g.lineBetween(cx - s.w / 2, newY, cx - nxtW / 2, newY);
+                    g.lineBetween(cx + nxtW / 2, newY, cx + s.w / 2, newY);
+                    gy3 = newY;
+                }
+            }
+
+            // Giebel-Umriss dunkel (schaerfere Kante)
+            g.lineStyle(1.1, brickDark, 1);
+            g.beginPath();
+            let gy4 = gableBaseY;
+            g.moveTo(cx - gableSteps[0].w / 2, gy4);
+            for (let i = 0; i < gableSteps.length; i++) {
+                const s = gableSteps[i];
+                const nxtW = (i + 1 < gableSteps.length) ? gableSteps[i + 1].w : 0;
+                const sx0 = cx - s.w / 2;
+                const nxt0 = cx - nxtW / 2;
+                const newY = gy4 - s.h;
+                g.lineTo(sx0, newY);
+                g.lineTo(nxt0, newY);
+                gy4 = newY;
+            }
+            g.lineTo(cx, gy4 - 3.6);
+            // und zurueck auf Ostseite
+            gy4 = gableBaseY - gableSteps.reduce((a, s) => a + s.h, 0);
+            let revY = gy4;
+            for (let i = gableSteps.length - 1; i >= 0; i--) {
+                const s = gableSteps[i];
+                const prevW = (i - 1 >= 0) ? gableSteps[i - 1].w : s.w;
+                const sx1 = cx + s.w / 2;
+                const nxt1 = cx + (i + 1 < gableSteps.length ? gableSteps[i + 1].w : 0) / 2;
+                g.lineTo(nxt1, revY);
+                g.lineTo(sx1, revY);
+                revY += s.h;
+            }
+            g.lineTo(cx + gableSteps[0].w / 2, gableBaseY);
+            g.strokePath();
+
+            // 10) GROSSE UHR in der Giebelmitte
+            const giebelTopY = gableBaseY - gableSteps.reduce((a, s) => a + s.h, 0);
+            const clockR = 7.5;
+            const clockCX = cx;
+            const clockCY = gableBaseY - 7.2;  // tief im Giebel, unter der Spitze
+            // Schattenring
+            g.fillStyle(0x000000, 0.35);
+            g.fillCircle(clockCX + 0.6, clockCY + 0.7, clockR + 1.2);
+            // Aeusserer Sandstein-Rahmen
+            g.fillStyle(sandstone, 1);
+            g.fillCircle(clockCX, clockCY, clockR + 1.4);
+            // Goldener Rim
+            g.lineStyle(1.3, clockRim, 1);
+            g.strokeCircle(clockCX, clockCY, clockR + 0.6);
+            // Zifferblatt
+            g.fillStyle(clockFace, 1);
+            g.fillCircle(clockCX, clockCY, clockR);
+            // Innere Rimlinie
+            g.lineStyle(0.6, clockDark, 0.8);
+            g.strokeCircle(clockCX, clockCY, clockR);
+            // 12 Stundenmarken
+            g.lineStyle(0.9, clockDark, 1);
+            for (let h = 0; h < 12; h++) {
+                const ang = -Math.PI / 2 + h * (Math.PI * 2 / 12);
+                const r1 = clockR - 0.4;
+                const r2 = clockR - (h % 3 === 0 ? 1.9 : 1.2);
+                g.lineBetween(
+                    clockCX + Math.cos(ang) * r1,
+                    clockCY + Math.sin(ang) * r1,
+                    clockCX + Math.cos(ang) * r2,
+                    clockCY + Math.sin(ang) * r2
+                );
+            }
+            // Vier roemische Ziffern an 12/3/6/9 (vereinfacht als goldene Punkte)
+            g.fillStyle(clockRim, 1);
+            g.fillCircle(clockCX, clockCY - clockR + 0.8, 0.5);
+            g.fillCircle(clockCX + clockR - 0.8, clockCY, 0.5);
+            g.fillCircle(clockCX, clockCY + clockR - 0.8, 0.5);
+            g.fillCircle(clockCX - clockR + 0.8, clockCY, 0.5);
+            // Zeiger (zeigen auf 10:08 wie klassische Uhrmacher-Fotos)
+            const hAng = -Math.PI / 2 + (10 / 12) * Math.PI * 2 + ((8 / 60) * (Math.PI * 2 / 12));
+            const mAng = -Math.PI / 2 + (8 / 60) * Math.PI * 2;
+            g.lineStyle(1.3, clockDark, 1);
+            g.lineBetween(clockCX, clockCY,
+                clockCX + Math.cos(hAng) * (clockR * 0.55),
+                clockCY + Math.sin(hAng) * (clockR * 0.55));
+            g.lineStyle(1.0, clockDark, 1);
+            g.lineBetween(clockCX, clockCY,
+                clockCX + Math.cos(mAng) * (clockR * 0.82),
+                clockCY + Math.sin(mAng) * (clockR * 0.82));
+            // Mittelpunkt
+            g.fillStyle(clockRim, 1);
+            g.fillCircle(clockCX, clockCY, 0.9);
+            g.fillStyle(clockDark, 1);
+            g.fillCircle(clockCX, clockCY, 0.4);
+
+            // Zwei kleine Rundfenster seitlich der Uhr (Zwerchhaus-artig)
+            for (const sx of [-14, 14]) {
+                g.fillStyle(sandstone, 1);
+                g.fillCircle(cx + sx, clockCY + 2, 1.9);
+                g.fillStyle(winLit, 0.85);
+                g.fillCircle(cx + sx, clockCY + 2, 1.35);
+                g.lineStyle(0.5, brickDark, 1);
+                g.strokeCircle(cx + sx, clockCY + 2, 1.9);
+            }
+
+            // Kleines Giebel-Spitzbogenfenster ueber der Uhr
+            {
+                const wW = 2.2, wH = 3.8;
+                const wxC = cx, wyB = clockCY - clockR - 1.6;
+                g.fillStyle(sandstone, 1);
+                g.fillRect(wxC - wW / 2 - 0.4, wyB - wH - 0.4, wW + 0.8, wH + 0.8);
+                g.fillStyle(doorWood, 0.95);
+                g.fillRect(wxC - wW / 2, wyB - wH, wW, wH);
+                g.beginPath();
+                g.moveTo(wxC - wW / 2, wyB - wH);
+                g.lineTo(wxC, wyB - wH - wW * 0.8);
+                g.lineTo(wxC + wW / 2, wyB - wH);
+                g.closePath();
+                g.fillPath();
+            }
+
+            // 11) DACHREITER (kleines Tuermchen auf dem Dachfirst, hinter dem Giebel)
+            // Position: zentriert, hinter der Giebelspitze -> etwas nach NW versetzt
+            const drCX = cx - 0.5;
+            const drBaseY = y0 + dy + d * 0.45;  // auf dem Dach
+            const drW = 10, drH = 10;
+            // Gesimsbrett
+            g.fillStyle(sandstone, 0.95);
+            g.fillRect(drCX - drW / 2 - 1.2, drBaseY - 1.4, drW + 2.4, 1.8);
+            g.lineStyle(0.5, sandstoneDk, 1);
+            g.strokeRect(drCX - drW / 2 - 1.2, drBaseY - 1.4, drW + 2.4, 1.8);
+            // Turmwand (Backstein) Suedseite
+            g.fillStyle(brickRed, 1);
+            g.fillRect(drCX - drW / 2, drBaseY - drH - 1.4, drW, drH);
+            g.lineStyle(0.4, brickDark, 0.5);
+            for (let f = 0.2; f < 1.0; f += 0.2) {
+                g.lineBetween(drCX - drW / 2, drBaseY - 1.4 - drH * f, drCX + drW / 2, drBaseY - 1.4 - drH * f);
+            }
+            g.lineStyle(0.8, brickDark, 1);
+            g.strokeRect(drCX - drW / 2, drBaseY - drH - 1.4, drW, drH);
+            // 2 Schallfenster
+            for (let i = 0; i < 2; i++) {
+                const t = (i + 0.5) / 2;
+                const wxC = drCX - drW / 2 + drW * t;
+                const wH = 5, wW = 2;
+                g.fillStyle(clockDark, 0.95);
+                g.fillRect(wxC - wW / 2, drBaseY - 1.4 - wH - 2, wW, wH);
+                g.beginPath();
+                g.moveTo(wxC - wW / 2, drBaseY - 1.4 - wH - 2);
+                g.lineTo(wxC, drBaseY - 1.4 - wH - 2 - wW * 0.9);
+                g.lineTo(wxC + wW / 2, drBaseY - 1.4 - wH - 2);
+                g.closePath();
+                g.fillPath();
+            }
+            // Oberes Gesimsband
+            g.fillStyle(bandWhite, 0.95);
+            g.fillRect(drCX - drW / 2 - 0.6, drBaseY - drH - 2.1, drW + 1.2, 0.9);
+            // Pyramidaler Kupferhelm
+            const helmBaseY = drBaseY - drH - 2.1;
+            const helmH = 14;
+            const helmTipX = drCX - 0.25 * helmH;
+            const helmTipY = helmBaseY - helmH;
+            // Suedflaeche (sichtbar)
+            g.fillStyle(copper, 1);
+            g.beginPath();
+            g.moveTo(drCX - drW / 2, helmBaseY);
+            g.lineTo(drCX + drW / 2, helmBaseY);
+            g.lineTo(helmTipX, helmTipY);
+            g.closePath();
+            g.fillPath();
+            g.lineStyle(0.8, copperDk, 1);
+            g.strokePath();
+            // Ostflaeche (dunkler)
+            g.fillStyle(copperDk, 1);
+            g.beginPath();
+            g.moveTo(drCX + drW / 2, helmBaseY);
+            g.lineTo(drCX + drW / 2, helmBaseY - drW * 0.1);
+            g.lineTo(helmTipX, helmTipY);
+            g.closePath();
+            g.fillPath();
+            // Helle Kante SW -> Spitze
+            g.lineStyle(0.9, copperHi, 0.95);
+            g.lineBetween(drCX - drW / 2, helmBaseY, helmTipX, helmTipY);
+            // Kugel + Wetterfahne
+            g.fillStyle(clockRim, 1);
+            g.fillCircle(helmTipX, helmTipY - 1.3, 1.5);
+            g.fillRect(helmTipX - 0.4, helmTipY - 10, 0.8, 8);  // Mast
+            // Hahn als kleines Dreieck
+            g.fillStyle(clockDark, 1);
+            g.beginPath();
+            g.moveTo(helmTipX + 0.4, helmTipY - 10);
+            g.lineTo(helmTipX + 4, helmTipY - 9);
+            g.lineTo(helmTipX + 0.4, helmTipY - 8);
+            g.closePath();
+            g.fillPath();
+
+            // 12) ZWEI FLAGGENMASTEN links und rechts des Giebels (schleswig-holsteinisch)
+            for (const side of [-1, 1]) {
+                const fx = cx + side * (gableSteps[0].w / 2 + 2.5);
+                const fy = gableBaseY - 1.5;
+                // Mast
+                g.fillStyle(sandstoneDk, 1);
+                g.fillRect(fx - 0.5, fy - 18, 1, 18);
+                // Fahne (blau-weiss-rot Schleswig-Holstein-artig -> vereinfacht rot/weiss)
+                const sign = side;
+                g.fillStyle(flagRed, 1);
+                g.beginPath();
+                g.moveTo(fx + sign * 0.5, fy - 17);
+                g.lineTo(fx + sign * 7, fy - 15);
+                g.lineTo(fx + sign * 0.5, fy - 13);
+                g.closePath();
+                g.fillPath();
+                g.fillStyle(flagWhite, 1);
+                g.beginPath();
+                g.moveTo(fx + sign * 0.5, fy - 13);
+                g.lineTo(fx + sign * 6, fy - 11.5);
+                g.lineTo(fx + sign * 0.5, fy - 9.5);
+                g.closePath();
+                g.fillPath();
+                g.lineStyle(0.3, 0x000000, 0.6);
+                g.strokePath();
+            }
+
+            // 13) Grundrisslinie
+            g.lineStyle(1, brickDark, 1);
+            g.strokeRect(x0, y0, w, d);
+
+            // 14) Collider (ein grosser rechteckiger Block fuer das gesamte Rathaus)
+            const col = this.add.rectangle(cx, cy, w, d);
+            col.setVisible(false);
+            this.buildingColliders.add(col);
+            col.body.setSize(w, d);
         }
 
         varyColor(base, amount) {
