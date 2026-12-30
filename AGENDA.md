@@ -133,19 +133,19 @@ Alles hier verÃ¤ndert das Spielbild binnen weniger Builds und ist handwerklich
 - [ ] Baumschatten dynamisch mit Sonnenstand
 - [ ] Hecken an GÃ¤rten (OSM barrier=hedge, 3 GrÃ¼ntÃ¶ne)
 - [ ] Blumenbeete in Parks (6 BlÃ¼tenfarben, zufÃ¤llig)
-- [ ] Wasserwellen-Animation (animierter Shader, 5 BlautÃ¶ne)
+- [x] Wasserwellen-Animation (animierter Shader, 5 BlautÃ¶ne) (2026-12-30 17:00, foerde-krieg-stdl-1700, waterGlintLayer mit 3 Sinus-Glanzlinien + Foam pro Bounds, siehe index.html update())
 - [ ] Spiegelung von GebÃ¤uden auf Wasser (Reflexion)
 - [ ] MÃ¶wen Ã¼ber dem Hafen (fliegende Partikel-Sprites)
 - [ ] Fische springen aus dem Wasser (seltene Animation)
-- [ ] KrÃ¤ne am Flensburger Hafen (StahlgerÃ¼st, Gegengewicht, Haken)
-- [ ] Container-Terminals mit stapelbaren Containern (5 Grundfarben)
+- [x] KrÃ¤ne am Flensburger Hafen (StahlgerÃ¼st, Gegengewicht, Haken) (2026-12-30 17:00, foerde-krieg-stdl-1700, hafenkran 24x44 Fachwerkmast mit X-Verstrebungen, gelber Kabine, Ausleger, Gegengewicht und rost-orangem Lasthaken; 2 pro Haupthafen)
+- [x] Container-Terminals mit stapelbaren Containern (5 Grundfarben) (2026-12-30 17:00, foerde-krieg-stdl-1700, container_rot/blau/gruen/gelb/grau 24x12 mit Riffel-Rippen + Tuerpanel + Rost, 2-3 Stapel 2-4 hoch pro Hafen)
 - [ ] FÃ¤hre Flensburg-DÃ¤nemark (mit Autodeck)
 - [ ] Alkoholbuden am Hafen, FischbrÃ¶tchen-Stand
-- [ ] Gras-Textur mit 5 GrÃ¼ntÃ¶nen plus LÃ¶wenzahn-Pixel
+- [x] Gras-Textur mit 5 GrÃ¼ntÃ¶nen plus LÃ¶wenzahn-Pixel (2026-12-30 17:00, foerde-krieg-stdl-1700, VEGETATION_PALETTES loewenzahn/kleeblatt + loewenzahn/pusteblume/kleeblatt 3x3-Sprites, scatterHarborProps streut ~1 pro 400 px^2 in Parks)
 - [ ] WasseroberflÃ¤che mit Schaumlinie am Ufer
 - [ ] Felsen und Steine am Hafen (dunkle Pixel-Cluster, 4 GrautÃ¶ne)
 - [ ] Segelboote (beige Rumpf + weiÃŸes Segel), Motorboote im Kanal
-- [ ] Hafenpoller, Rettungsringe (rot-weiÃŸ) an Kaikanten
+- [x] Hafenpoller, Rettungsringe (rot-weiÃŸ) an Kaikanten (2026-12-30 17:00, foerde-krieg-stdl-1700, poller 8x14 Pilz-Guss + poller_seil mit beige Seil + rettungsring 10x10; 10-18 Poller pro Hafen alle 22 px, jeder 4. mit Ring)
 - [ ] Wochenmarkt-StÃ¤nde an MarktplÃ¤tzen (Freitag/Samstag)
 
 ### Beleuchtung, Tag/Nacht, Wetter

@@ -435,13 +435,15 @@
             this.makeAmpelSprite();
             this.makeAmpelGlowSprites();
             this.makeGullySprite();
+            // Wahrzeichen-Sprites (Pixel-Art, Pflicht-5-Nuancen-Paletten)
+            this.makeNordertorSprite();
             // Hafen-Props: Kran, Container-Farben, Poller (mit/ohne Seil), Rettungsring
-            this.makeKranSprite();
-            this.makeContainerSprite();
-            this.makeHafenpollerSprite();
-            this.makeRettungsringSprite();
+            if (this.makeKranSprite)        this.makeKranSprite();
+            if (this.makeContainerSprite)   this.makeContainerSprite();
+            if (this.makeHafenpollerSprite) this.makeHafenpollerSprite();
+            if (this.makeRettungsringSprite) this.makeRettungsringSprite();
             // Vegetations-Mikro-Props: Loewenzahn, Pusteblume, Kleeblatt auf Gras
-            this.makeLoewenzahnSprite();
+            if (this.makeLoewenzahnSprite)  this.makeLoewenzahnSprite();
         }
 
         // Kleine Helfer fuer die Noise-Kacheln. Die Paletten mit den 5
@@ -6922,6 +6924,110 @@
             return Math.abs(first.x - last.x) < 1 && Math.abs(first.y - last.y) < 1;
         }
 
+        // Verteilt deterministisch Hafen-Props (Kraene, Container-Stapel,
+        // Hafenpoller mit Seil + Rettungsring) an den Hafen-Landmarks der
+        // Stadt. Fuer Flensburg: Hafen (lat 54.7898) + Hafenspitze (54.7965).
+        // Fuer Rendsburg: Kanalhafen (lat 54.3008). Jede Platzierung nutzt
+        // eine Pseudo-Zufallssequenz (Linear Congruential), Seed aus Lat/Lon.
+        scatterHarborProps(city) {
+            if (!city || !city.landmarks) return;
+            const harborNames = ['Hafen', 'Hafenspitze', 'Kanalhafen'];
+            const harborLandmarks = city.landmarks.filter(lm => harborNames.includes(lm.name));
+            harborLandmarks.forEach(lm => {
+                const base = latLonToXY(lm.lat, lm.lon, city);
+                let seed = (Math.floor(lm.lat * 1e5) ^ Math.floor(lm.lon * 1e5)) >>> 0 || 1;
+                const rand = () => {
+                    seed = (seed * 1664525 + 1013904223) >>> 0;
+                    return (seed & 0xffffffff) / 0x100000000;
+                };
+                const isTip = lm.name === 'Hafenspitze';
+                const isKanal = lm.name === 'Kanalhafen';
+                const kranCount = isTip ? 0 : 2;
+                const stackCount = isTip ? 0 : (isKanal ? 2 : 3);
+                const pollerCount = isTip ? 10 : (isKanal ? 14 : 18);
+                const quayAngle = isKanal ? 0 : -Math.PI / 6;
+                const perpAngle = quayAngle + Math.PI / 2;
+
+                // 1) Hafenpoller entlang der Kaikante (alle ~22 px), jeder 4. mit
+                //    Rettungsring daneben.
+                for (let i = 0; i < pollerCount; i++) {
+                    const t = (i - pollerCount / 2) * 22;
+                    const px = base.x + Math.cos(quayAngle) * t + (rand() - 0.5) * 4;
+                    const py = base.y + Math.sin(quayAngle) * t + (rand() - 0.5) * 4;
+                    const withRope = (i % 3 === 0);
+                    const pol = this.add.image(px, py, withRope ? 'poller_seil' : 'poller');
+                    pol.setDepth(42);
+                    pol.setOrigin(0.5, 0.9);
+                    this.decorLayer.add(pol);
+                    if (i % 4 === 2) {
+                        const rx = px + Math.cos(perpAngle) * 6;
+                        const ry = py + Math.sin(perpAngle) * 6;
+                        const ring = this.add.image(rx, ry, 'rettungsring');
+                        ring.setDepth(43);
+                        this.decorLayer.add(ring);
+                    }
+                }
+
+                // 2) Container-Stapel 2-4 hoch, 5 Farben rotierend
+                const colors = ['rot', 'blau', 'gruen', 'gelb', 'grau'];
+                for (let s = 0; s < stackCount; s++) {
+                    const offT = (s - (stackCount - 1) / 2) * 32 + (rand() - 0.5) * 6;
+                    const offP = 24 + rand() * 10;
+                    const sx = base.x + Math.cos(quayAngle) * offT + Math.cos(perpAngle) * offP;
+                    const sy = base.y + Math.sin(quayAngle) * offT + Math.sin(perpAngle) * offP;
+                    const stackH = 2 + Math.floor(rand() * 3);
+                    for (let h = 0; h < stackH; h++) {
+                        const c = colors[(s + h) % colors.length];
+                        const cx = sx + (rand() - 0.5) * 2;
+                        const cy = sy - h * 10;
+                        const con = this.add.image(cx, cy, 'container_' + c);
+                        con.setDepth(40 + h);
+                        con.setOrigin(0.5, 1.0);
+                        this.decorLayer.add(con);
+                    }
+                }
+
+                // 3) Hafenkraene am Rand des Hafenvorfelds (nur Haupthafen).
+                for (let k = 0; k < kranCount; k++) {
+                    const offT = (k - (kranCount - 1) / 2) * 60 + (rand() - 0.5) * 10;
+                    const offP = 40 + rand() * 15;
+                    const kx = base.x + Math.cos(quayAngle) * offT + Math.cos(perpAngle) * offP;
+                    const ky = base.y + Math.sin(quayAngle) * offT + Math.sin(perpAngle) * offP;
+                    const kran = this.add.image(kx, ky, 'hafenkran');
+                    kran.setDepth(55);
+                    kran.setOrigin(0.5, 0.95);
+                    this.decorLayer.add(kran);
+                }
+            });
+
+            // Zusaetzlich: Loewenzahn / Pusteblume / Kleeblatt in Park-Flaechen
+            // als 3x3-Mikro-Props. Macht die Rasenflaechen lebendiger (ergaenzt
+            // die 5-Nuancen-Gras-TileSprite-Kachel um Einzel-Pixel-Highlights).
+            if (this._parkBoundsCache && this._parkBoundsCache.length) {
+                const mix = ['loewenzahn', 'loewenzahn', 'loewenzahn', 'pusteblume', 'kleeblatt', 'kleeblatt'];
+                this._parkBoundsCache.forEach((b, bi) => {
+                    const area = (b.maxX - b.minX) * (b.maxY - b.minY);
+                    if (area < 400) return;
+                    const n = Math.min(40, Math.floor(area / 400));
+                    let sd = ((bi + 1) * 2654435761) >>> 0;
+                    const rnd = () => {
+                        sd = (sd * 1664525 + 1013904223) >>> 0;
+                        return (sd & 0xffffffff) / 0x100000000;
+                    };
+                    for (let i = 0; i < n; i++) {
+                        const x = b.minX + rnd() * (b.maxX - b.minX);
+                        const y = b.minY + rnd() * (b.maxY - b.minY);
+                        const key = mix[Math.floor(rnd() * mix.length)];
+                        if (!this.textures.exists(key)) continue;
+                        const prop = this.add.image(x, y, key);
+                        prop.setDepth(3);
+                        prop.setAlpha(0.95);
+                        this.decorLayer.add(prop);
+                    }
+                });
+            }
+        }
+
         spawnJahrmarktIfOpen(city) {
             // Flensburger Volksfest (Jahrmarkt) auf der Exe:
             // Platz ist immer da, Buden und Fahrgeschaefte nur Fr/Sa/So.
@@ -7973,6 +8079,41 @@
             this.updateDayNight(delta);
             // Water Cooldown
             if (this.waterCooldown > 0) this.waterCooldown -= delta/16;
+
+            // Wellen-Animation auf grossen Wasserflaechen (Foerde / Kanal).
+            // Drei sinusfoermig wandernde Hi-Glanzlinien + eine Foam-Spitze
+            // pro gemerkter Wasserbody. Billig, da wenige Bodies (meist 1-3).
+            if (this.waterGlintLayer && this.waterGlintBodies && this.waterGlintBodies.length) {
+                const g = this.waterGlintLayer;
+                g.clear();
+                const t = (time || 0) * 0.001;
+                for (const body of this.waterGlintBodies) {
+                    const bw = body.maxX - body.minX;
+                    const bh = body.maxY - body.minY;
+                    if (bw < 40 || bh < 20) continue;
+                    const phase = (body.seed & 0xff) / 255 * Math.PI * 2;
+                    for (let i = 0; i < 3; i++) {
+                        const baseY = body.minY + bh * (0.25 + i * 0.22);
+                        const amp = Math.min(6, bh * 0.05);
+                        const speed = 0.35 + i * 0.18;
+                        const alpha = 0.18 + i * 0.05;
+                        g.fillStyle(body.hi, alpha);
+                        const segW = Math.max(6, bw / 32);
+                        for (let s = 0; s < 32; s++) {
+                            const x = body.minX + s * (bw / 32);
+                            const y = baseY + Math.sin(t * speed + s * 0.6 + phase + i) * amp;
+                            g.fillRect(x, y, segW * 0.75, 1);
+                        }
+                    }
+                    const foamY = body.minY + bh * 0.58;
+                    g.fillStyle(body.foam, 0.55);
+                    for (let s = 0; s < 16; s++) {
+                        const x = body.minX + bw * 0.1 + s * (bw * 0.8 / 16);
+                        const y = foamY + Math.sin(t * 0.9 + s * 1.1 + phase) * 3;
+                        g.fillRect(x, y, 2, 1);
+                    }
+                }
+            }
 
             // Hafenspitze-Leuchtfeuer: rotierender Lichtkegel (6 s Umdrehung)
             // nur sichtbar waehrend Daemmerung/Nacht.
