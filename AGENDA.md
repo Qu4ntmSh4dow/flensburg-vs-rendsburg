@@ -74,7 +74,7 @@ Alles hier verÃ¤ndert das Spielbild binnen weniger Builds und ist handwerklich
 ### Palette-Vertiefung
 - [x] Palette Flensburg: Highlight-Rot-Dach + Shadow-Rot-Dach + AO-Rot-Dach als eigene Hex-Konstanten (nicht on-the-fly berechnet) (2026-12-30 12:08, foerde-krieg-stdl-1200, 39f4ca7)
 - [ ] Palette Rendsburg: Fachwerkbalken-Braun vs. Putz-Ocker als Paar-Hex ausarbeiten (Giebel-Lesbarkeit)
-- [ ] Rasen-GrÃ¼n in **5 Nuancen** auslagern (nicht nur `ground` und `park`), fÃ¼r zufÃ¤llige Grastuffs
+- [x] Rasen-GrÃ¼n in **5 Nuancen** auslagern (nicht nur `ground` und `park`), fÃ¼r zufÃ¤llige Grastuffs (2026-12-30, Flensburg grasHi 0x6d8a38/grasMid 0x4a5a24/grasSh 0x30401a/grasAO 0x1c260f/grasVar 0x766228; Rendsburg grasHi 0x6a8838/grasMid 0x485a20/grasSh 0x2e3e18/grasAO 0x1a240d/grasVar 0x746028; stadtspezifische 64x64-Gras-Noise-Kachel inkl. 8x8-Variationsraster, weltweiter groundTile depth -1 ersetzt den platten Camera-BG-Fill; Park-Overlay bekommt dieselbe Stadtkachel, alpha von 0.55 auf 0.65 erhoeht)
 - [x] Wasser-Blau in **5 Nuancen** inkl. SchaumweiÃŸ und Ufer-AO (2026-12-30, Flensburg FÃ¶rde waterHi 0x3a7098 / Mid 0x204868 / Sh 0x12304a / AO 0x061828 / Foam 0xa8c8d8; Rendsburg Kanal waterHi 0x2a68a4 / Mid 0x14407a / Sh 0x0a2a56 / AO 0x04142c / Foam 0xa0bcd4; 4 px breiter AO-Rand, Sh-GrundflÃ¤che, 1 px Foam-Schaumlinie an jeder Uferkante, Hi als dÃ¼nner Glanzstreifen auf groÃŸen FlÃ¤chen; waterway mit AO-Spur + Sh-Mitte + Hi-Glanz + Foam-Rand)
 - [ ] Asphalt-Schwarzton + 3 Grau-Flecken fÃ¼r Perlin-Noise-Unterlage
 - [ ] Nachtpalette als eigene Objekte: Fensterlicht warmweiÃŸ 0xffd080, Laterne kalt 0x8ac0ff, Neon-Akzente Magenta/TÃ¼rkis

@@ -152,7 +152,14 @@
             // PENNERGAME-Richtung: warm, erdig, verranzt. Grundfarben waermer+gedeckter,
             // Hi/Sh/AO aus dem letzten Pass bleiben als Nuancen stehen.
             sky:          0x5a7c8c,  // Norddeutsche Daemmerung, kuehl-grau-blau
-            ground:       0x4a5a24,  // Rasen Dreckgruen
+            ground:       0x4a5a24,  // Rasen Dreckgruen (= grasMid)
+            // Rasen Flensburg in 5 Nuancen (Palette-Vertiefung): leicht kuehler als Rendsburg.
+            // Pflicht-Pixel-Raster: Grastuffs als Einzel-Pixel, min. eine Variation pro 8x8.
+            grasHi:       0x6d8a38,  // Sonnenbeschienene Spitzen (Highlight +15 %)
+            grasMid:      0x4a5a24,  // Grundton (= ground, Dreckgruen)
+            grasSh:       0x30401a,  // Schattenseite / Trittrasen
+            grasAO:       0x1c260f,  // Ambient Occlusion unter Baumkronen
+            grasVar:      0x766228,  // Erd-/Sandfleck als Hue-Variation (+/- 7 % Hue)
             road:         0x232128,  // Asphalt mit Braun-Einschlag
             roadMinor:    0x55523e,  // Nebenstrasse verdreckter Beton
             building:     0x8c4428,  // Backstein waermer, Ziegelstaub-Note
@@ -230,7 +237,14 @@
         palette: {
             // Rendsburg in Pennergame-Richtung: Fachwerk-Ocker gedeckter, Kanal Marine-kuehl
             sky:          0x5a7c8c,
-            ground:       0x485a20,
+            ground:       0x485a20,  // Rasen etwas gelblicher als Flensburg (= grasMid)
+            // Rasen Rendsburg in 5 Nuancen (Palette-Vertiefung): sandiger/gelblicher
+            // Kanalufer-Gruen, Hue um +5 Grad Richtung Ocker im Vergleich zu Flensburg.
+            grasHi:       0x6a8838,  // Highlight sonnenseits
+            grasMid:      0x485a20,  // Grundton (= ground, Ocker-Dreckgruen)
+            grasSh:       0x2e3e18,  // Schattenseite / Trittrasen
+            grasAO:       0x1a240d,  // Ambient Occlusion unter Baumkronen
+            grasVar:      0x746028,  // Sandfleck (Kanalufer-Ocker)
             road:         0x232128,
             roadMinor:    0x55523e,
             building:     0x9c7640,  // Fachwerk-Ocker etwas gedeckter
@@ -383,7 +397,20 @@
             // Entspricht pipeline/textures.py (Perlin + Voronoi + 5 Pflicht-Nuancen).
             this.makeNoiseTileAsphalt();
             this.makeNoiseTilePflaster();
-            this.makeNoiseTileGras();
+            // Default-Gras aus TEXTURE_PALETTES.gras (Kompat) + je eine Kachel pro Stadt
+            // aus den stadtspezifischen grasHi/grasMid/grasSh/grasAO/grasVar-Nuancen
+            // (Palette-Vertiefung: Rasen-Gruen nicht nur ein Ton, sondern 5 pro Stadt).
+            this.makeNoiseTileGras('noise_gras', BootScene.TEXTURE_PALETTES.gras, 61023);
+            this.makeNoiseTileGras('noise_gras_FLENSBURG', {
+                hi: FLENSBURG.palette.grasHi, mid: FLENSBURG.palette.grasMid,
+                sh: FLENSBURG.palette.grasSh, ao: FLENSBURG.palette.grasAO,
+                var: FLENSBURG.palette.grasVar
+            }, 61023);
+            this.makeNoiseTileGras('noise_gras_RENDSBURG', {
+                hi: RENDSBURG.palette.grasHi, mid: RENDSBURG.palette.grasMid,
+                sh: RENDSBURG.palette.grasSh, ao: RENDSBURG.palette.grasAO,
+                var: RENDSBURG.palette.grasVar
+            }, 58817);
             // Strassen-Infrastruktur-Sprites (Ampel, Gully, Ampel-Glow nachts)
             this.makeAmpelSprite();
             this.makeAmpelGlowSprites();
@@ -581,14 +608,20 @@
         }
 
         // 64x64 nahtloses Gras: Perlin-Flaeche, einzelne Highlight-Grashalme,
-        // 6 Erdflecken in Variation-Farbton.
-        makeNoiseTileGras() {
+        // 6 Erdflecken in Variation-Farbton. Parameter texName + palette, damit pro
+        // Stadt eine eigene Kachel aus den grasHi/grasMid/grasSh/grasAO/grasVar der
+        // Palette entsteht (Palette-Vertiefung).
+        // Pflicht-Pixel-Raster: Einzel-Pixel-Grastuffs, min. 1 Variation pro 8x8 px.
+        makeNoiseTileGras(texName, palette, seed) {
             const SIZE = 64;
-            const p = BootScene.TEXTURE_PALETTES.gras;
+            const p = palette || BootScene.TEXTURE_PALETTES.gras;
+            const name = texName || 'noise_gras';
+            const noiseSeed = seed || 2027;
+            if (this.textures.exists(name)) return;
             const canvas = document.createElement('canvas');
             canvas.width = SIZE; canvas.height = SIZE;
             const ctx = canvas.getContext('2d');
-            const noise = this._tileableNoise(SIZE, 16, 2027);
+            const noise = this._tileableNoise(SIZE, 16, noiseSeed);
             for (let y = 0; y < SIZE; y++) {
                 for (let x = 0; x < SIZE; x++) {
                     const t = noise[y * SIZE + x];
@@ -600,12 +633,20 @@
                     this._putPixel(ctx, x, y, c);
                 }
             }
-            let rng = 61023;
+            let rng = (noiseSeed * 7) % 2147483647;
             const r = () => { rng = (rng * 16807) % 2147483647; return rng / 2147483647; };
             const tufts = Math.floor(SIZE * SIZE * 0.14);
             for (let i = 0; i < tufts; i++) {
                 const x = Math.floor(r() * SIZE), y = Math.floor(r() * SIZE);
                 this._putPixel(ctx, x, y, p.hi);
+            }
+            // Pflicht: pro 8x8 mindestens eine Variation (Erd-/Sandfleck als Einzelpixel)
+            for (let cy = 0; cy < SIZE; cy += 8) {
+                for (let cx = 0; cx < SIZE; cx += 8) {
+                    const vx = cx + Math.floor(r() * 8);
+                    const vy = cy + Math.floor(r() * 8);
+                    this._putPixel(ctx, vx, vy, p.var);
+                }
             }
             for (let i = 0; i < 6; i++) {
                 const cx = Math.floor(r() * SIZE), cy = Math.floor(r() * SIZE);
@@ -618,7 +659,7 @@
                             this._putPixel(ctx, px, py, p.var);
                         }
             }
-            this.textures.addCanvas('noise_gras', canvas);
+            this.textures.addCanvas(name, canvas);
         }
 
         // Ampel 10x26 Pixel: anthraziter Gehaeusekasten mit 3 Lampen (rot oben,
@@ -1410,6 +1451,18 @@
             this.cameras.main.setBounds(0, 0, worldWidth, worldHeight);
             this.cameras.main.setBackgroundColor(city.palette.ground);
 
+            // Weltweiter Rasen-Grund: TileSprite aus stadtspezifischer 5-Nuancen-Kachel
+            // (grasHi / grasMid / grasSh / grasAO / grasVar). Liegt unter allem
+            // (depth -1) und ersetzt den plattene Camera-BG-Fill-Effekt visuell -
+            // die Camera-BG bleibt als Rueckfall ausserhalb der World-Bounds.
+            const grasTexName = this.textures.exists('noise_gras_' + city.name)
+                ? 'noise_gras_' + city.name : 'noise_gras';
+            if (this.textures.exists(grasTexName)) {
+                this.groundTile = this.add.tileSprite(
+                    0, 0, worldWidth, worldHeight, grasTexName
+                ).setOrigin(0, 0).setDepth(-1).setAlpha(0.72);
+            }
+
             // Layer in Z-Order anlegen
             this.waterLayer    = this.add.graphics();
             this.parkLayer     = this.add.graphics();
@@ -1658,11 +1711,15 @@
                     parkHasMask = true;
                 }
             });
-            if (parkHasMask && this.textures.exists('noise_gras')) {
+            // Park-Overlay: bevorzugt die stadtspezifische Gras-Kachel (5 Nuancen
+            // aus pal.grasHi/.grasSh/.grasAO/.grasVar), Fallback auf Default.
+            const parkGrasName = this.textures.exists('noise_gras_' + city.name)
+                ? 'noise_gras_' + city.name : 'noise_gras';
+            if (parkHasMask && this.textures.exists(parkGrasName)) {
                 const wsize = worldSize(city);
                 const grasTile = this.add.tileSprite(
-                    0, 0, wsize.worldWidth, wsize.worldHeight, 'noise_gras'
-                ).setOrigin(0, 0).setDepth(2).setAlpha(0.55);
+                    0, 0, wsize.worldWidth, wsize.worldHeight, parkGrasName
+                ).setOrigin(0, 0).setDepth(2).setAlpha(0.65);
                 grasTile.setMask(parkMaskGfx.createGeometryMask());
                 this.grasTile = grasTile;
             } else {

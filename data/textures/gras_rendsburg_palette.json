@@ -1,0 +1,17 @@
+{
+  "name": "gras_rendsburg",
+  "size": 64,
+  "nuances": {
+    "highlight": "0x6a8838",
+    "mid":       "0x485a20",
+    "shadow":    "0x2e3e18",
+    "ao":        "0x1a240d",
+    "variation": "0x746028"
+  },
+  "noise": {
+    "perlin_scale": 12,
+    "tuft_density": 0.14,
+    "dirt_spots":   6
+  },
+  "notes": "Rendsburg Rasen leicht gelblicher als Flensburg (Hue +5°, Kanalufer-Ocker-Variation). Spiegel-Kopie von index.html palette.grasHi/.grasMid/.grasSh/.grasAO/.grasVar - muss synchron bleiben."
+}
