@@ -76,7 +76,7 @@ Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeite
 
 ## Woche 4 - Vegetation, Wasser, Details (19.01 - 25.01)
 
-- [ ] **Tag 22 morgens**: Fuenf Baumsorten (Eiche, Birke, Tanne, Linde, Buche) je nach OSM-Tag
+- [x] **Tag 22 morgens**: Fuenf Baumsorten (Eiche, Birke, Tanne, Linde, Buche) je nach OSM-Tag (2026-12-30 03:00, slot18, PENDING)
 - [ ] **Tag 22 abends**: Baumschatten dynamisch mit Sonne
 - [ ] **Tag 23 morgens**: Hecken an Gaerten (OSM barrier=hedge)
 - [ ] **Tag 23 abends**: Blumenbeete in Parks (bunte Pixel-Patches)

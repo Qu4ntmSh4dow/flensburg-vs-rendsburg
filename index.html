@@ -216,6 +216,7 @@
               way(${s},${w},${n},${e})["leisure"~"park|garden|pitch"];
               way(${s},${w},${n},${e})["landuse"~"grass|forest|cemetery|recreation_ground"];
               way(${s},${w},${n},${e})["railway"];
+              node(${s},${w},${n},${e})["natural"="tree"];
             );
             out geom;`;
         const url = 'https://overpass-api.de/api/interpreter';
@@ -233,7 +234,7 @@
         return data;
     }
 
-    const CACHE_VERSION = 'v4';  // bump wenn bbox oder Query sich aendern
+    const CACHE_VERSION = 'v5';  // bump wenn bbox oder Query sich aendern
 
     function loadCachedOsm(city) {
         try {
@@ -377,22 +378,150 @@
         }
 
         makeTreeSprite() {
-            const g = this.make.graphics({ x: 0, y: 0, add: false });
-            // Schatten
-            g.fillStyle(0x000000, 0.35);
-            g.fillEllipse(12, 22, 16, 5);
-            // Stamm
-            g.fillStyle(0x4a2e1a, 1);
-            g.fillRect(10, 14, 4, 8);
-            // Krone (mehrere Lagen Pixel)
-            g.fillStyle(0x2a4a1a, 1);
-            g.fillCircle(12, 10, 10);
-            g.fillStyle(0x3a6a2a, 1);
-            g.fillCircle(10, 9, 7);
-            g.fillStyle(0x4a8a3a, 1);
-            g.fillCircle(11, 8, 4);
-            g.generateTexture('tree', 24, 24);
-            g.destroy();
+            // Fuenf Baumsorten, jede mit eigener Krone + Stamm + 3+ Farbtoenen
+            // Schattenwurf nach suedost (passend zum spaeten Vormittagslicht).
+
+            // --- Eiche: breite, dunkelgruene Krone, braunes Mauerwerk-Stamm ---
+            {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                g.fillStyle(0x000000, 0.42); g.fillEllipse(15, 25, 20, 6); // Schatten SO
+                // Stamm (3 Farbstufen: Schatten, Mitte, Lichtkante)
+                g.fillStyle(0x2a1808, 1); g.fillRect(12, 14, 5, 10);
+                g.fillStyle(0x4a2e1a, 1); g.fillRect(12, 14, 4, 10);
+                g.fillStyle(0x6a4428, 1); g.fillRect(12, 14, 1, 10);
+                // Krone: 3 Lagen (dunkel, mittel, Highlight)
+                g.fillStyle(0x12300c, 1); g.fillCircle(14, 11, 11);
+                g.fillStyle(0x1e4a16, 1); g.fillCircle(14, 11, 9);
+                g.fillStyle(0x366e22, 1); g.fillCircle(12, 9, 6);
+                g.fillStyle(0x6ea842, 1); g.fillCircle(11, 8, 3);
+                // Blattpunkte fuer Mikro-Textur
+                g.fillStyle(0x4a8a30, 1);
+                g.fillRect(16, 6, 1, 1); g.fillRect(18, 10, 1, 1); g.fillRect(9, 13, 1, 1); g.fillRect(17, 14, 1, 1);
+                g.generateTexture('tree_oak', 28, 28);
+                g.destroy();
+            }
+
+            // --- Birke: schmale, hellgruen-gelbliche Krone, weisser Stamm mit schwarzen Streifen ---
+            {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                g.fillStyle(0x000000, 0.38); g.fillEllipse(13, 25, 13, 4);
+                // Stamm weiss mit horizontalen schwarzen Rissen
+                g.fillStyle(0xe8e4d4, 1); g.fillRect(11, 10, 4, 14);
+                g.fillStyle(0xb8b4a4, 1); g.fillRect(14, 10, 1, 14); // Schattenkante
+                g.fillStyle(0x202020, 1);
+                g.fillRect(11, 12, 3, 1); g.fillRect(12, 16, 2, 1); g.fillRect(11, 19, 3, 1); g.fillRect(12, 22, 2, 1);
+                // Krone: 3 Farbtoene, schmal und hoch
+                g.fillStyle(0x5a8018, 1); g.fillEllipse(13, 8, 14, 16);
+                g.fillStyle(0x82a832, 1); g.fillEllipse(12, 7, 10, 13);
+                g.fillStyle(0xbcd868, 1); g.fillEllipse(11, 6, 5, 8);
+                g.fillStyle(0xe4f09a, 1); g.fillCircle(10, 5, 2); // gelblicher Highlight
+                g.generateTexture('tree_birch', 26, 28);
+                g.destroy();
+            }
+
+            // --- Tanne: konisch, blau-dunkelgruen ---
+            {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                g.fillStyle(0x000000, 0.42); g.fillEllipse(14, 25, 16, 5);
+                // dunkler Stamm
+                g.fillStyle(0x2a1808, 1); g.fillRect(12, 20, 4, 5);
+                g.fillStyle(0x4a2810, 1); g.fillRect(12, 20, 3, 5);
+                // Drei gestaffelte Dreiecke (dunkel unten, hell oben)
+                const tri = (cx, baseY, halfW, h, color) => {
+                    g.fillStyle(color, 1);
+                    g.beginPath();
+                    g.moveTo(cx, baseY - h);
+                    g.lineTo(cx - halfW, baseY);
+                    g.lineTo(cx + halfW, baseY);
+                    g.closePath();
+                    g.fillPath();
+                };
+                tri(14, 22, 11, 8, 0x0a2218);
+                tri(14, 16, 9, 7, 0x163a26);
+                tri(14, 10, 7, 6, 0x265c3a);
+                tri(14, 5, 5, 5, 0x3a7a4e);
+                // Schnee-Highlight / hellere Spitze
+                g.fillStyle(0x6ea880, 1); g.fillRect(13, 2, 2, 2);
+                g.generateTexture('tree_fir', 28, 28);
+                g.destroy();
+            }
+
+            // --- Linde: breit, herzfoermige Krone, mittel- bis hellgruen ---
+            {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                g.fillStyle(0x000000, 0.4); g.fillEllipse(15, 25, 22, 6);
+                // Stamm
+                g.fillStyle(0x3a2412, 1); g.fillRect(12, 16, 5, 9);
+                g.fillStyle(0x5a3a20, 1); g.fillRect(12, 16, 4, 9);
+                g.fillStyle(0x7a5a38, 1); g.fillRect(12, 16, 1, 9);
+                // Krone: zwei zusammengefuegte Kugeln (Herz-Silhouette)
+                g.fillStyle(0x1e4018, 1);
+                g.fillCircle(10, 10, 7); g.fillCircle(18, 10, 7); g.fillEllipse(14, 14, 18, 8);
+                g.fillStyle(0x366a28, 1);
+                g.fillCircle(10, 10, 5); g.fillCircle(18, 10, 5); g.fillEllipse(14, 12, 14, 6);
+                g.fillStyle(0x5a9038, 1);
+                g.fillCircle(10, 9, 3); g.fillCircle(18, 9, 3);
+                g.fillStyle(0x8ec450, 1);
+                g.fillRect(9, 8, 1, 1); g.fillRect(17, 8, 1, 1); g.fillRect(14, 11, 1, 1);
+                g.generateTexture('tree_linden', 30, 28);
+                g.destroy();
+            }
+
+            // --- Buche: kugelig, gruen bis kupferrot gemischt (spaetherbstlich) ---
+            {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                g.fillStyle(0x000000, 0.42); g.fillEllipse(14, 25, 18, 6);
+                // silbergrauer Stamm (typisch Buche) in 3 Toenen
+                g.fillStyle(0x363428, 1); g.fillRect(12, 14, 5, 10);
+                g.fillStyle(0x6a6450, 1); g.fillRect(12, 14, 4, 10);
+                g.fillStyle(0x8e8770, 1); g.fillRect(12, 14, 1, 10);
+                // Krone: 3 Farbtoene gruen + 2 kupfer
+                g.fillStyle(0x2e4818, 1); g.fillCircle(14, 10, 10);
+                g.fillStyle(0x5e7820, 1); g.fillCircle(13, 9, 7);
+                g.fillStyle(0x8e5424, 1); g.fillCircle(16, 8, 4); // Kupfer-Patch
+                g.fillStyle(0xb47a3a, 1); g.fillCircle(17, 7, 2); // helles Kupfer
+                g.fillStyle(0xa6c850, 1); g.fillCircle(11, 7, 2); // Gelbgruen
+                g.fillStyle(0x3a5a1e, 1);
+                g.fillRect(9, 11, 1, 1); g.fillRect(18, 12, 1, 1); g.fillRect(13, 13, 1, 1);
+                g.generateTexture('tree_beech', 28, 28);
+                g.destroy();
+            }
+
+            // Alias 'tree' bleibt bestehen (Fallback): nutzt Eiche.
+            {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                g.fillStyle(0x000000, 0.35); g.fillEllipse(12, 22, 16, 5);
+                g.fillStyle(0x4a2e1a, 1); g.fillRect(10, 14, 4, 8);
+                g.fillStyle(0x2a4a1a, 1); g.fillCircle(12, 10, 10);
+                g.fillStyle(0x3a6a2a, 1); g.fillCircle(10, 9, 7);
+                g.fillStyle(0x4a8a3a, 1); g.fillCircle(11, 8, 4);
+                g.generateTexture('tree', 24, 24);
+                g.destroy();
+            }
+        }
+
+        // Baumsorte deterministisch aus Position und ggf. OSM-Tags bestimmen.
+        // Statische Methode: auch ausserhalb der Scene nutzbar.
+        static chooseTreeKind(lat, lon, tags) {
+            const kinds = ['tree_oak', 'tree_birch', 'tree_fir', 'tree_linden', 'tree_beech'];
+            if (tags) {
+                const genus = String(tags.genus || '').toLowerCase();
+                const species = String(tags.species || tags['species:en'] || '').toLowerCase();
+                const taxon = String(tags.taxon || '').toLowerCase();
+                const leafType = String(tags.leaf_type || '').toLowerCase();
+                if (leafType === 'needleleaved') return 'tree_fir';
+                if (genus === 'quercus' || species.includes('quercus') || taxon.includes('oak')) return 'tree_oak';
+                if (genus === 'betula' || species.includes('betula') || taxon.includes('birch')) return 'tree_birch';
+                if (genus === 'tilia' || species.includes('tilia') || taxon.includes('tilia') || taxon.includes('linde')) return 'tree_linden';
+                if (genus === 'fagus' || species.includes('fagus') || taxon.includes('beech') || taxon.includes('buche')) return 'tree_beech';
+                if (['picea','pinus','abies','larix','taxus'].some(k => genus === k || species.includes(k))) return 'tree_fir';
+            }
+            // Deterministischer Hash aus Koordinaten, damit Baeume bei Reload konsistent bleiben.
+            const a = Math.floor((lat || 0) * 1e5);
+            const b = Math.floor((lon || 0) * 1e5);
+            let h = (a * 2654435761) ^ (b * 40503);
+            h = (h ^ (h >>> 13)) >>> 0;
+            return kinds[h % kinds.length];
         }
 
         makeCarSprite() {
@@ -870,8 +999,13 @@
             const waters = [];
             const parks = [];
             const railways = [];
+            const treeNodes = [];
 
             osm.elements.forEach(el => {
+                if (el.type === 'node') {
+                    if (el.tags && el.tags.natural === 'tree') treeNodes.push(el);
+                    return;
+                }
                 if (!el.geometry || el.type !== 'way') return;
                 if (el.tags && el.tags.building) buildings.push(el);
                 else if (el.tags && el.tags.highway) highways.push(el);
@@ -1244,21 +1378,55 @@
                 }
             });
 
-            // Baeume entlang von Fussgaengerwegen und in Parks platzieren
-            // (vereinfacht: zufaellige Baeume in Parks)
+            // Baeume in Parks / Gruenflaechen platzieren.
+            // Waldstuecke (landuse=forest) bevorzugen deterministisch eine
+            // dominante Sorte, Parks/Gaerten mischen; OSM-Tags am Weg koennen
+            // leaf_type / genus setzen und werden bevorzugt.
             parks.forEach(w => {
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
                 if (!this.isClosed(pts) || pts.length < 4) return;
                 const bounds = this.polygonBounds(pts);
                 const area = (bounds.maxX - bounds.minX) * (bounds.maxY - bounds.minY);
                 const treeCount = Math.min(20, Math.floor(area / 3000));
+                const isForest = w.tags && (w.tags.landuse === 'forest' || w.tags.natural === 'wood');
+                // Dominante Sorte fuer Waelder (deterministisch aus Way-ID), Mischung in Parks.
+                let forestKind = null;
+                if (isForest) {
+                    const wid = (w.id || 0) >>> 0;
+                    const kinds = ['tree_oak', 'tree_birch', 'tree_fir', 'tree_linden', 'tree_beech'];
+                    forestKind = kinds[wid % kinds.length];
+                }
                 for (let i = 0; i < treeCount; i++) {
                     const tx = bounds.minX + Math.random() * (bounds.maxX - bounds.minX);
                     const ty = bounds.minY + Math.random() * (bounds.maxY - bounds.minY);
-                    const tree = this.add.image(tx, ty, 'tree').setOrigin(0.5, 0.9);
+                    let kind;
+                    if (isForest && Math.random() < 0.8) {
+                        kind = forestKind;
+                    } else {
+                        // Deterministisch aus Pixelkoordinate + Way-Tags (leaf_type etc.)
+                        kind = BootScene.chooseTreeKind(ty * 0.001, tx * 0.001, w.tags);
+                    }
+                    const tree = this.add.image(tx, ty, kind).setOrigin(0.5, 0.9);
+                    // leichte Groessenvariation fuer mehr Reichtum
+                    const scale = 0.9 + ((Math.floor(tx * 7 + ty * 13) & 0xff) / 255) * 0.35;
+                    tree.setScale(scale);
                     tree.setDepth(50);
                     this.decorLayer.add(tree);
                 }
+            });
+
+            // Explizit getaggte OSM-Baeume (natural=tree Nodes) zusaetzlich platzieren.
+            // Diese kommen aus der Overpass-Query und tragen oft genus/species-Tags,
+            // sodass hier die echte Baumsorte abgebildet wird.
+            treeNodes.forEach(node => {
+                const p = latLonToXY(node.lat, node.lon, city);
+                const kind = BootScene.chooseTreeKind(node.lat, node.lon, node.tags);
+                const tree = this.add.image(p.x, p.y, kind).setOrigin(0.5, 0.9);
+                // Grossbaeume aus OSM etwas groesser als Park-Streuwerk
+                const scale = 1.0 + (((Math.floor(node.lat * 1e4) + Math.floor(node.lon * 1e4)) & 0x7f) / 127) * 0.3;
+                tree.setScale(scale);
+                tree.setDepth(50);
+                this.decorLayer.add(tree);
             });
 
             // Fahrende Autos auf Strassen (GTA-Style)
