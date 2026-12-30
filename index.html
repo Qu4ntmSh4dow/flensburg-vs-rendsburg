@@ -167,17 +167,41 @@
             roofSh:       0x2e0a03,
             roofAO:       0x1a0401,
             roofMoss:     0x3a5820,
-            water:        0x204868,  // Foerde Marine-tief
+            // Wasser Foerde in 5 Nuancen (Palette-Vertiefung): Hi als Glanzstreifen,
+            // Mid als Grundfarbe, Sh als Grundflaeche gedunkelt, AO als Ufer-Kante,
+            // Foam als 1-Pixel-Schaumlinie am Ufer (Pflicht-Pixel-Raster).
+            water:        0x204868,  // Foerde Marine-tief (Mid)
+            waterHi:      0x3a7098,  // Glanz an Wellenkaemmen
+            waterSh:      0x12304a,  // Grundflaeche gedunkelt
+            waterAO:      0x061828,  // Ufer-Bodenkante dunkel
+            waterFoam:    0xa8c8d8,  // Schaumweiss Nord-Ostsee
             park:         0x2e4414,  // Park Forst-Gruen
             landmark:     0xd8a830,  // Landmarks Senfgelb
             marktZelt:    0x8c2418,  // Jahrmarkt Weinrot
             marktAkzent:  0xd8a030,  // Markt-Gelb Senf
-            // Pennergame-Akzente (fuer Props, die Night-Builds einziehen)
-            kneipe:       0xc03018,  // Weinrotes Neon-Grundton
-            markise:      0x9c7020,  // Ocker-Markisen
-            graffiti:     0x58c050,  // Spray-Giftgruen
-            muelltonne:   0x343a38,  // Dunkelgrau
-            pilsener:     0x2a1814   // Flensburger-Pilsener-Flaschenglas
+            // Pennergame-Akzente, jede in 5 Nuancen (Hi/Mid/Sh/AO/Var) damit Props kein
+            // platter Fleck werden. Grundton bleibt unter dem Kurznamen stehen.
+            kneipe:       0xc03018,  // Weinrotes Neon-Grundton (Mid)
+            kneipeHi:     0xe25028,  // heller Lichtschein am Rand
+            kneipeSh:     0x8a2010,  // Schattenseite / Nacht
+            kneipeAO:     0x4a0e08,  // Fugen zur Mauer
+            kneipeVar:    0xa82418,  // 2. Weinrot-Variante
+            markise:      0x9c7020,  // Ocker-Markisen (Mid)
+            markiseHi:    0xd09c40,  // Sonnenseite
+            markiseSh:    0x6a4810,  // Schattenseite
+            markiseAO:    0x382408,  // Faltenschatten
+            markiseVar:   0xb07820,  // 2. Ocker-Variante
+            graffiti:     0x58c050,  // Spray-Giftgruen (Mid)
+            graffitiHi:   0x90e078,  // oberer Spray-Nebel
+            graffitiSh:   0x3a8028,  // untere Troepfnasen
+            graffitiAO:   0x184a20,  // Untergrund-Verschmutzung
+            graffitiVar:  0xc06040,  // Rot-Tag als 2. Spray-Variante
+            muelltonne:   0x343a38,  // Dunkelgrau (Mid, Restmuell)
+            pilsener:     0x2a1814,  // Flensburger-Pilsener-Flaschenglas (Mid)
+            pilsenerHi:   0x4a3024,  // Reflex am Hals
+            pilsenerSh:   0x180c08,  // Flaschenboden
+            pilsenerAO:   0x080402,  // Schatten unter Flasche
+            pilsenerVar:  0xe8b840   // Etikett-Senfgelb
         },
         landmarks: [
             { name: 'Nordertor', lat: 54.7918, lon: 9.4318 },
@@ -221,15 +245,37 @@
             roofSh:       0x2e1a0f,
             roofAO:       0x1a0f08,
             roofMoss:     0x3a5820,
-            water:        0x14407a,
+            // Wasser Nord-Ostsee-Kanal in 5 Nuancen - etwas blaustichiger als Foerde,
+            // weil Kanalwasser truebe-tiefblau ist.
+            water:        0x14407a,  // Kanal Mid
+            waterHi:      0x2a68a4,  // Glanzstreifen quer
+            waterSh:      0x0a2a56,  // Grundflaeche gedunkelt
+            waterAO:      0x04142c,  // Ufer-Steinkante
+            waterFoam:    0xa0bcd4,  // Schaumweiss am Schleusen-Ufer
             park:         0x2e4414,
             landmark:     0xd8a830,
-            // Pennergame-Akzente
+            // Pennergame-Akzente, je 5 Nuancen (Hi/Mid/Sh/AO/Var)
             kneipe:       0xc03018,
+            kneipeHi:     0xe25028,
+            kneipeSh:     0x8a2010,
+            kneipeAO:     0x4a0e08,
+            kneipeVar:    0xa82418,
             markise:      0x9c7020,
+            markiseHi:    0xd09c40,
+            markiseSh:    0x6a4810,
+            markiseAO:    0x382408,
+            markiseVar:   0xb07820,
             graffiti:     0x58c050,
+            graffitiHi:   0x90e078,
+            graffitiSh:   0x3a8028,
+            graffitiAO:   0x184a20,
+            graffitiVar:  0xc06040,
             muelltonne:   0x343a38,
-            pilsener:     0x2a1814
+            pilsener:     0x2a1814,
+            pilsenerHi:   0x4a3024,
+            pilsenerSh:   0x180c08,
+            pilsenerAO:   0x080402,
+            pilsenerVar:  0xe8b840
         },
         landmarks: [
             { name: 'Marienkirche', lat: 54.3053, lon: 9.6650 },
@@ -1336,6 +1382,22 @@
                     }).setOrigin(0.5).setDepth(85);
                     return;
                 }
+                if (lm.name === 'Hafenspitze' && city.name === 'FLENSBURG') {
+                    this.drawHafenspitze(p.x, p.y);
+                    this.add.text(p.x, p.y - 94, lm.name, {
+                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
+                    }).setOrigin(0.5).setDepth(85);
+                    return;
+                }
+                if (lm.name === 'Deutsches Haus' && city.name === 'FLENSBURG') {
+                    this.drawDeutschesHaus(p.x, p.y);
+                    this.add.text(p.x, p.y - 82, lm.name, {
+                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
+                    }).setOrigin(0.5).setDepth(85);
+                    return;
+                }
                 // Grosses goldenes Dreieck als Marker
                 const marker = this.add.triangle(p.x, p.y, 0, 10, 10, -8, -10, -8, city.palette.landmark);
                 marker.setStrokeStyle(2, 0x1a1a1a);
@@ -1475,20 +1537,38 @@
             waters.forEach(w => {
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
                 if (this.isClosed(pts)) {
-                    // Dunklere Grundfarbe
-                    this.waterLayer.fillStyle(this.varyColor(pal.water, -30), 1);
-                    this.waterLayer.beginPath();
-                    this.waterLayer.moveTo(pts[0].x, pts[0].y);
-                    pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
-                    this.waterLayer.closePath();
-                    this.waterLayer.fillPath();
-                    // Hellerer Rand (Uferzone)
-                    this.waterLayer.lineStyle(3, this.varyColor(pal.water, 20), 0.6);
+                    // 5-Nuancen-Wasser: AO (3 px aussen) -> Sh (Grundflaeche) ->
+                    // Foam (1 px Schaumlinie am Ufer) -> Hi (Glanzstrich innen, dezent).
+                    // Reihenfolge wichtig: zuerst breite Aussenkante AO zeichnen, darueber
+                    // die Flaeche fuellen, damit die AO als dunkle Randzone sichtbar bleibt.
+                    this.waterLayer.lineStyle(4, pal.waterAO || 0x000000, 0.9);
                     this.waterLayer.beginPath();
                     this.waterLayer.moveTo(pts[0].x, pts[0].y);
                     pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
                     this.waterLayer.closePath();
                     this.waterLayer.strokePath();
+                    // Grundflaeche in Sh-Ton (gedunkelter Mid, kein varyColor-Hack mehr)
+                    this.waterLayer.fillStyle(pal.waterSh || this.varyColor(pal.water, -30), 1);
+                    this.waterLayer.beginPath();
+                    this.waterLayer.moveTo(pts[0].x, pts[0].y);
+                    pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
+                    this.waterLayer.closePath();
+                    this.waterLayer.fillPath();
+                    // 1-Pixel-Schaumlinie direkt an der Uferkante (Pflicht-Pixel-Raster)
+                    this.waterLayer.lineStyle(1, pal.waterFoam || 0xffffff, 0.85);
+                    this.waterLayer.beginPath();
+                    this.waterLayer.moveTo(pts[0].x, pts[0].y);
+                    pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
+                    this.waterLayer.closePath();
+                    this.waterLayer.strokePath();
+                    // Dezenter Glanzstrich horizontal mittig als Hi-Nuance (nur grosse Flaechen)
+                    const b = this.polygonBounds(pts);
+                    const bw = b.maxX - b.minX, bh = b.maxY - b.minY;
+                    if (bw > 120 && bh > 60) {
+                        this.waterLayer.fillStyle(pal.waterHi || this.varyColor(pal.water, 30), 0.22);
+                        const gy = b.minY + bh * 0.42;
+                        this.waterLayer.fillRect(b.minX + bw * 0.12, gy, bw * 0.76, 2);
+                    }
 
                     // Overlap-Hitbox fuer Wasser (AABB, minimal verkleinert)
                     const bounds = this.polygonBounds(pts);
@@ -1525,13 +1605,26 @@
                         }
                     }
                 } else if (w.tags.waterway) {
-                    this.waterLayer.lineStyle(14, pal.water, 1);
+                    // Bach/Fluss als Linie: breite AO-Spur (16 px) als dunkle Uferzone,
+                    // darauf Sh als Wasserflaeche, 1 px Foam am Rand oben, dezenter Hi-Glanz mittig.
+                    this.waterLayer.lineStyle(16, pal.waterAO || 0x000000, 0.85);
                     this.waterLayer.beginPath();
                     this.waterLayer.moveTo(pts[0].x, pts[0].y);
                     pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
                     this.waterLayer.strokePath();
-                    // Heller Hauch oben
-                    this.waterLayer.lineStyle(2, this.varyColor(pal.water, 40), 0.5);
+                    this.waterLayer.lineStyle(13, pal.waterSh || pal.water, 1);
+                    this.waterLayer.beginPath();
+                    this.waterLayer.moveTo(pts[0].x, pts[0].y);
+                    pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
+                    this.waterLayer.strokePath();
+                    // Hi-Glanzstreifen schmal mittig
+                    this.waterLayer.lineStyle(2, pal.waterHi || this.varyColor(pal.water, 40), 0.55);
+                    this.waterLayer.beginPath();
+                    this.waterLayer.moveTo(pts[0].x, pts[0].y);
+                    pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
+                    this.waterLayer.strokePath();
+                    // 1-Pixel-Schaumlinie oben (Ufer-Kante zur Boeschung)
+                    this.waterLayer.lineStyle(1, pal.waterFoam || 0xffffff, 0.7);
                     this.waterLayer.beginPath();
                     this.waterLayer.moveTo(pts[0].x, pts[0].y);
                     pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
@@ -2788,12 +2881,18 @@
             const dx = -0.35 * vh;             // Nach Nordwesten versetzt (wie Gebaeude)
             const dy = -1.0 * vh;
 
-            const brickRed  = 0xa84828;
-            const brickMid  = 0x7a2e18;
-            const brickDark = 0x5a2010;
-            const bandWhite = 0xdcd5b8;
-            const roofRed   = 0x4a1e10;
-            const tipDark   = 0x2a1004;
+            // Pennergame-Pass: gedeckter, verranzt, mit gruener Kupferpatina
+            const brickRed  = 0x8c4428;  // waermer Ziegelstaub
+            const brickMid  = 0x6a2a14;  // Schatten
+            const brickDark = 0x3a1808;  // AO/Fuge
+            const brickGrime= 0x5a2e18;  // Verwitterungs-Fleck
+            const bandWhite = 0xd8ccb0;  // Kalkputz-Band leicht vergilbt
+            const bandDirty = 0x9c8c70;  // Verwitterter Teil des Bandes
+            const roofPati  = 0x4a7858;  // Gruene Kupferpatina (Nordertor-Markenzeichen)
+            const roofPatH  = 0x6a9c78;  // Highlight
+            const roofPatSh = 0x2e4a38;  // Schatten
+            const tipDark   = 0x1a2e20;  // Patinaspitze
+            const copperRim = 0x7a5020;  // Kupferkante unterm Dach
 
             // 1) Schatten am Boden
             g.fillStyle(0x000000, 0.5);
@@ -2891,16 +2990,69 @@
             g.lineBetween(cx - archR - 2, archBaseY, archCX - archR - 2, archCY);
             g.lineBetween(cx + archR + 2, archBaseY, archCX + archR + 2, archCY);
 
-            // 6) Dachplatte
-            g.fillStyle(roofRed, 1);
+            // 5b) Spitzbogen-Blendnischen (Nordertor-Markenzeichen) links und rechts
+            // Zwei schmale Nischen pro Seite mit spitzen Giebelbogen, dunkel vertieft.
+            const nicheY = y1 + dy * 0.52;
+            const nicheH = (y1 - y0 + Math.abs(dy)) * 0.28;
+            const nicheW = 4;
+            // Platzierung seitlich: links bei x = x0+6/x0+12, rechts bei x = x1-10/x1-16
+            const nicheXs = [x0 + 5, x0 + 11, x1 - 15, x1 - 9];
+            for (const nx of nicheXs) {
+                const skewX = (nx - x0) / w;
+                const topY = nicheY - nicheH + dy * 0.1 * skewX;
+                const botY = nicheY + nicheH * 0.1 + dy * 0.02 * skewX;
+                // Nische Rechteck
+                g.fillStyle(brickDark, 1);
+                g.fillRect(nx, topY, nicheW, botY - topY);
+                // Spitzbogen-Spitze oben
+                g.beginPath();
+                g.moveTo(nx, topY);
+                g.lineTo(nx + nicheW / 2, topY - 2.5);
+                g.lineTo(nx + nicheW, topY);
+                g.closePath();
+                g.fillStyle(brickDark, 1);
+                g.fillPath();
+                // Weisser Kalk-Rand innen (Pennergame-verwittert)
+                g.lineStyle(0.5, bandDirty, 0.85);
+                g.strokeRect(nx, topY, nicheW, botY - topY);
+            }
+
+            // 5c) Verwitterungs-Flecken auf der Suedwand (Pennergame-Patina)
+            g.fillStyle(brickGrime, 0.55);
+            g.fillRect(x0 + 8,  y1 + dy * 0.68, 3, 2);
+            g.fillRect(x0 + 22, y1 + dy * 0.82, 2, 3);
+            g.fillRect(x1 - 18, y1 + dy * 0.60, 2, 2);
+            g.fillRect(x1 - 7,  y1 + dy * 0.78, 3, 2);
+
+            // 5d) Jahreszahl 1595 als winzige Pixel-Pixel-Zeile auf dem oberen Band
+            // (nur angedeutet, da Textur-Groesse Pixelart erlaubt)
+            const dateY = y1 + dy * 0.38 - 2;
+            g.fillStyle(0x1a0a04, 0.9);
+            g.fillRect(cx - 5, dateY, 1, 1); // 1
+            g.fillRect(cx - 3, dateY, 1, 1); // 5
+            g.fillRect(cx - 1, dateY, 1, 1); // 9
+            g.fillRect(cx + 1, dateY, 1, 1); // 5
+
+            // 6) Dachplatte in gruener Kupferpatina (Nordertor-Markenzeichen)
+            g.fillStyle(roofPati, 1);
             g.fillRect(x0 + dx, y0 + dy, w, d);
-            g.lineStyle(1, tipDark, 1);
+            // Kupferkanten-Rinne
+            g.lineStyle(1.5, copperRim, 1);
             g.strokeRect(x0 + dx, y0 + dy, w, d);
-            // Dachziegel-Linien
-            g.lineStyle(0.5, this.varyColor(roofRed, -15), 0.6);
+            // Patina-Streifen (helle und dunkle Nuancen fuer Verwitterung)
+            g.lineStyle(0.5, roofPatH, 0.8);
             for (let yy = y0 + dy + 2; yy < y1 + dy - 1; yy += 3) {
                 g.lineBetween(x0 + dx + 1, yy, x1 + dx - 1, yy);
             }
+            g.lineStyle(0.5, roofPatSh, 0.5);
+            for (let yy = y0 + dy + 3.5; yy < y1 + dy - 1; yy += 4.5) {
+                g.lineBetween(x0 + dx + 2, yy, x1 + dx - 2, yy);
+            }
+            // Rost-Punkte als Pennergame-Patina
+            g.fillStyle(0x7a4028, 0.6);
+            g.fillRect(x0 + dx + 6, y0 + dy + 5, 1, 1);
+            g.fillRect(x0 + dx + 18, y0 + dy + 12, 1, 1);
+            g.fillRect(x0 + dx + 35, y0 + dy + 8, 1, 1);
 
             // 7) Stufengiebel ueber der Suedwand (ragt in den Himmel)
             const gableBaseY = y1 + dy;
@@ -2937,25 +3089,37 @@
                 gy = sy;
             });
 
-            // 8) Spitzes Zeltdach ganz oben
+            // 8) Spitzes Zeltdach ganz oben – gruene Kupferpatina
             const tipBaseY = gy;
-            g.fillStyle(tipDark, 1);
+            g.fillStyle(roofPati, 1);
             g.beginPath();
             g.moveTo(cx - 6, tipBaseY);
             g.lineTo(cx + 6, tipBaseY);
             g.lineTo(cx, tipBaseY - 10);
             g.closePath();
             g.fillPath();
-            g.lineStyle(1, 0x120602, 1);
+            // Rechte Haelfte Schatten (Pseudo-3D)
+            g.fillStyle(roofPatSh, 0.75);
+            g.beginPath();
+            g.moveTo(cx, tipBaseY);
+            g.lineTo(cx + 6, tipBaseY);
+            g.lineTo(cx, tipBaseY - 10);
+            g.closePath();
+            g.fillPath();
+            // Dachkante
+            g.lineStyle(1, tipDark, 1);
             g.beginPath();
             g.moveTo(cx - 6, tipBaseY);
             g.lineTo(cx + 6, tipBaseY);
             g.lineTo(cx, tipBaseY - 10);
             g.closePath();
             g.strokePath();
-            // Mittelgrat heller
-            g.lineStyle(1, 0x7a2e18, 1);
+            // Mittelgrat als heller Patina-Highlight
+            g.lineStyle(1, roofPatH, 1);
             g.lineBetween(cx, tipBaseY, cx, tipBaseY - 10);
+            // Kupfer-Sockelring unterm Zeltdach
+            g.fillStyle(copperRim, 1);
+            g.fillRect(cx - 7, tipBaseY, 14, 1);
 
             // 9) Wetterfahne mit Flagge
             g.fillStyle(0xf0d040, 1);

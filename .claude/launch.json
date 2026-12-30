@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "foerde-krieg",
+      "name": "fvr-serve",
       "runtimeExecutable": "pwsh",
-      "runtimeArgs": ["-File", "serve.ps1"],
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "serve.ps1"],
       "port": 8765,
       "url": "http://127.0.0.1:8765"
     }
