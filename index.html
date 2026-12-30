@@ -4913,6 +4913,23 @@
                 const isAltbau = !nonResidential && levels >= 2
                     && ((idx * 2654435761) >>> 0) % 100 < 30;
 
+                // Fassaden-Kind (Detail-Pass): bestimmt, welche Palette der 5-Nuancen-
+                // Fassaden-Overlay zieht. 'concrete' fuer Industrie/Hafen/Lager/Hangar
+                // mit grauem Beton und Rost-Streifen. 'fachwerk' deterministisch fuer
+                // 1-2-stoeckige Wohnhaeuser (ca. 22 %) als beige Putzfassade mit braunen
+                // X-Balken. Alles andere (Backstein-Wohnblock) bleibt 'brick'.
+                const industrialTag = (
+                    btag === 'industrial' || btag === 'warehouse' ||
+                    btag === 'hangar'     || btag === 'garage'    ||
+                    btag === 'garages'    || btag === 'shed'      ||
+                    btag === 'factory'    || btag === 'storage_tank'
+                );
+                const fachwerkPick = !nonResidential && !isAltbau && levels <= 2
+                    && ((idx * 2246822507) >>> 0) % 100 < 22;
+                const wallKind = industrialTag ? 'concrete'
+                                : fachwerkPick ? 'fachwerk'
+                                : 'brick';
+
                 // Side-Walls: fuer jede Kante pruefen ob sie nach Suedosten
                 // schaut (dy > 0 oder dx > 0) - die werden als Wandflaeche gezeichnet
                 for (let i = 0; i < pts.length - 1; i++) {
@@ -4957,20 +4974,33 @@
                         this.buildingLayer.fillPath();
                     }
 
-                    // Mauerwerk-Fugen: nur auf Backstein-Gebaeuden und ab
-                    // einer Mindest-Wandflaeche (sonst Pixel-Matsch). Mort/AO/Hi/Var
-                    // aus der pro-Gebaeude-Fassaden-Variante (siehe FACADE_VARIANTS_*),
-                    // damit jede Hauswand eine andere Textur bekommt.
+                    // Fassaden-Detail-Pass: Pflicht-5-Nuancen-Overlay (drawWallFiveTones),
+                    // laeuft auf JEDER Wand - auch kleinen Garagen -, damit nichts mehr
+                    // als platte Farbflaeche steht. Zieht 3 Backstein-Grundtoene als
+                    // 2-Pixel-Baender, Glanz-Oberkante, AO-Sockelfuge und 3+ Verwitterungs-
+                    // Flecken. kind steuert Alternativ-Paletten (Industrie-Beton+Rost,
+                    // Fachwerk-Putz+Balken).
                     const wallLenPx = Math.hypot(edx, edy);
                     const wallHPx   = Math.hypot(dx3d, dy3d);
-                    if (wallLenPx >= 10 && wallHPx >= 6) {
+                    this.drawWallFiveTones(
+                        p1, p2, dx3d, dy3d,
+                        wc,
+                        facadeVariant.hi,
+                        brightness > 0.5 ? facadeVariant.sh : this.varyColor(facadeVariant.sh, -6),
+                        facadeVariant.ao,
+                        facadeVariant.varCol,
+                        ((idx * 9176) ^ (i * 2311) ^ facadeVariant.seed) >>> 0,
+                        wallKind
+                    );
+
+                    // Mauerwerk-Fugen (Laeuferverband) nur noch auf Backstein-Waenden
+                    // und wenn genug Platz ist - sonst wird das Pixel-Raster der Fugen
+                    // zum Matsch. Schwelle gegenueber 10/6 auf 6/4 gesenkt, damit auch
+                    // Reihenhaus-Flanken Fugen bekommen.
+                    if (wallKind === 'brick' && wallLenPx >= 6 && wallHPx >= 4) {
                         const mort = facadeVariant.mort;
                         const ao   = facadeVariant.ao;
                         const hi   = facadeVariant.hi;
-                        // Fugen etwas dunkler auf Nord-Wand (brightness <= 0.5).
-                        // drawBrickMortar zieht pro Steinreihe eine Highlight-Zeile
-                        // (hi, alpha 0.35) und eine Shadow-Zeile (ao, alpha 0.25),
-                        // sodass jede Reihe eine echte 3-Nuancen-Kontur hat.
                         this.drawBrickMortar(
                             p1, p2, dx3d, dy3d,
                             brightness > 0.5 ? mort : this.varyColor(mort, -8),
@@ -4978,41 +5008,28 @@
                             hi,
                             ((idx * 9176) ^ (i * 2311)) >>> 0
                         );
-                        // Verwitterungs-Flecken: ein paar 1-2-px-Flecken in
-                        // facadeVariant.varCol - mit idx-Seed, deterministisch.
-                        if (wallLenPx >= 16 && wallHPx >= 10) {
-                            const varCol = facadeVariant.varCol;
-                            let seedW = (idx * 9701 + i * 131 + facadeVariant.seed) & 0x7fffffff;
-                            const rW = () => {
-                                seedW = (seedW * 1103515245 + 12345) & 0x7fffffff;
-                                return (seedW >>> 0) / 0x80000000;
-                            };
-                            // Mehr Spots, damit die Textur pro Gebaeude eindeutig wirkt.
-                            const spots = Math.min(14, Math.floor((wallLenPx * wallHPx) / 55));
-                            this.buildingLayer.fillStyle(varCol, 0.42);
-                            for (let s = 0; s < spots; s++) {
-                                const ts = 0.08 + rW() * 0.84;
-                                const hs = 0.12 + rW() * 0.76;
-                                const sx = p1.x + edx * ts + dx3d * hs;
-                                const sy = p1.y + edy * ts + dy3d * hs;
-                                const sw = 1 + Math.floor(rW() * 2);
-                                this.buildingLayer.fillRect(sx - sw / 2, sy - sw / 2, sw, sw);
-                            }
-                            // Moos-Streifen entlang Sockel: Dichte aus facadeVariant.moss.
-                            // Nur wenn Variante Moos vorsieht (>= 0.05) und die Wand
-                            // tief genug ist, damit ein Sockelstreifen Platz hat.
-                            if (facadeVariant.moss >= 0.05 && wallHPx >= 10) {
-                                const mossCol = facadeVariant.varCol;
-                                this.buildingLayer.fillStyle(mossCol, 0.55);
-                                const mossSpots = Math.floor(wallLenPx * facadeVariant.moss * 0.9);
-                                for (let s = 0; s < mossSpots; s++) {
-                                    const ts = rW();
-                                    const hs = 0.88 + rW() * 0.12;
-                                    const sx = p1.x + edx * ts + dx3d * hs;
-                                    const sy = p1.y + edy * ts + dy3d * hs;
-                                    this.buildingLayer.fillRect(sx, sy, 1, 1);
-                                }
-                            }
+                    }
+
+                    // Dichter Moos-Sockelstreifen auf groesseren Nord-Waenden
+                    // (Backstein + feuchte Nordseite). Dicht als Bonus-Nuance 6.
+                    if (wallKind === 'brick' && wallLenPx >= 12 && wallHPx >= 8
+                            && facadeVariant.moss >= 0.05 && brightness < 0.45) {
+                        const mossCol = facadeVariant.varCol;
+                        let seedM = (idx * 9701 + i * 131 + facadeVariant.seed) & 0x7fffffff;
+                        const rM = () => {
+                            seedM = (seedM * 1103515245 + 12345) & 0x7fffffff;
+                            return (seedM >>> 0) / 0x80000000;
+                        };
+                        this.buildingLayer.fillStyle(mossCol, 0.55);
+                        const mossSpots = Math.floor(wallLenPx * facadeVariant.moss * 1.1);
+                        for (let m = 0; m < mossSpots; m++) {
+                            const ts = rM();
+                            const hs = 0.85 + rM() * 0.14;
+                            this.buildingLayer.fillRect(
+                                p1.x + edx * ts + dx3d * hs,
+                                p1.y + edy * ts + dy3d * hs,
+                                1, 1
+                            );
                         }
                     }
 
@@ -10123,21 +10140,35 @@
         }
 
         // Zieht horizontale Schindel-Reihen (alle 2 Pixel) ueber ein Polygon.
-        // Abwechselnd Highlight- und Shadow-Ton (feines Pixel-Raster-Regel AGENDA
-        // Zeile 14: 'Dachziegel-Schindel-Reihen alle 2 Pixel'). Jede 6. Reihe ist
-        // zusaetzlich Dachrinnen-dunkel (AO) fuer deutliche Horizontal-Rhythmik.
-        // Pointe-in-Poly-Scanline zum Clipping. Linien gehen nach rechts geneigt,
-        // um Perspektive der Pseudo-3D-Verschiebung anzudeuten.
-        drawShingleOverlay(poly, hiColor, shColor, aoColor, perspectiveShiftPerY = 0) {
+        // Pennergame-Dachziegel-Pass: 4 Rottoene abwechselnd, plus jede 6. Reihe
+        // AO-Dachrinnen-dunkel und jede 11. Reihe eine 'varCol'-Nuance (verwitterte
+        // Ziegel-Reihe). AGENDA Zeile 14 + 40. Pointe-in-Poly-Scanline zum Clipping;
+        // Linien leicht geneigt (perspectiveShiftPerY), um Dachneigung anzudeuten.
+        drawShingleOverlay(poly, hiColor, shColor, aoColor, perspectiveShiftPerY = 0, varColor) {
             const g = this.buildingLayer;
             const b = this.polygonBounds(poly);
             const minX = Math.floor(b.minX), maxX = Math.ceil(b.maxX);
             const minY = Math.floor(b.minY), maxY = Math.ceil(b.maxY);
+            // 4. Schindel-Ton: Mischton zwischen hi und sh - deutlich erkennbar
+            // als dritte Rot-Nuance (nicht nur hi/sh wechselnd).
+            const midCol = this.varyColor(hiColor, -14);
+            // 5. 'varCol' bleibt reserviert fuer verwitterte / Moos-naehe Reihen.
+            const weatherCol = varColor !== undefined ? varColor : this.varyColor(hiColor, -32);
             let rowIdx = 0;
             for (let y = minY; y <= maxY; y += 2) {
-                const isAO = (rowIdx % 6 === 0);
-                const col = isAO ? aoColor : ((rowIdx % 2 === 0) ? hiColor : shColor);
-                const alpha = isAO ? 0.55 : 0.40;
+                const isAO    = (rowIdx % 6 === 0);
+                const isWeath = (!isAO && (rowIdx % 11 === 3));
+                let col, alpha;
+                if (isAO) {
+                    col = aoColor; alpha = 0.60;
+                } else if (isWeath) {
+                    col = weatherCol; alpha = 0.55;
+                } else {
+                    // Vier Rottoene rotierend: hi, mid, sh, mid -> 4 Nuancen.
+                    const pick = rowIdx & 3;
+                    col = pick === 0 ? hiColor : pick === 1 ? midCol : pick === 2 ? shColor : midCol;
+                    alpha = pick === 2 ? 0.48 : 0.40;
+                }
                 g.fillStyle(col, alpha);
                 let inside = false, runStart = minX;
                 const yShift = perspectiveShiftPerY * (y - minY);
@@ -10181,6 +10212,207 @@
                 const py = b.minY + rnd() * (b.maxY - b.minY);
                 if (!this.pointInPoly(px, py, poly)) continue;
                 g.fillRect(Math.floor(px), Math.floor(py), 1, 1);
+            }
+        }
+
+        // Fassaden-Detail-Pass: garantiert mindestens 5 Farbnuancen pro Wand -
+        // auch auf kleinen Gebaeuden, wo drawBrickMortar wegen Groessen-Gate nicht
+        // greift. Pflichtnuancen pro Aufruf:
+        //   1. Backstein-Hi-Band (brennt-orange / Sandstein)       -> 2-Pixel-Reihen
+        //   2. Backstein-Sh-Band (dunkelrot / verrusst)            -> 2-Pixel-Reihen
+        //   3. Backstein-VarCol-Band (verwitterter Fleck)          -> 2-Pixel-Reihen
+        //   4. 1-Pixel Glanz-Oberkante (traufen-nahe Reflexion)
+        //   5. 1-Pixel AO-Sockel-Fugenlinie (untere Lagerfuge, dunkelster Ton)
+        //   6. 2-3 verwitterte Flecken (varCol-Spots), auch auf kleinen Waenden
+        // Fuer kind='concrete' (Industrie/Hafen): grau-blaue Baender + 1-2 waag-
+        // rechte Rost-Streifen (0x6a2a14) ueber halber Wandhoehe.
+        // Fuer kind='fachwerk' (Innenstadt, kleine Wohnhaeuser): beiger Putz-Grund
+        // mit zwei braunen Diagonal-Balken (X-Streben) und einem waagrechten Balken.
+        drawWallFiveTones(p1, p2, dx3d, dy3d, wc, hiCol, shCol, aoCol, varCol, seed, kind) {
+            const g = this.buildingLayer;
+            const wallLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            const wallH   = Math.hypot(dx3d, dy3d);
+            if (wallLen < 2 || wallH < 2) return;
+
+            let s = (seed >>> 0) || 1;
+            const nextR = () => {
+                s = (s * 1664525 + 1013904223) >>> 0;
+                return s / 0xffffffff;
+            };
+
+            // Baender-Pass: horizontale 2-Pixel-Reihen in abwechselnden Toenen.
+            // Jede Reihe clipped gegen das Wand-Parallelogramm per t-Parameter
+            // entlang (dx3d,dy3d). Deterministische Ton-Auswahl per seed+row.
+            const rows = Math.max(2, Math.floor(wallH / 2));
+            const concrete = kind === 'concrete';
+            const fachwerk = kind === 'fachwerk';
+            // Alternativ-Palette fuer Industrie/Hafen: Beton-Baender + Rost.
+            const concreteHi = 0x9ca0a4;
+            const concreteMid = 0x64686c;
+            const concreteSh = 0x3a3c40;
+            const concreteRust = 0x8a3a14;
+            // Alternativ-Palette fuer Fachwerk (Innenstadt-Altbau): Beiger Putz,
+            // dunkelbraune Balken.
+            const fwPutz = 0xe0d0a8;
+            const fwPutzSh = 0xb09868;
+            const fwBeam = 0x4a2a10;
+            const fwBeamHi = 0x6a3a18;
+
+            // Fachwerk uebermalt die ganze Flaeche in Putz-Ton (ersetzt den
+            // Backstein-wc-Ton), damit Fachwerkhaeuser nicht roetlich bleiben.
+            if (fachwerk) {
+                g.fillStyle(fwPutz, 1);
+                g.beginPath();
+                g.moveTo(p1.x, p1.y);
+                g.lineTo(p2.x, p2.y);
+                g.lineTo(p2.x + dx3d, p2.y + dy3d);
+                g.lineTo(p1.x + dx3d, p1.y + dy3d);
+                g.closePath();
+                g.fillPath();
+            }
+
+            for (let r = 0; r < rows; r++) {
+                const t0 = r / rows;
+                const t1 = Math.min(1, (r + 1) / rows);
+                let col, alpha;
+                if (concrete) {
+                    const pick = (r + (s & 3)) % 5;
+                    col = pick === 0 ? concreteHi
+                         : pick === 1 ? concreteSh
+                         : pick === 2 ? concreteMid
+                         : pick === 3 ? varCol
+                         :              concreteMid;
+                    alpha = pick === 0 ? 0.30 : pick === 1 ? 0.45 : 0.22;
+                } else if (fachwerk) {
+                    const pick = (r + (s & 3)) % 4;
+                    col = pick === 0 ? fwPutz : pick === 1 ? fwPutzSh : pick === 2 ? varCol : fwPutz;
+                    alpha = pick === 1 ? 0.35 : 0.18;
+                } else {
+                    // Backstein: Hi (brennt-orange), Mid-Sh (verrusst), VarCol (verwittert), AO (dunkel)
+                    const pick = (r + (s & 7)) % 5;
+                    col = pick === 0 ? hiCol
+                         : pick === 1 ? shCol
+                         : pick === 2 ? varCol
+                         : pick === 3 ? aoCol
+                         :              hiCol;
+                    alpha = pick === 1 ? 0.45 : pick === 3 ? 0.50 : 0.30;
+                }
+                g.fillStyle(col, alpha);
+                const lx0 = p1.x + dx3d * t0;
+                const ly0 = p1.y + dy3d * t0;
+                const lx1 = p2.x + dx3d * t0;
+                const ly1 = p2.y + dy3d * t0;
+                const lx0b = p1.x + dx3d * t1;
+                const ly0b = p1.y + dy3d * t1;
+                const lx1b = p2.x + dx3d * t1;
+                const ly1b = p2.y + dy3d * t1;
+                g.beginPath();
+                g.moveTo(lx0, ly0);
+                g.lineTo(lx1, ly1);
+                g.lineTo(lx1b, ly1b);
+                g.lineTo(lx0b, ly0b);
+                g.closePath();
+                g.fillPath();
+            }
+
+            // Industrie-Rost-Streifen: 1-2 waagrechte 1-Pixel-Linien, verwaschen.
+            if (concrete) {
+                const rustCol = concreteRust;
+                g.lineStyle(0.8, rustCol, 0.55);
+                for (let k = 0; k < 2; k++) {
+                    const rt = 0.35 + nextR() * 0.4;
+                    g.lineBetween(
+                        p1.x + dx3d * rt,
+                        p1.y + dy3d * rt,
+                        p2.x + dx3d * rt,
+                        p2.y + dy3d * rt
+                    );
+                }
+                // Rost-Flecken-Tropf unter dem Streifen
+                g.fillStyle(rustCol, 0.35);
+                for (let k = 0; k < 6; k++) {
+                    const tx = 0.1 + nextR() * 0.8;
+                    const ty = 0.4 + nextR() * 0.5;
+                    g.fillRect(p1.x + (p2.x - p1.x) * tx + dx3d * ty,
+                               p1.y + (p2.y - p1.y) * tx + dy3d * ty, 1, 1);
+                }
+            }
+
+            // Fachwerk-Balken: 2 diagonale (X) + 1 horizontaler Balken in Mittelhoehe.
+            if (fachwerk && wallLen >= 6) {
+                g.lineStyle(1.2, fwBeam, 1);
+                // Rahmen (Eckbalken) oben/unten/links/rechts
+                g.lineBetween(p1.x, p1.y, p2.x, p2.y);
+                g.lineBetween(p1.x + dx3d, p1.y + dy3d, p2.x + dx3d, p2.y + dy3d);
+                g.lineBetween(p1.x, p1.y, p1.x + dx3d, p1.y + dy3d);
+                g.lineBetween(p2.x, p2.y, p2.x + dx3d, p2.y + dy3d);
+                // Mittelhorizontale (Riegel)
+                const midT = 0.5;
+                g.lineStyle(1.0, fwBeam, 0.9);
+                g.lineBetween(
+                    p1.x + dx3d * midT, p1.y + dy3d * midT,
+                    p2.x + dx3d * midT, p2.y + dy3d * midT
+                );
+                // Diagonale 1 (p1-oben -> p2-unten)
+                g.lineStyle(0.9, fwBeam, 0.85);
+                g.lineBetween(
+                    p1.x, p1.y,
+                    p2.x + dx3d, p2.y + dy3d
+                );
+                // Diagonale 2 (p2-oben -> p1-unten)
+                g.lineBetween(
+                    p2.x, p2.y,
+                    p1.x + dx3d, p1.y + dy3d
+                );
+                // 1-Pixel-Hi auf Oberkante der Balken (Schein von oben)
+                g.lineStyle(0.6, fwBeamHi, 0.7);
+                g.lineBetween(p1.x, p1.y, p2.x, p2.y);
+            }
+
+            // Glanz-Oberkante (Traufen-Reflexion) - 1 Pixel hell.
+            g.lineStyle(0.9, concrete ? concreteHi : (fachwerk ? fwPutz : hiCol), 0.85);
+            g.lineBetween(p1.x, p1.y, p2.x, p2.y);
+            // Noch 1 Pixel darunter als 2. Lichtlinie (varCol-Abstufung),
+            // sorgt zusammen mit der Hi-Kante fuer eine deutliche Hi-Zone.
+            const tHi = Math.min(0.06, 0.6 / Math.max(2, wallH));
+            g.lineStyle(0.5, concrete ? concreteMid : (fachwerk ? fwPutzSh : varCol), 0.45);
+            g.lineBetween(
+                p1.x + dx3d * tHi, p1.y + dy3d * tHi,
+                p2.x + dx3d * tHi, p2.y + dy3d * tHi
+            );
+
+            // AO-Sockel-Fugenlinie (untere Lagerfuge, dunkelster Ton).
+            g.lineStyle(1.0, aoCol, 0.80);
+            g.lineBetween(
+                p1.x + dx3d, p1.y + dy3d,
+                p2.x + dx3d, p2.y + dy3d
+            );
+            // AO-Pixel-Dots entlang Sockel (feines Raster), damit die Fuge
+            // "pixelig" wirkt statt als gerade Linie.
+            g.fillStyle(aoCol, 0.75);
+            const dotStep = Math.max(2, Math.floor(wallLen / 10));
+            for (let p = dotStep; p < wallLen - 0.5; p += dotStep) {
+                const tx = p / wallLen;
+                g.fillRect(
+                    p1.x + (p2.x - p1.x) * tx + dx3d * 0.985,
+                    p1.y + (p2.y - p1.y) * tx + dy3d * 0.985,
+                    1, 1
+                );
+            }
+
+            // Verwitterungs-Flecken: Pflicht, damit selbst kleine Waende
+            // mindestens 2-3 varCol-Pixel zeigen (Pennergame-Patina-Regel).
+            const spots = Math.max(3, Math.min(14, Math.floor((wallLen * wallH) / 40)));
+            g.fillStyle(varCol, 0.55);
+            for (let k = 0; k < spots; k++) {
+                const tx = 0.05 + nextR() * 0.9;
+                const ty = 0.1 + nextR() * 0.8;
+                const sw = nextR() < 0.3 ? 2 : 1;
+                g.fillRect(
+                    p1.x + (p2.x - p1.x) * tx + dx3d * ty - sw * 0.5,
+                    p1.y + (p2.y - p1.y) * tx + dy3d * ty - sw * 0.5,
+                    sw, sw
+                );
             }
         }
 
@@ -10418,6 +10650,79 @@
                 g.strokePath();
             };
 
+            // Pflicht-Dachdetails fuer jeden Dachtyp (AGENDA Zeile 14 + 41):
+            //   * Glanzlinie entlang der hellsten (Sued-)Dachkante          -> Nuance 5
+            //   * AO-Pixel-Raster unter den Traufen (ueberhaengender Rand)  -> Nuance 6
+            //   * Mindestens 4-8 Moos-Pixel ueber die Dachflaeche gestreut  -> Nuance 7
+            // Laeuft fuer flat/pyramidal/gabled/hipped gleichermassen, sodass
+            // kein Dach mehr platt wirkt.
+            const applyRoofDetailPass = () => {
+                // 1. Glanz-Oberkante: finde die laengste Suedkante (ny>0 -> grade
+                //    nach Sueden geneigt), ziehe dort eine 1-px helle Linie.
+                const unq = roofPts.slice(0, -1);
+                if (unq.length >= 2) {
+                    let bestLen = 0;
+                    let bestIdx = -1;
+                    for (let i = 0; i < unq.length; i++) {
+                        const a = unq[i];
+                        const b = unq[(i + 1) % unq.length];
+                        const edx = b.x - a.x;
+                        const edy = b.y - a.y;
+                        const nx = edy, ny = -edx;
+                        const lenN = Math.hypot(nx, ny) || 1;
+                        const south = (nx * 0.3 + ny * 0.95) / lenN;
+                        if (south <= 0.05) continue;
+                        const edgeLenP = Math.hypot(edx, edy);
+                        if (edgeLenP > bestLen) {
+                            bestLen = edgeLenP;
+                            bestIdx = i;
+                        }
+                    }
+                    if (bestIdx >= 0) {
+                        const a = unq[bestIdx];
+                        const b = unq[(bestIdx + 1) % unq.length];
+                        const glanz = this.varyColor(roofColor, 38);
+                        g.lineStyle(1.0, glanz, 0.9);
+                        g.lineBetween(a.x, a.y, b.x, b.y);
+                        // 1 px darunter als 2. Glanzband (weniger hell)
+                        g.lineStyle(0.6, this.varyColor(roofColor, 18), 0.6);
+                        g.lineBetween(a.x, a.y + 0.9, b.x, b.y + 0.9);
+                    }
+                }
+
+                // 2. AO-Pixel-Raster unter Traufen (ueberhaengender Rand): auf
+                //    jeder Kante an Suedost/Suedwest-Seiten ein 1-Pixel-Band
+                //    knapp SUEDLICH der Dachkante (Simulation ueberhaengender Dachrand).
+                for (let i = 0; i < unq.length; i++) {
+                    const a = unq[i];
+                    const b = unq[(i + 1) % unq.length];
+                    const edx = b.x - a.x;
+                    const edy = b.y - a.y;
+                    const edgeLenP = Math.hypot(edx, edy);
+                    if (edgeLenP < 4) continue;
+                    const nx = edy, ny = -edx;
+                    const lenN = Math.hypot(nx, ny) || 1;
+                    const south = (nx * 0.3 + ny * 0.95) / lenN;
+                    if (south <= -0.1) continue;  // kein AO unter Nord-Traufen
+                    g.lineStyle(0.7, roofAO, 0.55);
+                    g.lineBetween(a.x + 0.2, a.y + 1.1, b.x + 0.2, b.y + 1.1);
+                    // Zusaetzliche 1-px AO-Dots im Raster
+                    const step = Math.max(3, Math.floor(edgeLenP / 6));
+                    g.fillStyle(roofAO, 0.70);
+                    for (let p = step; p < edgeLenP; p += step) {
+                        const tx = p / edgeLenP;
+                        g.fillRect(a.x + edx * tx, a.y + edy * tx + 1.6, 1, 1);
+                    }
+                }
+
+                // 3. Moos-Pflicht: mindestens ein paar Moos-Pixel auf JEDEM Dach.
+                //    (Die alte Logik hat Moos nur auf Nord-Slopes gestreut; hier
+                //    deterministische Grundstreuung, damit auch suedliche Daecher
+                //    nicht komplett sauber bleiben - AGENDA Zeile 41.)
+                this.scatterMoss(unq, roofMoss,
+                    Math.floor((roofPts[0].x + roofPts[0].y) * 37) | 0, 0.35);
+            };
+
             if (roofType === 'flat') {
                 g.fillStyle(roofColor, 1);
                 g.beginPath();
@@ -10427,7 +10732,7 @@
                 g.fillPath();
                 // Dachpappen-Streifen-Rhythmus (2-Pixel-Reihen) direkt aus der
                 // Palette, nicht via varyColor. AGENDA Zeile 14 + 40.
-                this.drawShingleOverlay(roofPts.slice(0, -1), roofHi, roofSh, roofAO, 0.0);
+                this.drawShingleOverlay(roofPts.slice(0, -1), roofHi, roofSh, roofAO, 0.0, roofMoss);
                 strokeEave();
                 // Kupfer-Attika entlang der langen Dachkanten (nur Kanten laenger
                 // als 8 Pixel, sonst Pixel-Matsch). Patina-Streifen darunter.
@@ -10438,6 +10743,7 @@
                         drawCopperLine(a.x, a.y, b.x, b.y);
                     }
                 }
+                applyRoofDetailPass();
                 return;
             }
 
@@ -10496,7 +10802,7 @@
                     // Schindel-Reihen pro Pyramiden-Dreieck. Nord-Seiten bekommen
                     // zusaetzlich Moos-Pixel (AGENDA Zeile 41).
                     const tri = [p1, p2, { x: apexX, y: apexY }];
-                    this.drawShingleOverlay(tri, roofHi, roofSh, roofAO, 0.0);
+                    this.drawShingleOverlay(tri, roofHi, roofSh, roofAO, 0.0, roofMoss);
                     if (slopeNorthness(p1, p2) < -0.1) {
                         this.scatterMoss(tri, roofMoss, Math.floor(cxp + cyp) + i, 0.7);
                     }
@@ -10512,6 +10818,7 @@
                 for (let i = 0; i < unique.length; i++) {
                     drawCopperLine(unique[i].x, unique[i].y, apexX, apexY);
                 }
+                applyRoofDetailPass();
                 return;
             }
 
@@ -10523,7 +10830,11 @@
                 roofPts.slice(1).forEach(p => g.lineTo(p.x, p.y));
                 g.closePath();
                 g.fillPath();
+                // Auch fuer komplexe Grundrisse: Schindel-Overlay + Detail-Pass,
+                // damit kein Dach platt bleibt.
+                this.drawShingleOverlay(unique, roofHi, roofSh, roofAO, 0.0, roofMoss);
                 strokeEave();
+                applyRoofDetailPass();
                 return;
             }
 
@@ -10595,8 +10906,8 @@
             const northB = slopeNorthness(v[longB], v[(longB + 1) % 4]);
             const persA  = (ridgeOffsetX / Math.max(1, Math.abs(ridgeOffsetY) || 1)) * 0.3;
             const persB  = -persA;
-            this.drawShingleOverlay(slopeA_pts, roofHi, roofSh, roofAO, persA);
-            this.drawShingleOverlay(slopeB_pts, roofHi, roofSh, roofAO, persB);
+            this.drawShingleOverlay(slopeA_pts, roofHi, roofSh, roofAO, persA, roofMoss);
+            this.drawShingleOverlay(slopeB_pts, roofHi, roofSh, roofAO, persB, roofMoss);
             // Moos auf der Nord-Slope (AGENDA Zeile 41). Seed aus Dach-Centroid.
             const centSeed = Math.floor(v[0].x + v[0].y + v[2].x + v[2].y);
             if (northA < -0.05) this.scatterMoss(slopeA_pts, roofMoss, centSeed, 1.1);
@@ -10626,8 +10937,8 @@
                 // Schindel-Reihen auf den kurzen Walm-Dreiecken
                 const triSA = [v[shortA], v[(shortA + 1) % 4], r0];
                 const triSB = [v[shortB], v[(shortB + 1) % 4], r1];
-                this.drawShingleOverlay(triSA, roofHi, roofSh, roofAO, 0.0);
-                this.drawShingleOverlay(triSB, roofHi, roofSh, roofAO, 0.0);
+                this.drawShingleOverlay(triSA, roofHi, roofSh, roofAO, 0.0, roofMoss);
+                this.drawShingleOverlay(triSB, roofHi, roofSh, roofAO, 0.0, roofMoss);
                 if (slopeNorthness(v[shortA], v[(shortA + 1) % 4]) < -0.05) {
                     this.scatterMoss(triSA, roofMoss, centSeed + 41, 0.8);
                 }
@@ -10762,6 +11073,7 @@
             }
 
             strokeEave();
+            applyRoofDetailPass();
         }
 
         update(time, delta) {
