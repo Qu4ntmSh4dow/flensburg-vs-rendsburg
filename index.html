@@ -31,45 +31,48 @@
         }
         #hud-title {
             position: fixed;
-            top: 10px;
+            top: 8px;
             left: 50%;
             transform: translateX(-50%);
             color: #ffd54a;
-            font-size: 14px;
+            font-size: 10px;
             font-weight: bold;
-            text-shadow: 2px 2px 0 #000, 0 0 10px #000;
+            text-shadow: 1px 1px 0 #000;
             pointer-events: none;
-            opacity: 0.85;
+            opacity: 0.35;
             z-index: 5;
             letter-spacing: 1px;
+            transition: opacity 0.4s;
         }
+        #hud-title.faded { opacity: 0; }
         #hud-controls {
             position: fixed;
-            bottom: 10px;
+            bottom: 6px;
             left: 50%;
             transform: translateX(-50%);
-            padding: 6px 14px;
-            background: rgba(10, 10, 15, 0.72);
-            border: 1px solid #3a3a45;
-            border-radius: 3px;
-            font-size: 11px;
+            padding: 3px 10px;
+            background: rgba(10, 10, 15, 0.55);
+            border: 1px solid #2a2a35;
+            border-radius: 2px;
+            font-size: 10px;
             text-align: center;
             pointer-events: none;
-            color: #c8c8d0;
+            color: #a8a8b0;
             z-index: 5;
-            backdrop-filter: blur(3px);
-            transition: opacity 0.25s;
+            transition: opacity 0.4s;
+            white-space: nowrap;
         }
-        #hud-controls.faded { opacity: 0.15; }
+        #hud-controls.faded { opacity: 0; }
         #hud-controls strong { color: #ffd54a; }
         #hud-controls kbd {
             background: #2a2a35;
-            padding: 1px 6px;
+            padding: 0 4px;
             border-radius: 2px;
             color: #ffd54a;
             font-weight: bold;
             margin: 0 1px;
             border: 1px solid #40404a;
+            font-size: 9px;
         }
         #loading {
             position: fixed;
@@ -88,24 +91,18 @@
     <div id="game-container"></div>
     <div id="hud-title">FLENSBURG VS. RENDSBURG — FÖRDE-KRIEG</div>
     <div id="hud-controls">
-        <strong>Steuerung:</strong>
-        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Laufen ·
-        <kbd>Shift</kbd> Sprint ·
-        <kbd>Leer</kbd> Attacke ·
-        <kbd>F</kbd> E-Scooter ·
-        <kbd>H</kbd> Nach Hause ·
-        <kbd>E</kbd> Teleporter ·
-        <kbd>M</kbd> Minimap
+        <kbd>WASD</kbd> <kbd>Shift</kbd> <kbd>Leer</kbd> <kbd>F</kbd> <kbd>H</kbd> <kbd>E</kbd> <kbd>M</kbd>
     </div>
     <script>
-        // HUD-Steuerungszeile nach 6 Sekunden ausblenden, bei Mausbewegung kurz zurückholen
+        // Titel + Steuerungszeile nach 3 Sekunden ausblenden, kurz zurueckholen bei Maus/Tastatur
         window.addEventListener('DOMContentLoaded', () => {
             const ctl = document.getElementById('hud-controls');
-            let t = setTimeout(() => ctl.classList.add('faded'), 6000);
+            const ttl = document.getElementById('hud-title');
+            let t = setTimeout(() => { ctl.classList.add('faded'); ttl.classList.add('faded'); }, 3000);
             const wake = () => {
-                ctl.classList.remove('faded');
+                ctl.classList.remove('faded'); ttl.classList.remove('faded');
                 clearTimeout(t);
-                t = setTimeout(() => ctl.classList.add('faded'), 4000);
+                t = setTimeout(() => { ctl.classList.add('faded'); ttl.classList.add('faded'); }, 2000);
             };
             window.addEventListener('mousemove', wake, { passive: true });
             window.addEventListener('keydown', wake);
@@ -140,9 +137,9 @@
     const DECEL = 0.55;      // Abbremsen knackig, kein Weiter-Gleiten
     // Minimum, damit auch kurze Tipp-Impulse sichtbar sind
     const MIN_INPUT_IMPULSE = 0.55; // beim ersten Tastendruck sofort >=55 % Velocity
-    const MINIMAP_W = 240;
-    const MINIMAP_H = 180;
-    const MINIMAP_ZOOM = 0.28;
+    const MINIMAP_W = 140;
+    const MINIMAP_H = 100;
+    const MINIMAP_ZOOM = 0.22;
 
     // Fassaden-Varianten (Pennergame-Pipeline). Spiegel von data/facades/facades_palette.json.
     // Jede Variante liefert die 5 Pflicht-Nuancen plus Mortar und einen Noise-Seed, damit
@@ -333,7 +330,7 @@
             north: { lat: 54.7902, lon: 9.4350 },
             south: { lat: 54.7888, lon: 9.4348 }
         },
-        startPos: { lat: 54.7896, lon: 9.4335 },  // Hafen Schiffbruecke-Promenade
+        startPos: { lat: 54.78418, lon: 9.42895 },  // Rote Strasse mitten zwischen den Kneipen (Pennergame-Kessel)
         teleportPos: { lat: 54.7965, lon: 9.4390 } // Hafenspitze (Portal zum Kanalhafen)
     };
 
@@ -550,7 +547,10 @@
             this.makeLampSprite();
             this.makeSmokeSprite();
             this.makeMuelltonneSprite();
+            this.makeTrashCanSprite();
             this.makePfandflascheSprite();
+            this.makePfandflaschenSprite();
+
             this.makeChestnutSprite();
             this.makeBenchSprite();
             this.makeEinkaufswagenSprite();
@@ -2853,6 +2853,85 @@
             }
         }
 
+        // Pennergame-Tonne (Refinement-Pass 2026-12-31): 12x14 Zylinder mit
+        // gewoelbtem Deckel, Deckel um 1 Pixel nach links versetzt (Pennergame-
+        // Charakter). Pflicht-5-Nuancen pro Variante, exakt wie Task vorgibt:
+        //   trashGrey:  Hi 0x5a6064 / Mid 0x343a38 / Sh 0x1e2224 / AO 0x0a0c0e / Rust 0x6a2a18
+        //   trashGreen: Hi 0x4a6838 / Mid 0x2a4820 / Sh 0x183010 / AO 0x0a1608 / Rust 0x6a2a18
+        makeTrashCanSprite() {
+            const variants = {
+                trashGrey:  { hi: 0x5a6064, mid: 0x343a38, sh: 0x1e2224, ao: 0x0a0c0e, rust: 0x6a2a18 },
+                trashGreen: { hi: 0x4a6838, mid: 0x2a4820, sh: 0x183010, ao: 0x0a1608, rust: 0x6a2a18 }
+            };
+            for (const [key, p] of Object.entries(variants)) {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                // AO-Bodenschatten (ellipse unter Tonne)
+                g.fillStyle(0x000000, 0.5);
+                g.fillEllipse(6, 13, 11, 3);
+                // Zylinder-Korpus x=1..10, y=4..12 (10 breit, 9 hoch)
+                g.fillStyle(p.mid, 1);
+                g.fillRect(1, 4, 10, 9);
+                // Links 1-Pixel Highlight (Westseite)
+                g.fillStyle(p.hi, 1);
+                g.fillRect(1, 4, 1, 9);
+                // Rechts 2-Pixel Shadow (Ostseite)
+                g.fillStyle(p.sh, 1);
+                g.fillRect(9, 4, 2, 9);
+                // Vertikale Rillen alle 2 Pixel (Zylinder-Struktur)
+                g.fillStyle(p.sh, 0.55);
+                for (let x = 3; x <= 8; x += 2) {
+                    g.fillRect(x, 5, 1, 7);
+                }
+                // AO-Fuss (Dreckkante Boden)
+                g.fillStyle(p.ao, 1);
+                g.fillRect(1, 12, 10, 1);
+                // Deckel-Fuge (1 Pixel dunkel zwischen Deckel und Korpus) bei y=3
+                g.fillStyle(p.ao, 1);
+                g.fillRect(0, 3, 12, 1);
+                // Gewoelbter Deckel, 1 Pixel nach LINKS versetzt gegenueber Korpus.
+                // Korpus liegt x=1..10; Deckel-Basis liegt x=0..9 (daher versetzt).
+                // Wulst-Form: schmal oben, breiter unten (Kuppel).
+                g.fillStyle(p.mid, 1);
+                g.fillRect(0, 2, 10, 1);   // Deckelrand breit
+                g.fillStyle(p.mid, 1);
+                g.fillRect(2, 1, 6, 1);    // Deckel-Mitte schmaler
+                g.fillStyle(p.mid, 1);
+                g.fillRect(3, 0, 4, 1);    // Deckel-Kuppel oben
+                // Highlight-Oberkante (Pflicht-Nuance 1): heller Streifen auf der Kuppel
+                g.fillStyle(p.hi, 1);
+                g.fillRect(3, 0, 3, 1);    // Kuppel-Highlight links-oben
+                g.fillStyle(p.hi, 1);
+                g.fillRect(2, 1, 4, 1);    // Deckel-Mitte Hi-Streifen
+                g.fillStyle(p.hi, 1);
+                g.fillRect(0, 2, 6, 1);    // Deckelrand Hi-Streifen (Westsonne)
+                // Weisser 1-Pixel-Glanz als Reflex auf Kuppel
+                g.fillStyle(0xffffff, 0.35);
+                g.fillRect(3, 0, 1, 1);
+                // Schatten auf der Ostseite des Deckels
+                g.fillStyle(p.sh, 1);
+                g.fillRect(8, 2, 2, 1);
+                g.fillStyle(p.sh, 1);
+                g.fillRect(6, 1, 2, 1);
+                // Deckelgriff kleine Nase mittig
+                g.fillStyle(p.sh, 1);
+                g.fillRect(4, 0, 2, 1);
+                // Raeder vorne (2x1 dunkel links+rechts an der Unterkante)
+                g.fillStyle(0x000000, 1);
+                g.fillRect(2, 13, 2, 1);
+                g.fillRect(8, 13, 2, 1);
+                // Rost-Flecken (5. Pflicht-Nuance): 3 deterministische Pixel
+                g.fillStyle(p.rust, 1);
+                g.fillRect(2, 11, 1, 1);
+                g.fillRect(9, 10, 1, 1);
+                g.fillRect(5, 7, 1, 1);
+                // Dreckiger Aufkleber-Rest (ocker) 2x1 als zusaetzliche Variation
+                g.fillStyle(0xc89248, 0.65);
+                g.fillRect(6, 9, 2, 1);
+                g.generateTexture(key, 12, 14);
+                g.destroy();
+            }
+        }
+
         // Flensburger-Pilsener-Buegelverschluss-Flasche als Boden-Prop.
         // Zwei Sprites:
         //   pfand_bottle (4x9)  = einzelne stehende Flasche
@@ -2980,6 +3059,69 @@
                 g.generateTexture('pfand_crate_' + kkey, 20, 14);
                 g.destroy();
             }
+        }
+
+        // Pfandflaschen-Stapel (Refinement-Pass 2026-12-31): 10x12 Pixel,
+        // schraege Draufsicht mit 4 sichtbaren Flaschen (1 hinten peekt + 3
+        // vorne), echter Buegelverschluss-Look. Flensburger-Pilsener-dunkelbraun
+        // 0x2a1814 als Glas-Grundton, warmer Hi-Reflex, Chrom-Kappen und
+        // Drahtbuegel. Pennergame-Boden-Prop neben Muelltonnen.
+        makePfandflaschenSprite() {
+            const glass   = 0x2a1814;   // Flensburger-Pilsener dunkelbraun
+            const glassHi = 0x4a3024;   // warmer Glas-Reflex
+            const glassSh = 0x180c08;
+            const glassAO = 0x080402;
+            const warmHi  = 0xa07038;   // zusaetzlicher warmer Highlight-Pixel
+            const cap     = 0xc8c8d0;   // Chrom-Kappe
+            const wire    = 0x707078;   // Draht Buegel
+            const label   = 0xe8b840;   // Etikett ockergelb
+            const logo    = 0xc02030;   // Pilsener-Logo rot
+
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            // AO-Bodenschatten
+            g.fillStyle(0x000000, 0.55);
+            g.fillEllipse(5, 11, 10, 2);
+
+            // Einzelflaschen-Zeichner: 3 breit x 7 hoch bei (fx, fy)
+            //   Row 0 : Draht+Chrom-Kappe
+            //   Row 1 : Hals (1 px mittig)
+            //   Row 2 : Schulter (3 px)
+            //   Row 3-5 : Koerper (3x3) + Etikett
+            //   Row 6 : Boden-AO
+            const drawBottle = (fx, fy, hasLabel) => {
+                // Buegeldraht + Chrom-Kappe
+                g.fillStyle(wire, 1); g.fillRect(fx,     fy, 1, 1);
+                g.fillStyle(wire, 1); g.fillRect(fx + 2, fy, 1, 1);
+                g.fillStyle(cap,  1); g.fillRect(fx + 1, fy, 1, 1);
+                // Hals
+                g.fillStyle(glass, 1); g.fillRect(fx + 1, fy + 1, 1, 1);
+                // Schulter
+                g.fillStyle(glass,   1); g.fillRect(fx,     fy + 2, 3, 1);
+                g.fillStyle(glassHi, 1); g.fillRect(fx,     fy + 2, 1, 1);
+                g.fillStyle(glassSh, 1); g.fillRect(fx + 2, fy + 2, 1, 1);
+                // Koerper 3x3
+                g.fillStyle(glass,   1); g.fillRect(fx,     fy + 3, 3, 3);
+                g.fillStyle(glassHi, 1); g.fillRect(fx,     fy + 3, 1, 3);
+                g.fillStyle(glassSh, 1); g.fillRect(fx + 2, fy + 3, 1, 3);
+                // Warmer Highlight-Pixel (mittig links)
+                g.fillStyle(warmHi,  1); g.fillRect(fx,     fy + 4, 1, 1);
+                // Etikett + rotes Logo-Pixel (nur bei vorderen Flaschen)
+                if (hasLabel) {
+                    g.fillStyle(label, 1); g.fillRect(fx + 1, fy + 4, 1, 2);
+                    g.fillStyle(logo,  1); g.fillRect(fx + 1, fy + 4, 1, 1);
+                }
+                // Boden-AO
+                g.fillStyle(glassAO, 1); g.fillRect(fx, fy + 6, 3, 1);
+            };
+
+            // Pyramiden-Stapel: 1 hintere Flasche peekt oben raus, 3 vordere Flaschen
+            drawBottle(3, 0, false);   // hinten mittig (peekt bei y=0..3)
+            drawBottle(0, 4, true);    // vorne links
+            drawBottle(3, 4, true);    // vorne mittig (ueberdeckt untere Haelfte der hinteren Flasche)
+            drawBottle(6, 4, true);    // vorne rechts
+
+            g.generateTexture('pfandflaschen_stapel', 10, 12);
+            g.destroy();
         }
 
         makeChestnutSprite() {
@@ -4084,9 +4226,9 @@
                 duration: 900, yoyo: true, repeat: -1
             });
             const tpLabel = this.add.text(tp.x, tp.y + 30, 'Portal (E)', {
-                fontSize: '10px', color: '#fff', fontFamily: 'Courier New',
-                backgroundColor: '#000a', padding: { x: 4, y: 2 }
-            }).setOrigin(0.5).setDepth(90);
+                fontSize: '13px', color: '#fff', fontFamily: 'Courier New',
+                backgroundColor: '#000a', padding: { x: 4, y: 2 }, resolution: 2
+            }).setOrigin(0.5).setDepth(90).setScale(1 / CAMERA_ZOOM);
 
             // Landmark-Marker mit sichtbarem Schild
             city.landmarks.forEach(lm => {
@@ -4095,57 +4237,57 @@
                 if (lm.name === 'Nordertor' && city.name === 'FLENSBURG') {
                     this.drawNordertor(p.x, p.y);
                     this.add.text(p.x, p.y - 56, lm.name, {
-                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
-                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-                    }).setOrigin(0.5).setDepth(85);
+                        fontSize: '14px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
+                    }).setOrigin(0.5).setDepth(85).setScale(1 / CAMERA_ZOOM);
                     return;
                 }
                 if (lm.name === 'Johanniskirche' && city.name === 'FLENSBURG') {
                     this.drawJohanniskirche(p.x, p.y);
                     this.add.text(p.x, p.y - 82, lm.name, {
-                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
-                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-                    }).setOrigin(0.5).setDepth(85);
+                        fontSize: '14px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
+                    }).setOrigin(0.5).setDepth(85).setScale(1 / CAMERA_ZOOM);
                     return;
                 }
                 if (lm.name === 'Rathaus' && city.name === 'FLENSBURG') {
                     this.drawRathaus(p.x, p.y);
                     this.add.text(p.x, p.y - 96, lm.name, {
-                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
-                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-                    }).setOrigin(0.5).setDepth(85);
+                        fontSize: '14px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
+                    }).setOrigin(0.5).setDepth(85).setScale(1 / CAMERA_ZOOM);
                     return;
                 }
                 if (lm.name === 'Marienkirche' && city.name === 'RENDSBURG') {
                     this.drawMarienkirche(p.x, p.y);
                     this.add.text(p.x, p.y - 108, lm.name, {
-                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
-                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-                    }).setOrigin(0.5).setDepth(85);
+                        fontSize: '14px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
+                    }).setOrigin(0.5).setDepth(85).setScale(1 / CAMERA_ZOOM);
                     return;
                 }
                 if (lm.name === 'Hochbruecke' && city.name === 'RENDSBURG') {
                     this.drawHochbruecke(p.x, p.y);
                     this.add.text(p.x, p.y - 122, lm.name, {
-                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
-                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-                    }).setOrigin(0.5).setDepth(85);
+                        fontSize: '14px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
+                    }).setOrigin(0.5).setDepth(85).setScale(1 / CAMERA_ZOOM);
                     return;
                 }
                 if (lm.name === 'Hafenspitze' && city.name === 'FLENSBURG') {
                     this.drawHafenspitze(p.x, p.y);
                     this.add.text(p.x, p.y - 94, lm.name, {
-                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
-                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-                    }).setOrigin(0.5).setDepth(85);
+                        fontSize: '14px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
+                    }).setOrigin(0.5).setDepth(85).setScale(1 / CAMERA_ZOOM);
                     return;
                 }
                 if (lm.name === 'Deutsches Haus' && city.name === 'FLENSBURG') {
                     this.drawDeutschesHaus(p.x, p.y);
                     this.add.text(p.x, p.y - 82, lm.name, {
-                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
-                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-                    }).setOrigin(0.5).setDepth(85);
+                        fontSize: '14px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
+                    }).setOrigin(0.5).setDepth(85).setScale(1 / CAMERA_ZOOM);
                     return;
                 }
                 if (lm.name === 'ZOB' && city.name === 'FLENSBURG') {
@@ -4156,9 +4298,9 @@
                     this.drawZOBPlatz(p.x, p.y);
                     this.drawHafenCasino(p.x, p.y + 20);
                     this.add.text(p.x, p.y - 115, lm.name, {
-                        fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
-                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-                    }).setOrigin(0.5).setDepth(85);
+                        fontSize: '14px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                        fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
+                    }).setOrigin(0.5).setDepth(85).setScale(1 / CAMERA_ZOOM);
                     return;
                 }
                 // Grosses goldenes Dreieck als Marker
@@ -4167,9 +4309,9 @@
                 marker.setDepth(80);
                 // Beschriftung mit Schlagschatten fuer Lesbarkeit
                 this.add.text(p.x, p.y - 20, lm.name, {
-                    fontSize: '11px', color: '#ffffff', fontFamily: 'Arial Black, Arial',
-                    fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-                }).setOrigin(0.5).setDepth(85);
+                    fontSize: '13px', color: '#ffffff', fontFamily: 'Arial Black, Arial',
+                    fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
+                }).setOrigin(0.5).setDepth(85).setScale(1 / CAMERA_ZOOM);
             });
 
             // Wochentag-System: Jahrmarkt auf der Exe an Wochenenden
@@ -5578,29 +5720,33 @@
                 const bw = bounds.maxX - bounds.minX;
                 const bh = bounds.maxY - bounds.minY;
                 if (bw < 10 || bh < 10) return;
-                // Muelltonne an jeder dritten Hausecke
+                // Muelltonne an jeder dritten Hausecke.
+                // Pennergame-Look: trashGrey (Standard) / trashGreen (jede 21.),
+                // Depth 50 (unter Spieler-Depth), neue Sprite-Funktion mit
+                // gewoelbtem Deckel versetzt 1 Pixel.
                 if (idx % 3 === 0) {
                     const mx = bounds.maxX - 3 - (idx % 4);
                     const my = bounds.maxY + 5;
                     if (!this.isInBuildingCollider(mx, my)) {
-                        const variant = (idx % 21 === 0) ? 'green' : 'grey';
-                        const tonne = this.add.image(mx, my, 'muelltonne_' + variant);
-                        tonne.setDepth(55);
+                        const trashKey = (idx % 21 === 0) ? 'trashGreen' : 'trashGrey';
+                        const tonne = this.add.image(mx, my, trashKey);
+                        tonne.setDepth(50);
                         this.muelltonnen.push(tonne);
-                        // Pfandkasten + 2 Einzelflaschen neben jeder 5. Tonne
+                        // Pfandflaschen-Stapel neben jeder 5. Tonne (= 20 % der Faelle).
+                        // Nutzt neues 10x12-Sprite pfandflaschen_stapel (4 Flaschen
+                        // mit Buegelverschluss, schraege Ansicht). Zusaetzlich
+                        // bei jeder 35. Tonne ein roter Kiosk-Pfandkasten als Akzent.
                         if (idx % 5 === 0) {
-                            const kkey = (idx % 35 === 0) ? 'red' : 'brown';
-                            const kx = mx - 12;
-                            const ky = my - 2;
-                            const crate = this.add.image(kx, ky, 'pfand_crate_' + kkey);
-                            crate.setDepth(55);
-                            this.pfandProps.push(crate);
-                            const b1 = this.add.image(kx - 5, ky + 2, 'pfand_bottle');
-                            b1.setDepth(55);
-                            this.pfandProps.push(b1);
-                            const b2 = this.add.image(kx - 4, ky + 5, 'pfand_bottle');
-                            b2.setDepth(55);
-                            this.pfandProps.push(b2);
+                            const kx = mx - 10;
+                            const ky = my - 1;
+                            const stapel = this.add.image(kx, ky, 'pfandflaschen_stapel');
+                            stapel.setDepth(50);
+                            this.pfandProps.push(stapel);
+                            if (idx % 35 === 0) {
+                                const crate = this.add.image(kx - 11, ky + 1, 'pfand_crate_red');
+                                crate.setDepth(50);
+                                this.pfandProps.push(crate);
+                            }
                         }
                     }
                 }
@@ -5967,10 +6113,10 @@
                     duration: 600, yoyo: true, repeat: -1
                 });
                 this.add.text(homeXY.x, homeXY.y - 18, 'ZUHAUSE\nFriesische 73', {
-                    fontSize: '9px', color: '#fff', fontFamily: 'Courier New',
+                    fontSize: '11px', color: '#fff', fontFamily: 'Courier New',
                     fontStyle: 'bold', align: 'center',
-                    backgroundColor: '#000d', padding: { x: 3, y: 1 }
-                }).setOrigin(0.5).setDepth(60);
+                    backgroundColor: '#000d', padding: { x: 4, y: 2 }, resolution: 2
+                }).setOrigin(0.5).setDepth(60).setScale(1 / CAMERA_ZOOM);
                 this.homePos = homeXY;
             }
 
@@ -9373,9 +9519,9 @@
                           : (poi.kind === 'doener' ? 30
                           : (poi.kind === 'kiosk' ? 26 : 42)))));
                 this.add.text(p.x, p.y - yOff, poi.name, {
-                    fontSize: '9px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
-                    fontStyle: 'bold', stroke: '#000000', strokeThickness: 2
-                }).setOrigin(0.5).setDepth(96);
+                    fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                    fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
+                }).setOrigin(0.5).setDepth(96).setScale(1 / CAMERA_ZOOM);
 
                 // Baustellen-Bahnhof: Gleise horizontal hinter dem Gebaeude
                 if (poi.kind === 'bahnhof' && this.textures.exists('gleis')) {
@@ -9479,12 +9625,12 @@
                 .setStrokeStyle(2, 0x1a0a06, 1).setDepth(60);
             this.decorLayer.add(plate);
             const t1 = this.add.text(mx, my - 6, 'SCHIFFBRUECKE OST', {
-                fontSize: '8px', color: '#1a0a06', fontFamily: 'Arial Black, Arial',
-                fontStyle: 'bold'
-            }).setOrigin(0.5).setDepth(61);
+                fontSize: '10px', color: '#1a0a06', fontFamily: 'Arial Black, Arial',
+                fontStyle: 'bold', resolution: 2
+            }).setOrigin(0.5).setDepth(61).setScale(1 / CAMERA_ZOOM);
             const t2 = this.add.text(mx, my + 4, 'Sperrung bis 26.03.2027', {
-                fontSize: '7px', color: '#1a0a06', fontFamily: 'Arial'
-            }).setOrigin(0.5).setDepth(61);
+                fontSize: '9px', color: '#1a0a06', fontFamily: 'Arial', resolution: 2
+            }).setOrigin(0.5).setDepth(61).setScale(1 / CAMERA_ZOOM);
             this.decorLayer.add(t1); this.decorLayer.add(t2);
         }
 
@@ -9607,16 +9753,16 @@
             if (!isWeekend) {
                 // Platz leer, Schild mit Infotext
                 this.add.text(center.x, center.y - 75, 'EXE - Jahrmarktplatz',
-                    { fontSize: '14px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
-                      fontStyle: 'bold', stroke: '#000', strokeThickness: 3 }
-                ).setOrigin(0.5).setDepth(90);
+                    { fontSize: '16px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                      fontStyle: 'bold', stroke: '#000', strokeThickness: 4, resolution: 2 }
+                ).setOrigin(0.5).setDepth(90).setScale(1 / CAMERA_ZOOM);
                 const daysUntilFriday = (5 - day + 7) % 7;
                 const naechster = daysUntilFriday === 0 ? 'heute' :
                                   daysUntilFriday === 1 ? 'morgen' : `in ${daysUntilFriday} Tagen`;
                 this.add.text(center.x, center.y, 'Naechster Jahrmarkt:\n' + naechster,
-                    { fontSize: '10px', color: '#ffffff', fontFamily: 'Arial',
-                      align: 'center', stroke: '#000', strokeThickness: 2 }
-                ).setOrigin(0.5).setDepth(90);
+                    { fontSize: '11px', color: '#ffffff', fontFamily: 'Arial',
+                      align: 'center', stroke: '#000', strokeThickness: 3, resolution: 2 }
+                ).setOrigin(0.5).setDepth(90).setScale(1 / CAMERA_ZOOM);
                 return;
             }
 
@@ -9670,25 +9816,22 @@
             // Jahrmarkt-Label gross drueber
             this.add.text(center.x, center.y - 75, 'EXE-JAHRMARKT',
                 {
-                    fontSize: '16px', color: '#ffe060',
+                    fontSize: '18px', color: '#ffe060',
                     fontFamily: 'Arial Black, Arial', fontStyle: 'bold',
-                    stroke: '#000', strokeThickness: 4
+                    stroke: '#000', strokeThickness: 5, resolution: 2
                 }
-            ).setOrigin(0.5).setDepth(90);
+            ).setOrigin(0.5).setDepth(90).setScale(1 / CAMERA_ZOOM);
 
             // Wochentag-Hinweis
             this.add.text(center.x, center.y - 60, 'heute ' + wochentag + ' - GEOEFFNET', {
-                fontSize: '10px', color: '#ffee44', fontFamily: 'Arial Black, Arial',
-                stroke: '#000', strokeThickness: 2
-            }).setOrigin(0.5).setDepth(90);
+                fontSize: '11px', color: '#ffee44', fontFamily: 'Arial Black, Arial',
+                stroke: '#000', strokeThickness: 3, resolution: 2
+            }).setOrigin(0.5).setDepth(90).setScale(1 / CAMERA_ZOOM);
         }
 
         findSafeSpawn(startXY) {
-            // Pruefe ob start innerhalb irgendeines Building-Colliders. Wenn ja,
-            // nimm den naechsten Strassen-Punkt als Spawn.
-            const inBuilding = this.isInBuildingCollider(startXY.x, startXY.y);
-            if (!inBuilding) return startXY;
-            // Finde naechsten drivable-road-Punkt
+            // Snappe IMMER auf naechsten drivableRoad-Punkt (auch wenn startXY zwischen
+            // Gebaeuden liegt - dann steht der Spieler sonst auf Gras/Innenhof).
             if (this.drivableRoads && this.drivableRoads.length > 0) {
                 let best = null, bestDist = Infinity;
                 for (const road of this.drivableRoads) {
@@ -9702,6 +9845,8 @@
                 }
                 if (best) return best;
             }
+            const inBuilding = this.isInBuildingCollider(startXY.x, startXY.y);
+            if (!inBuilding) return startXY;
             // Fallback: scan in Spirale nach freiem Punkt
             for (let r = 20; r < 600; r += 20) {
                 for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
