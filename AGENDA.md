@@ -272,8 +272,8 @@ kuenstlerisch unterschiedliche Orte machen.
 - [ ] Dachtyp-Erkenner aus Grundriss-Geometrie
 - [ ] Industrie-vs-Wohnhaus-Erkenner (OSM landuse)
 - [x] Palette-Generator aus Satellitenbild (k-means, 5 Nuancen pro FlÃ¤chentyp) (2026-12-30 13:00, foerde-krieg-stdl-1300, d036260, pipeline/palette.py mit Mini-k-means, data/textures/*_palette.json als Ziel, default_nuances-Fallback ohne Bild)
-- [ ] Fassaden-Variations-Generator (128Ã—128 PNG pro GebÃ¤ude)
-- [ ] Dach-Variations-Generator (64Ã—64 Schindel-Pattern, 6 Varianten)
+- [x] Fassaden-Variations-Generator (128Ã—128 PNG pro GebÃ¤ude) (2026-12-30 20:00, foerde-krieg-stdl-2000, 047558d, pipeline/facades.py baut 16 Varianten als 128x128-PNG mit Perlin + Backstein-Raster + Variation-Spots + Sockel-Moos + Ecken-AO, Paletten in data/facades/facades_palette.json je 5 Pflicht-Nuancen Hi/Mid/Sh/AO/Var + Mortar, FACADE_VARIANTS_FL/RD als JS-Spiegel, Zuweisung per idx*374761393 Hash)
+- [x] Dach-Variations-Generator (64Ã—64 Schindel-Pattern, 6 Varianten) (2026-12-30 20:00, foerde-krieg-stdl-2000, 047558d, pipeline/roofs.py baut 8 Varianten (Ochsenblut, Rotbraun, Verwittert, Altbau, Kupferpatina, Schiefer, Blech-Industrie, Reet-Nordfriesisch) als 64x64-PNG mit Ziegel-Pattern + Perlin + Moos-Cluster + First-Reihe, Palette data/roofs/roofs_palette.json je 5 Nuancen, ROOF_VARIANTS als JS-Spiegel, renderRoof nimmt roofVariant-Parameter)
 - [ ] Street-Furniture-Spritesheet (BÃ¤nke, PapierkÃ¶rbe, Poller, BlumenkÃ¤sten)
 
 ### Smoothness und Interface
