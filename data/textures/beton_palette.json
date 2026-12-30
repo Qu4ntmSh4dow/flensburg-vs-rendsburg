@@ -1,0 +1,19 @@
+{
+  "name": "beton",
+  "size": 256,
+  "nuances": {
+    "highlight": "0xb0a89a",
+    "mid":       "0x9a9488",
+    "shadow":    "0x7a7568",
+    "ao":        "0x4a4638",
+    "variation": "0x8a8470"
+  },
+  "noise": {
+    "perlin_scale":   14,
+    "spall_count":    18,
+    "crack_count":    12,
+    "rust_spots":     6,
+    "stain_spots":    10
+  },
+  "notes": "Beton-/Platten-Grau fuer Buergersteige und Plaetze. Perlin-Variation + Abplatzungen (Spalls) + feine Risse + vereinzelte Rost-Flecken + 5 Nuancen Pflicht."
+}

@@ -1,0 +1,21 @@
+{
+  "name": "water",
+  "size": 256,
+  "nuances": {
+    "highlight": "0x3a7098",
+    "mid":       "0x204868",
+    "shadow":    "0x12304a",
+    "ao":        "0x061828",
+    "variation": "0x1a6878"
+  },
+  "foam": "0xa8c8d8",
+  "noise": {
+    "perlin_scale":   10,
+    "wave_rows":      24,
+    "wave_amplitude": 3,
+    "foam_density":   0.0009,
+    "glint_density":  0.0022,
+    "algae_spots":    14
+  },
+  "notes": "Foerde Marine-tief mit horizontalen Wellenlinien, Schaumkamm-Pixeln, Algen-Variation. 5 Nuancen Pflicht (Hi/Mid/Sh/AO/Var) + Foam als 6. Nuance fuer Schaum."
+}

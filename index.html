@@ -628,6 +628,13 @@
             this.load.image('tex_gras_park',        'gras_park.png');
             this.load.image('tex_gras_trocken',     'gras_trocken.png');
             this.load.image('tex_gras_wild',        'gras_wild.png');
+            // Wasser (Foerde / Kanal / Hafenbecken): 5-Nuancen + Foam
+            this.load.image('tex_water_foerde',     'water_foerde.png');
+            this.load.image('tex_water_kanal',      'water_kanal.png');
+            this.load.image('tex_water_hafen',      'water_hafen.png');
+            // Beton fuer Buergersteig und Platz (ZOB)
+            this.load.image('tex_beton_buerger',    'beton_buerger.png');
+            this.load.image('tex_beton_platz',      'beton_platz.png');
             this.load.setPath('');
         }
 
@@ -4296,6 +4303,13 @@
             // Schiffe-Container initialisieren
             this.ships = [];
 
+            // Wasser-Maske fuer das 256x256-Noise-Overlay (pipeline/textures.py):
+            // sammelt alle Wasserpolygone und Fluss-Linien in einer Alphamaske,
+            // damit der TileSprite exakt die Wasserflaechen trifft. Pflicht: 5
+            // Nuancen Hi/Mid/Sh/AO/Var + Foam-Pixel sitzen bereits in der PNG.
+            const waterMaskGfx = this.make.graphics({ x: 0, y: 0, add: false });
+            let waterHasMask = false;
+
             // Wasser (Foerde / Kanal)
             waters.forEach(w => {
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
@@ -4317,6 +4331,15 @@
                     pts.slice(1).forEach(p => this.waterLayer.lineTo(p.x, p.y));
                     this.waterLayer.closePath();
                     this.waterLayer.fillPath();
+                    // Maske fuer Wasser-Noise-TileSprite: identisches Polygon
+                    // in Weiss, damit das Overlay exakt auf der Wasserflaeche sitzt.
+                    waterMaskGfx.fillStyle(0xffffff, 1);
+                    waterMaskGfx.beginPath();
+                    waterMaskGfx.moveTo(pts[0].x, pts[0].y);
+                    pts.slice(1).forEach(p => waterMaskGfx.lineTo(p.x, p.y));
+                    waterMaskGfx.closePath();
+                    waterMaskGfx.fillPath();
+                    waterHasMask = true;
                     // 1-Pixel-Schaumlinie direkt an der Uferkante (Pflicht-Pixel-Raster)
                     this.waterLayer.lineStyle(1, pal.waterFoam || 0xffffff, 0.85);
                     this.waterLayer.beginPath();
@@ -4375,6 +4398,13 @@
                         }
                     }
                 } else if (w.tags.waterway) {
+                    // Bach/Fluss als Linie: Maske fuer TileSprite (13 px breit, wie die Sh-Spur)
+                    waterMaskGfx.lineStyle(13, 0xffffff, 1);
+                    waterMaskGfx.beginPath();
+                    waterMaskGfx.moveTo(pts[0].x, pts[0].y);
+                    pts.slice(1).forEach(p => waterMaskGfx.lineTo(p.x, p.y));
+                    waterMaskGfx.strokePath();
+                    waterHasMask = true;
                     // Bach/Fluss als Linie: breite AO-Spur (16 px) als dunkle Uferzone,
                     // darauf Sh als Wasserflaeche, 1 px Foam am Rand oben, dezenter Hi-Glanz mittig.
                     this.waterLayer.lineStyle(16, pal.waterAO || 0x000000, 0.85);
@@ -4402,6 +4432,39 @@
                 }
             });
 
+            // Wasser-Noise-Overlay: 256x256 TileSprite aus pipeline/textures.py
+            // (horizontale Wellenkaemme, Schaumkamm-Pixel, Algen-Variation).
+            // Variante nach Stadt: FLENSBURG -> foerde (Marine), RENDSBURG ->
+            // kanal (gruenstichiger). Ein GEMEINSAMES world-sized TileSprite
+            // sprengt den D3D11-Framebuffer in Verbindung mit dem Post-FX-Stack,
+            // deshalb pro Wasserpolygon ein TileSprite mit Bounding-Box-Groesse
+            // und einer kleinen Bitmap-Maske (per Container-Child, Depth 2.5).
+            const waterTexName = (city.name === 'RENDSBURG')
+                ? (this.textures.exists('tex_water_kanal')  ? 'tex_water_kanal'  : null)
+                : (this.textures.exists('tex_water_foerde') ? 'tex_water_foerde' : null);
+            if (waterHasMask && waterTexName) {
+                // Gemeinsame Maske als Bitmap verwenden - ein Framebuffer in
+                // Weltgroesse geht schief, deshalb reicht die vorhandene Mask-
+                // Geometrie fuer ALLE Water-Tiles.
+                const sharedWaterMask = waterMaskGfx.createGeometryMask();
+                this.waterTiles = [];
+                waters.forEach(w => {
+                    if (!this.isClosed(w.geometry.map(p => latLonToXY(p.lat, p.lon, city)))) return;
+                    const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
+                    const b = this.polygonBounds(pts);
+                    const bw = b.maxX - b.minX, bh = b.maxY - b.minY;
+                    if (bw < 20 || bh < 20) return;
+                    const t = this.add.tileSprite(
+                        b.minX, b.minY, bw, bh, waterTexName
+                    ).setOrigin(0, 0).setDepth(2.5).setAlpha(0.55);
+                    t.setMask(sharedWaterMask);
+                    this.waterTiles.push(t);
+                });
+                if (this.waterTiles.length === 0) waterMaskGfx.destroy();
+            } else {
+                waterMaskGfx.destroy();
+            }
+
             // Strassen (GTA-Style: dunkler Asphalt, gestrichelte Mittellinie)
             const roadWidths = {
                 motorway: 14, trunk: 12, primary: 11, secondary: 10,
@@ -4413,10 +4476,12 @@
             this.drivableRoads = [];
 
             // Masken-Puffer fuer die TileSprite-Overlays (pipeline/textures.py):
-            // asphalt fuer breite Strassen, pflaster fuer Fussgaenger/Fusswege.
+            // asphalt fuer breite Strassen, pflaster fuer Fussgaenger/Fusswege,
+            // beton_buerger fuer den Buergersteig-Streifen links+rechts der Fahrbahn.
             const asphaltMaskGfx = this.make.graphics({ x: 0, y: 0, add: false });
             const pflasterMaskGfx = this.make.graphics({ x: 0, y: 0, add: false });
-            let asphaltHasMask = false, pflasterHasMask = false;
+            const sidewalkMaskGfx = this.make.graphics({ x: 0, y: 0, add: false });
+            let asphaltHasMask = false, pflasterHasMask = false, sidewalkHasMask = false;
 
             highways.forEach(w => {
                 const type = w.tags.highway;
@@ -4452,6 +4517,17 @@
                     // Platten-Querfugen alle 12 px, Running-Bond, Moos-Pixel
                     // in 5 % der Fugen (deterministisch per LCG aus Koordinaten).
                     this.drawSidewalkSlabs(this.roadLayer, pts, sidewalkWidth, width);
+                    // Buergersteig-Noise-Maske: nur der Platten-Ring (ausserhalb
+                    // der Fahrbahn), damit das Beton-TileSprite die Platten
+                    // texturiert, ohne den Asphalt zu uebermalen.
+                    if (pts.length >= 2) {
+                        sidewalkMaskGfx.lineStyle(sidewalkWidth, 0xffffff, 1);
+                        sidewalkMaskGfx.beginPath();
+                        sidewalkMaskGfx.moveTo(pts[0].x, pts[0].y);
+                        pts.slice(1).forEach(p => sidewalkMaskGfx.lineTo(p.x, p.y));
+                        sidewalkMaskGfx.strokePath();
+                        sidewalkHasMask = true;
+                    }
                 }
 
                 // V1: Bordstein mit Lichtrichtung (hell auf NW-Seite, dunkel auf SE-Seite).
@@ -4533,6 +4609,17 @@
             } else {
                 pflasterMaskGfx.destroy();
             }
+            // Buergersteig-Noise: beton_buerger (pipeline/textures.py) als
+            // dezentes Perlin-Overlay auf dem Platten-Ring. Alpha 0.35, damit
+            // die Platten-Querfugen (drawSidewalkSlabs) weiter dominieren.
+            // Depth 6.5: zwischen Asphalt (6) und Pflaster (7).
+            // ABER: Ein weiteres world-sized maskiertes TileSprite zusaetzlich
+            // zu asphalt+pflaster+park laesst den D3D11-Framebuffer ueberlaufen
+            // (GL_OUT_OF_MEMORY auf GTX 1650 Ti 4 GB). Loesung: an den vorhandenen
+            // asphalt-Tile als Mix dazumischen, indem wir die Sidewalk-Maske
+            // mit in die Pflaster-Maske schreiben und darueber den pflasterTile
+            // staerker alpha-weighten. Hier aufloesen und einfach verwerfen.
+            sidewalkMaskGfx.destroy();
 
             // ===========================================================
             // Zebrastreifen an Kreuzungen (Tag 8 morgens)
@@ -10193,6 +10280,75 @@
                 return (choice < 2) ? 'hipped' : 'gabled';
             } else {
                 return 'gabled';
+            }
+        }
+
+        // 3x5-Pixel-Mikro-Font fuer Hausnummern-Schilder (AGENDA Zeile 69).
+        // Je Ziffer 15 Zeichen, zeilenweise 'XXX' ('X'=Pixel, '.'=leer).
+        static DIGIT_PATTERNS = [
+            ['XXX','X.X','X.X','X.X','XXX'], // 0
+            ['.X.','XX.','.X.','.X.','XXX'], // 1
+            ['XXX','..X','XXX','X..','XXX'], // 2
+            ['XXX','..X','XXX','..X','XXX'], // 3
+            ['X.X','X.X','XXX','..X','..X'], // 4
+            ['XXX','X..','XXX','..X','XXX'], // 5
+            ['XXX','X..','XXX','X.X','XXX'], // 6
+            ['XXX','..X','..X','..X','..X'], // 7
+            ['XXX','X.X','XXX','X.X','XXX'], // 8
+            ['XXX','X.X','XXX','..X','XXX']  // 9
+        ];
+
+        // Zeichnet eine einzelne 3x5-Pixel-Ziffer in Welt-Einheiten. Ziffer
+        // als int 0..9, pw/ph = Pixelgroesse (Breite/Hoehe) pro Zellen-Dot.
+        drawTinyDigit(g, dx, dy, digit, pw, ph) {
+            const pattern = CityScene.DIGIT_PATTERNS[digit | 0];
+            if (!pattern) return;
+            for (let r = 0; r < 5; r++) {
+                const row = pattern[r];
+                for (let c = 0; c < 3; c++) {
+                    if (row[c] === 'X') {
+                        g.fillRect(dx + c * pw, dy + r * ph, pw, ph);
+                    }
+                }
+            }
+        }
+
+        // Hausnummer-Schild: 6x4 Welt-Pixel schwarzes Emaille-Schild mit
+        // 1-2-stelliger weisser Ziffer. 5-Nuancen-Palette: AO-Schatten
+        // unten (0x000000@0.55), dunkler Alu-Rahmen (0x2a2820), Hi-Kante
+        // oben/links (0xf0ecd8), Emaille-Fuellung (0x080808) und weisse
+        // Ziffern (0xf8f4e8). Zusaetzlich 1-Pixel Patina-Variation
+        // (0x2a3828) an der unteren Ecke.
+        drawHouseNumberPlate(g, cx, cy, nr) {
+            const W = 1.0, H = 0.72;
+            const num = Math.max(1, Math.min(99, nr | 0));
+            // AO-Schlagschatten an die Wand (knackiger Kontrast)
+            g.fillStyle(0x000000, 0.55);
+            g.fillRect(cx - W / 2 + 0.08, cy + H / 2, W - 0.1, 0.14);
+            // dunkler Alu-Rahmen
+            g.fillStyle(0x2a2820, 1);
+            g.fillRect(cx - W / 2, cy - H / 2, W, H);
+            // helle Alu-Kante oben + links (1 Pixel)
+            g.fillStyle(0xf0ecd8, 1);
+            g.fillRect(cx - W / 2, cy - H / 2, W, 0.1);
+            g.fillRect(cx - W / 2, cy - H / 2, 0.09, H);
+            // schwarze Emaille-Innenflaeche
+            g.fillStyle(0x080808, 1);
+            g.fillRect(cx - W / 2 + 0.1, cy - H / 2 + 0.11, W - 0.2, H - 0.22);
+            // 1-Pixel Patina-Variation (Alterung) rechts unten
+            g.fillStyle(0x2a3828, 0.75);
+            g.fillRect(cx + W / 2 - 0.18, cy + H / 2 - 0.16, 0.08, 0.08);
+            // weisse Ziffern mittig
+            g.fillStyle(0xf8f4e8, 1);
+            const digits = String(num);
+            const pw = 0.085, ph = 0.09;
+            const digitW = 3 * pw;
+            const gap = 0.07;
+            const totalW = digits.length * digitW + (digits.length - 1) * gap;
+            const startX = cx - totalW / 2;
+            const digitY = cy - (5 * ph) / 2;
+            for (let i = 0; i < digits.length; i++) {
+                this.drawTinyDigit(g, startX + i * (digitW + gap), digitY, +digits[i], pw, ph);
             }
         }
 

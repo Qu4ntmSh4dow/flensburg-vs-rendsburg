@@ -1,7 +1,7 @@
 """Textur-Generator fuer Flensburg vs. Rendsburg.
 
 Baut nahtlose 256x256 Pixel-Kacheln als mehrere Varianten pro Flaechentyp
-(Asphalt, Pflaster, Gras) aus den Paletten unter
+(Asphalt, Pflaster, Gras, Wasser, Beton) aus den Paletten unter
 ``data/textures/<name>_palette.json`` (Pflicht: 5 Nuancen je Flaeche -
 Highlight, Mid, Shadow, AO, Variation) und schreibt sie als PNGs nach
 ``data/textures/<name>_<variant>.png``.
@@ -116,6 +116,66 @@ VARIANTS: Dict[str, List[dict]] = {
             "noise": {"perlin_scale": 14, "tuft_density": 0.045, "dirt_spots": 10, "loewenzahn_density": 0.0030},
         },
     ],
+    "water": [
+        {
+            # Foerde (Flensburg): tiefes Marine-Blau, breite Wellenkaemme,
+            # dezente Glint-Pixel. Kein Palette-Shift (JSON ist Flensburg-Default).
+            "variant": "foerde",
+            "seed": 4,
+            "noise": {"perlin_scale": 10, "wave_rows": 24, "wave_amplitude": 3,
+                      "foam_density": 0.0009, "glint_density": 0.0022, "algae_spots": 14},
+        },
+        {
+            # Kanal (Rendsburg): etwas dunkler, mehr Gruenstich (trueber Kanal).
+            # Mid-Hue um -6 Grad Richtung Cyan/Gruen, Variation staerker Richtung Alge.
+            "variant": "kanal",
+            "seed": 14,
+            "noise": {"perlin_scale": 12, "wave_rows": 20, "wave_amplitude": 2,
+                      "foam_density": 0.0006, "glint_density": 0.0014, "algae_spots": 28},
+            "palette_shift": {
+                "highlight": {"dh_deg": -4,  "ds": +0.05, "dv": -0.03},
+                "mid":       {"dh_deg": -6,  "ds": +0.08, "dv": -0.04},
+                "shadow":    {"dh_deg": -6,  "ds": +0.08, "dv": -0.04},
+                "ao":        {"dh_deg": -4,  "ds": +0.06, "dv": -0.03},
+                "variation": {"dh_deg": -12, "ds": +0.12, "dv": -0.04},
+            },
+        },
+        {
+            # Hafenbecken (Flensburg Hafen): leichte Oelfilm-Variation,
+            # weniger Glanz (abgeschirmt vom Hafenbecken).
+            "variant": "hafen",
+            "seed": 24,
+            "noise": {"perlin_scale": 8, "wave_rows": 32, "wave_amplitude": 2,
+                      "foam_density": 0.0004, "glint_density": 0.0010, "algae_spots": 22},
+            "palette_shift": {
+                "highlight": {"dv": -0.04},
+                "mid":       {"dv": -0.03},
+                "shadow":    {"dv": -0.02},
+                "variation": {"dh_deg": +20, "ds": -0.10, "dv": +0.05},
+            },
+        },
+    ],
+    "beton": [
+        {
+            # Buergersteig-Beton: hellgrau, vereinzelte Spalls+Risse.
+            "variant": "buerger",
+            "seed": 5,
+            "noise": {"perlin_scale": 14, "spall_count": 18, "crack_count": 12,
+                      "rust_spots": 6, "stain_spots": 10},
+        },
+        {
+            # Platz / ZOB-Beton: gedunkelter, mehr Flecken (Oelspuren vom Bus).
+            "variant": "platz",
+            "seed": 15,
+            "noise": {"perlin_scale": 12, "spall_count": 12, "crack_count": 20,
+                      "rust_spots": 10, "stain_spots": 24},
+            "palette_shift": {
+                "highlight": {"dv": -0.04},
+                "mid":       {"dv": -0.04},
+                "shadow":    {"dv": -0.03},
+            },
+        },
+    ],
 }
 
 # Fester gelber Ton fuer den "1 gelber Loewenzahn-Pixel" (Agenda-Pflicht).
@@ -188,23 +248,36 @@ def tileable_perlin(size: int, scale: int, seed: int = 0) -> np.ndarray:
 
 
 def tileable_voronoi(size: int, cells: int, seed: int = 0) -> Tuple[np.ndarray, np.ndarray]:
-    """Nahtloses Voronoi-Feld. Gibt (distanz, zellen-id) zurueck."""
+    """Nahtloses Voronoi-Feld. Gibt (distanz, zellen-id) zurueck.
+
+    In Chunks berechnet, damit das Zwischen-Array selbst bei 256x256 Pixeln
+    und 72 Zellen (648 gekachelte Punkte) nicht ins GiB-RAM wandert.
+    """
     rng = np.random.default_rng(seed)
     pts = rng.random((cells, 2)) * size
     tiled = []
     for dx in (-size, 0, size):
         for dy in (-size, 0, size):
             tiled.append(pts + (dx, dy))
-    tiled_pts = np.vstack(tiled)
-    ids = np.tile(np.arange(cells), 9)
+    tiled_pts = np.vstack(tiled).astype(np.float32)
+    ids = np.tile(np.arange(cells, dtype=np.int32), 9)
 
-    ys, xs = np.mgrid[0:size, 0:size]
-    coords = np.stack([xs, ys], axis=-1).reshape(-1, 2)
-    diff = coords[:, None, :] - tiled_pts[None, :, :]
-    dist = np.linalg.norm(diff, axis=-1)
-    nearest = np.argmin(dist, axis=1)
-    cell_id = ids[nearest].reshape(size, size)
-    cell_dist = dist[np.arange(len(coords)), nearest].reshape(size, size)
+    cell_id = np.empty((size, size), dtype=np.int32)
+    cell_dist = np.empty((size, size), dtype=np.float32)
+    # Zeilen-Chunk so waehlen, dass das Zwischenarray unter ~64 MiB bleibt.
+    # (chunk * size * cells_total * 2 Koordinaten * 4 Byte float32)
+    max_bytes = 64 * 1024 * 1024
+    bytes_per_row = size * tiled_pts.shape[0] * 2 * 4
+    chunk = max(1, min(size, max_bytes // max(1, bytes_per_row)))
+    for y0 in range(0, size, chunk):
+        y1 = min(size, y0 + chunk)
+        ys, xs = np.mgrid[y0:y1, 0:size]
+        coords = np.stack([xs, ys], axis=-1).reshape(-1, 2).astype(np.float32)
+        diff = coords[:, None, :] - tiled_pts[None, :, :]
+        d2 = (diff * diff).sum(axis=-1)
+        nearest = np.argmin(d2, axis=1)
+        cell_id[y0:y1, :] = ids[nearest].reshape(y1 - y0, size)
+        cell_dist[y0:y1, :] = np.sqrt(d2[np.arange(len(coords)), nearest]).reshape(y1 - y0, size)
     return cell_dist, cell_id
 
 
@@ -370,6 +443,168 @@ def make_gras(variant_spec: dict, size: int = TILE_SIZE) -> Image.Image:
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), mode="RGB")
 
 
+def make_water(variant_spec: dict, size: int = TILE_SIZE) -> Image.Image:
+    """Nahtloses Wasser mit 5-Nuancen-Pflicht + Foam (6. Ton).
+
+    Pipeline:
+      1. Grundflaeche: Perlin-Noise bestimmt pro Pixel die Nuance (AO/Sh/Mid/Hi).
+      2. Horizontale Wellenlinien (wave_rows): jede Reihe wird um
+         wave_amplitude px vertikal versetzt und mit Hi uebermalt - ergibt
+         den typischen Wellenkamm-Look.
+      3. Schaumkamm-Pixel (foam_density): Einzel-Pixel in waterFoam-Weiss
+         direkt auf den Wellenkaemmen.
+      4. Glint-Pixel (glint_density): einzelne Hi-Pixel ueber der Flaeche
+         als Sonnenreflexe.
+      5. Algen-/Oelfilm-Flecken (algae_spots): kleine Variation-Patches
+         als Ton-Variation.
+    """
+    base_pal = load_palette("water")
+    n = {**base_pal.get("noise", {}), **variant_spec.get("noise", {})}
+    nuances = nuances_for_variant(base_pal, variant_spec)
+    seed = int(variant_spec["seed"])
+    foam_hex = base_pal.get("foam", "0xa8c8d8")
+    foam_rgb = np.array(hex_to_rgb(foam_hex), dtype=np.float32)
+
+    # 1) Grundflaeche aus Perlin-Zonen
+    perlin = tileable_perlin(size, int(n.get("perlin_scale", 10)), seed)
+    img = np.empty((size, size, 3), dtype=np.float32)
+    zones = np.digitize(perlin, [0.22, 0.5, 0.78])
+    img[zones == 0] = nuances["ao"]
+    img[zones == 1] = nuances["shadow"]
+    img[zones == 2] = nuances["mid"]
+    img[zones == 3] = nuances["highlight"]
+
+    rng = np.random.default_rng(seed + 100)
+
+    # 2) Horizontale Wellenkaemme: wellenartige Linien, tilebar
+    wave_rows = max(1, int(n.get("wave_rows", 24)))
+    amp = max(0, int(n.get("wave_amplitude", 3)))
+    row_stride = size // wave_rows
+    hi = nuances["highlight"]
+    for r in range(wave_rows):
+        base_y = r * row_stride
+        # Sinusphase pro Reihe variiert leicht, damit die Kaemme nicht parallel laufen
+        phase = float(rng.uniform(0, 2 * math.pi))
+        freq = float(rng.uniform(1.0, 2.0))  # 1-2 Wellen pro Breite
+        for x in range(size):
+            y = base_y + int(round(amp * math.sin(2 * math.pi * freq * x / size + phase)))
+            y = y % size
+            img[y, x] = hi
+
+    # 3) Schaumkamm-Pixel direkt auf Wellenkaemmen (deterministisch gestreut)
+    n_foam = max(0, int(size * size * float(n.get("foam_density", 0.0009))))
+    for _ in range(n_foam):
+        x = int(rng.integers(0, size))
+        y = int(rng.integers(0, size))
+        img[y, x] = foam_rgb
+        # 1-Pixel-Nachbarschaft fuer sichtbare Schaumkoepfe
+        if rng.random() < 0.4:
+            img[y, (x + 1) % size] = foam_rgb
+
+    # 4) Glint-Pixel (einzelne Sonnenreflexe)
+    n_glint = max(0, int(size * size * float(n.get("glint_density", 0.0022))))
+    for _ in range(n_glint):
+        x = int(rng.integers(0, size))
+        y = int(rng.integers(0, size))
+        img[y, x] = hi
+
+    # 5) Algen-/Oelfilm-Flecken als Variation (kleine kreisfoermige Patches)
+    for _ in range(int(n.get("algae_spots", 14))):
+        cx = int(rng.integers(0, size))
+        cy = int(rng.integers(0, size))
+        r = int(rng.integers(2, 5))
+        for dy in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                if dx * dx + dy * dy <= r * r:
+                    px = (cx + dx) % size
+                    py = (cy + dy) % size
+                    img[py, px] = nuances["variation"]
+
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), mode="RGB")
+
+
+def make_beton(variant_spec: dict, size: int = TILE_SIZE) -> Image.Image:
+    """Nahtloser Beton/Platten-Ton mit Spalls + Rissen + Flecken.
+
+    Pipeline:
+      1. Grundflaeche aus Perlin (Mid/Sh/Hi-Zonen, kein AO als Flaeche -
+         AO nur an Spalls und Rissen).
+      2. Spalls (Abplatzungen): kleine kreisfoermige AO-Flecken mit Shadow-Rand.
+      3. Risse: duenne AO-Linien mit kurzer Laenge.
+      4. Rost-Flecken (Variation-Farbton, Hue +20 Grad Richtung Ocker).
+      5. Oelflecken (Shadow-Ton, ovale Flecken).
+    """
+    base_pal = load_palette("beton")
+    n = {**base_pal.get("noise", {}), **variant_spec.get("noise", {})}
+    nuances = nuances_for_variant(base_pal, variant_spec)
+    seed = int(variant_spec["seed"])
+
+    # 1) Grundflaeche
+    perlin = tileable_perlin(size, int(n.get("perlin_scale", 14)), seed)
+    img = np.empty((size, size, 3), dtype=np.float32)
+    zones = np.digitize(perlin, [0.25, 0.55, 0.82])
+    img[zones == 0] = nuances["shadow"]
+    img[zones == 1] = nuances["mid"]
+    img[zones == 2] = nuances["highlight"]
+    img[zones == 3] = nuances["highlight"]  # Spitzlichter ebenfalls Hi
+
+    rng = np.random.default_rng(seed + 50)
+
+    # 2) Spalls (Abplatzungen): kleine AO-Flecken mit Shadow-Rand
+    for _ in range(int(n.get("spall_count", 18))):
+        cx = int(rng.integers(0, size))
+        cy = int(rng.integers(0, size))
+        r = int(rng.integers(2, 5))
+        for dy in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                d2 = dx * dx + dy * dy
+                if d2 <= r * r:
+                    px = (cx + dx) % size
+                    py = (cy + dy) % size
+                    if d2 <= (r - 1) * (r - 1):
+                        img[py, px] = nuances["ao"]
+                    else:
+                        img[py, px] = nuances["shadow"]
+
+    # 3) Risse (duenne AO-Linien)
+    for _ in range(int(n.get("crack_count", 12))):
+        cx = int(rng.integers(0, size))
+        cy = int(rng.integers(0, size))
+        length = int(rng.integers(6, 18))
+        angle = float(rng.uniform(0, 2 * math.pi))
+        for step in range(length):
+            px = int((cx + math.cos(angle) * step) % size)
+            py = int((cy + math.sin(angle) * step) % size)
+            img[py, px] = nuances["ao"]
+
+    # 4) Rost-Flecken als Variation (Hue um +20 Grad Richtung Ocker)
+    rust = np.array(
+        shift_rgb(tuple(int(c) for c in nuances["variation"].tolist()), dh_deg=20.0, ds=+0.15),
+        dtype=np.float32,
+    )
+    for _ in range(int(n.get("rust_spots", 6))):
+        cx = int(rng.integers(0, size))
+        cy = int(rng.integers(0, size))
+        r = int(rng.integers(2, 4))
+        for dy in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                if dx * dx + dy * dy <= r * r:
+                    img[(cy + dy) % size, (cx + dx) % size] = rust
+
+    # 5) Oelflecken (Shadow-Ton, flache Ovale)
+    for _ in range(int(n.get("stain_spots", 10))):
+        cx = int(rng.integers(0, size))
+        cy = int(rng.integers(0, size))
+        rx = int(rng.integers(3, 7))
+        ry = max(2, rx // 2)
+        for dy in range(-ry, ry + 1):
+            for dx in range(-rx, rx + 1):
+                if (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1.0:
+                    img[(cy + dy) % size, (cx + dx) % size] = nuances["shadow"]
+
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), mode="RGB")
+
+
 # ---------------------------------------------------------------------------
 # Entry
 # ---------------------------------------------------------------------------
@@ -377,6 +612,8 @@ BUILDERS = {
     "asphalt":  make_asphalt,
     "pflaster": make_pflaster,
     "gras":     make_gras,
+    "water":    make_water,
+    "beton":    make_beton,
 }
 
 
