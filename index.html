@@ -865,6 +865,136 @@
             g.destroy();
         }
 
+        // Nordertor Flensburg als 48x56 Pixel-Sprite (Pennergame-Pixel-Art):
+        // zwei Treppengiebel (je 3 Stufen a 4 Pixel), mittiger Spitzbogen-
+        // Durchgang (8x16 Pixel), goldenes Wappen mit rotem Punkt (6x8),
+        // gruene Kupfer-Zier auf jedem Giebel. Backstein in 5 Pflicht-Nuancen
+        // (buildingHi/Mid/Sh/AO/Var) + buildingMort als Fugen-Pixel.
+        makeNordertorSprite() {
+            const W = 48, H = 56;
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            const brickHi  = 0xc65040;
+            const brickMid = 0x8c4428;
+            const brickSh  = 0x6a2018;
+            const brickAO  = 0x3a0e08;
+            const brickVar = 0x7a382a;
+            const mort     = 0x2a140a;
+            const archIn   = 0x1a0a04;
+            const copperGr = 0x3a7050;
+            const copperSh = 0x244c38;
+            const copperHi = 0x5e9478;
+            const wappGold = 0xd8a830;
+            const wappGoldHi = 0xf0c860;
+            const wappGoldSh = 0xa07820;
+            const wappRed  = 0xc02030;
+
+            // 1) Grundkoerper (Mid-Ton) ab y=12: Hauptwand 48x44
+            g.fillStyle(brickMid, 1);
+            g.fillRect(0, 12, 48, 44);
+            // Linker Treppengiebel (3 Stufen a 4 Pixel, von unten nach oben schmaler)
+            g.fillRect(0, 8, 12, 4);
+            g.fillRect(2, 4, 8, 4);
+            g.fillRect(4, 0, 4, 4);
+            // Rechter Treppengiebel (Spiegel)
+            g.fillRect(36, 8, 12, 4);
+            g.fillRect(38, 4, 8, 4);
+            g.fillRect(40, 0, 4, 4);
+
+            // 2) Highlight-Kanten NW (Sonne): obere und linke Kanten
+            g.fillStyle(brickHi, 1);
+            g.fillRect(0, 12, 48, 1);
+            g.fillRect(0, 12, 1, 44);
+            g.fillRect(0, 8,  12, 1); g.fillRect(0, 8,  1, 4);
+            g.fillRect(2, 4,   8, 1); g.fillRect(2, 4,  1, 4);
+            g.fillRect(4, 0,   4, 1); g.fillRect(4, 0,  1, 4);
+            g.fillRect(36, 8, 12, 1); g.fillRect(36, 8, 1, 4);
+            g.fillRect(38, 4,  8, 1); g.fillRect(38, 4, 1, 4);
+            g.fillRect(40, 0,  4, 1); g.fillRect(40, 0, 1, 4);
+
+            // 3) Shadow-Kanten SE: rechte Kanten + Stufen-Rechtskante
+            g.fillStyle(brickSh, 1);
+            g.fillRect(47, 12, 1, 44);
+            g.fillRect(11, 8, 1, 4);
+            g.fillRect(9,  4, 1, 4);
+            g.fillRect(7,  0, 1, 4);
+            g.fillRect(47, 8, 1, 4);
+            g.fillRect(45, 4, 1, 4);
+            g.fillRect(43, 0, 1, 4);
+            g.fillStyle(brickAO, 1);
+            g.fillRect(0, 55, 48, 1);
+
+            // 4) Mauerwerk-Fugen (Lagerfugen alle 3 Pixel horizontal)
+            g.fillStyle(mort, 1);
+            for (let y = 15; y < 55; y += 3) {
+                g.fillRect(1, y, 46, 1);
+            }
+            g.fillRect(1, 10, 10, 1);  g.fillRect(37, 10, 10, 1);
+            g.fillRect(3,  6,  6, 1);  g.fillRect(39,  6,  6, 1);
+            g.fillRect(5,  2,  2, 1);  g.fillRect(41,  2,  2, 1);
+
+            // 5) Variation-Pixel (Pennergame-Patina) auf Mauerwerk verstreut
+            g.fillStyle(brickVar, 1);
+            const varPixels = [
+                [3,16],[8,20],[15,18],[31,22],[38,17],[42,28],
+                [7,35],[18,42],[28,40],[36,45],[12,50],[40,52],
+                [3,30],[45,22],[14,24],[33,32],[10,44],[31,48]
+            ];
+            varPixels.forEach(([x, y]) => g.fillRect(x, y, 1, 1));
+
+            // 6) Wappen mittig oben: 6x8 Gold mit rotem Zentrumspunkt
+            g.fillStyle(wappGold, 1);
+            g.fillRect(21, 14, 6, 8);
+            g.fillStyle(wappGoldHi, 1);
+            g.fillRect(21, 14, 6, 1);
+            g.fillRect(21, 14, 1, 7);
+            g.fillStyle(wappGoldSh, 1);
+            g.fillRect(21, 21, 6, 1);
+            g.fillRect(26, 15, 1, 6);
+            g.fillStyle(wappRed, 1);
+            g.fillRect(23, 17, 2, 2);
+
+            // 7) Mittiger Spitzbogen-Durchgang: 8 breit, 16 hoch, dunkler Innenraum
+            g.fillStyle(archIn, 1);
+            g.fillRect(20, 46, 8, 10);
+            g.fillRect(20, 45, 8, 1);
+            g.fillRect(21, 44, 6, 1);
+            g.fillRect(21, 43, 6, 1);
+            g.fillRect(22, 42, 4, 1);
+            g.fillRect(22, 41, 4, 1);
+            g.fillRect(23, 40, 2, 1);
+            g.fillStyle(brickSh, 1);
+            g.fillRect(19, 46, 1, 10);
+            g.fillRect(28, 46, 1, 10);
+            g.fillRect(19, 45, 1, 1);
+            g.fillRect(20, 44, 1, 2);
+            g.fillRect(21, 42, 1, 2);
+            g.fillRect(22, 40, 1, 2);
+            g.fillRect(25, 40, 1, 2);
+            g.fillRect(26, 42, 1, 2);
+            g.fillRect(27, 44, 1, 2);
+            g.fillRect(28, 45, 1, 1);
+
+            // 8) Gruene Kupfer-Zier auf jedem Treppengiebel (verwittert)
+            g.fillStyle(copperGr, 1);
+            g.fillRect(4, 0, 4, 1);
+            g.fillRect(2, 4, 2, 1); g.fillRect(8, 4, 2, 1);
+            g.fillRect(0, 8, 2, 1); g.fillRect(10, 8, 2, 1);
+            g.fillRect(40, 0, 4, 1);
+            g.fillRect(38, 4, 2, 1); g.fillRect(44, 4, 2, 1);
+            g.fillRect(36, 8, 2, 1); g.fillRect(46, 8, 2, 1);
+            g.fillStyle(copperHi, 1);
+            g.fillRect(4, 0, 1, 1); g.fillRect(40, 0, 1, 1);
+            g.fillRect(2, 4, 1, 1); g.fillRect(38, 4, 1, 1);
+            g.fillRect(0, 8, 1, 1); g.fillRect(36, 8, 1, 1);
+            g.fillStyle(copperSh, 1);
+            g.fillRect(6, 0, 1, 1); g.fillRect(42, 0, 1, 1);
+            g.fillRect(9, 4, 1, 1); g.fillRect(45, 4, 1, 1);
+            g.fillRect(11, 8, 1, 1); g.fillRect(47, 8, 1, 1);
+
+            g.generateTexture('nordertor', W, H);
+            g.destroy();
+        }
+
         // Hafenkran 24x44 Pixel: Fundament, Fachwerk-Mast mit X-Verstrebungen,
         // Kabine (gelb mit Fenster), Ausleger als Dreiecksbinder, Gegengewicht,
         // Seil und Lasthaken. 5 Nuancen Stahl (Hi/Mid/Sh/AO/Rust) + Kabinengelb.
@@ -3991,284 +4121,19 @@
         }
 
         drawNordertor(cx, cy) {
-            // Historisches Nordertor Flensburg: Backsteintor mit Rundbogen,
-            // Stufengiebel und Spitzdach. Pseudo-3D wie die Gebaeude.
-            const g = this.buildingLayer;
-            const w = 48, d = 24;              // Grundriss Breite x Tiefe
-            const halfW = w / 2, halfD = d / 2;
-            const x0 = cx - halfW, y0 = cy - halfD;
-            const x1 = cx + halfW, y1 = cy + halfD;
-            const vh = 28;                     // Visuelle Hoehe
-            const dx = -0.35 * vh;             // Nach Nordwesten versetzt (wie Gebaeude)
-            const dy = -1.0 * vh;
-
-            // Pennergame-Pass: gedeckter, verranzt, mit gruener Kupferpatina
-            const brickRed  = 0x8c4428;  // waermer Ziegelstaub
-            const brickMid  = 0x6a2a14;  // Schatten
-            const brickDark = 0x3a1808;  // AO/Fuge
-            const brickGrime= 0x5a2e18;  // Verwitterungs-Fleck
-            const bandWhite = 0xd8ccb0;  // Kalkputz-Band leicht vergilbt
-            const bandDirty = 0x9c8c70;  // Verwitterter Teil des Bandes
-            const roofPati  = 0x4a7858;  // Gruene Kupferpatina (Nordertor-Markenzeichen)
-            const roofPatH  = 0x6a9c78;  // Highlight
-            const roofPatSh = 0x2e4a38;  // Schatten
-            const tipDark   = 0x1a2e20;  // Patinaspitze
-            const copperRim = 0x7a5020;  // Kupferkante unterm Dach
-
-            // 1) Schatten am Boden
-            g.fillStyle(0x000000, 0.5);
-            g.fillRect(x0 + 3, y0 + 4, w, d);
-
-            // 2) Suedfassade (Hauptwand, voll sichtbar)
-            g.fillStyle(brickRed, 1);
-            g.beginPath();
-            g.moveTo(x0, y1);
-            g.lineTo(x1, y1);
-            g.lineTo(x1 + dx, y1 + dy);
-            g.lineTo(x0 + dx, y1 + dy);
-            g.closePath();
-            g.fillPath();
-
-            // Backstein-Lagen: horizontale Linien auf Suedwand
-            g.lineStyle(0.5, brickDark, 0.5);
-            for (let f = 0.1; f < 1.0; f += 0.1) {
-                const yf = y1 + dy * f;
-                const xl = x0 + dx * f;
-                const xr = x1 + dx * f;
-                g.lineBetween(xl, yf, xr, yf);
-            }
-
-            // 3) Ostwand (Seitenansicht, leicht dunkler)
-            g.fillStyle(brickMid, 1);
-            g.beginPath();
-            g.moveTo(x1, y0);
-            g.lineTo(x1, y1);
-            g.lineTo(x1 + dx, y1 + dy);
-            g.lineTo(x1 + dx, y0 + dy);
-            g.closePath();
-            g.fillPath();
-
-            // 4) Zwei weisse Horizontalbaender (Nordertor-Markenzeichen)
-            g.lineStyle(1.5, bandWhite, 0.95);
-            for (const f of [0.38, 0.72]) {
-                const yf = y1 + dy * f;
-                const xl = x0 + dx * f;
-                const xr = x1 + dx * f;
-                g.lineBetween(xl, yf, xr, yf);
-            }
-
-            // 5) Rundbogen-Durchgang in der Suedwand
-            const archW = 18;
-            const archR = archW / 2;
-            const springF = 0.42;              // Hoehe, auf der der Halbkreis beginnt
-            const archOffX = dx * springF;
-            const springY = y1 + dy * springF;
-            const archCX = cx + archOffX;
-            const archCY = springY;
-            const archBaseY = y1;
-
-            // Unterer rechteckiger Teil des Durchgangs (schwarz)
-            g.fillStyle(0x080402, 1);
-            g.beginPath();
-            g.moveTo(cx - archR, archBaseY);
-            g.lineTo(cx + archR, archBaseY);
-            g.lineTo(archCX + archR, archCY);
-            g.lineTo(archCX - archR, archCY);
-            g.closePath();
-            g.fillPath();
-
-            // Halbkreis oben als schwarze Oeffnung
-            g.fillStyle(0x080402, 1);
-            g.beginPath();
-            g.moveTo(archCX - archR, archCY);
-            const segs = 18;
-            for (let i = 1; i <= segs; i++) {
-                const t = i / segs;
-                const ang = Math.PI + t * Math.PI;
-                g.lineTo(archCX + Math.cos(ang) * archR, archCY + Math.sin(ang) * archR);
-            }
-            g.closePath();
-            g.fillPath();
-
-            // Bogen-Rand aus dunklem Backstein (Keilsteine)
-            g.lineStyle(1.5, brickDark, 1);
-            g.beginPath();
-            g.moveTo(archCX - archR - 1, archCY);
-            for (let i = 1; i <= segs; i++) {
-                const t = i / segs;
-                const ang = Math.PI + t * Math.PI;
-                g.lineTo(archCX + Math.cos(ang) * (archR + 1), archCY + Math.sin(ang) * (archR + 1));
-            }
-            g.lineTo(archCX + archR + 1, archCY);
-            g.strokePath();
-
-            // Schlussstein (heller Keil)
-            g.fillStyle(bandWhite, 0.95);
-            g.fillRect(archCX - 1.5, archCY - archR - 2, 3, 2.5);
-
-            // Seitliche Pilaster-Abgrenzung des Tores
-            g.lineStyle(1, brickDark, 0.8);
-            g.lineBetween(cx - archR - 2, archBaseY, archCX - archR - 2, archCY);
-            g.lineBetween(cx + archR + 2, archBaseY, archCX + archR + 2, archCY);
-
-            // 5b) Spitzbogen-Blendnischen (Nordertor-Markenzeichen) links und rechts
-            // Zwei schmale Nischen pro Seite mit spitzen Giebelbogen, dunkel vertieft.
-            const nicheY = y1 + dy * 0.52;
-            const nicheH = (y1 - y0 + Math.abs(dy)) * 0.28;
-            const nicheW = 4;
-            // Platzierung seitlich: links bei x = x0+6/x0+12, rechts bei x = x1-10/x1-16
-            const nicheXs = [x0 + 5, x0 + 11, x1 - 15, x1 - 9];
-            for (const nx of nicheXs) {
-                const skewX = (nx - x0) / w;
-                const topY = nicheY - nicheH + dy * 0.1 * skewX;
-                const botY = nicheY + nicheH * 0.1 + dy * 0.02 * skewX;
-                // Nische Rechteck
-                g.fillStyle(brickDark, 1);
-                g.fillRect(nx, topY, nicheW, botY - topY);
-                // Spitzbogen-Spitze oben
-                g.beginPath();
-                g.moveTo(nx, topY);
-                g.lineTo(nx + nicheW / 2, topY - 2.5);
-                g.lineTo(nx + nicheW, topY);
-                g.closePath();
-                g.fillStyle(brickDark, 1);
-                g.fillPath();
-                // Weisser Kalk-Rand innen (Pennergame-verwittert)
-                g.lineStyle(0.5, bandDirty, 0.85);
-                g.strokeRect(nx, topY, nicheW, botY - topY);
-            }
-
-            // 5c) Verwitterungs-Flecken auf der Suedwand (Pennergame-Patina)
-            g.fillStyle(brickGrime, 0.55);
-            g.fillRect(x0 + 8,  y1 + dy * 0.68, 3, 2);
-            g.fillRect(x0 + 22, y1 + dy * 0.82, 2, 3);
-            g.fillRect(x1 - 18, y1 + dy * 0.60, 2, 2);
-            g.fillRect(x1 - 7,  y1 + dy * 0.78, 3, 2);
-
-            // 5d) Jahreszahl 1595 als winzige Pixel-Pixel-Zeile auf dem oberen Band
-            // (nur angedeutet, da Textur-Groesse Pixelart erlaubt)
-            const dateY = y1 + dy * 0.38 - 2;
-            g.fillStyle(0x1a0a04, 0.9);
-            g.fillRect(cx - 5, dateY, 1, 1); // 1
-            g.fillRect(cx - 3, dateY, 1, 1); // 5
-            g.fillRect(cx - 1, dateY, 1, 1); // 9
-            g.fillRect(cx + 1, dateY, 1, 1); // 5
-
-            // 6) Dachplatte in gruener Kupferpatina (Nordertor-Markenzeichen)
-            g.fillStyle(roofPati, 1);
-            g.fillRect(x0 + dx, y0 + dy, w, d);
-            // Kupferkanten-Rinne
-            g.lineStyle(1.5, copperRim, 1);
-            g.strokeRect(x0 + dx, y0 + dy, w, d);
-            // Patina-Streifen (helle und dunkle Nuancen fuer Verwitterung)
-            g.lineStyle(0.5, roofPatH, 0.8);
-            for (let yy = y0 + dy + 2; yy < y1 + dy - 1; yy += 3) {
-                g.lineBetween(x0 + dx + 1, yy, x1 + dx - 1, yy);
-            }
-            g.lineStyle(0.5, roofPatSh, 0.5);
-            for (let yy = y0 + dy + 3.5; yy < y1 + dy - 1; yy += 4.5) {
-                g.lineBetween(x0 + dx + 2, yy, x1 + dx - 2, yy);
-            }
-            // Rost-Punkte als Pennergame-Patina
-            g.fillStyle(0x7a4028, 0.6);
-            g.fillRect(x0 + dx + 6, y0 + dy + 5, 1, 1);
-            g.fillRect(x0 + dx + 18, y0 + dy + 12, 1, 1);
-            g.fillRect(x0 + dx + 35, y0 + dy + 8, 1, 1);
-
-            // 7) Stufengiebel ueber der Suedwand (ragt in den Himmel)
-            const gableBaseY = y1 + dy;
-            const steps = [
-                { w: 34, h: 3.5 },
-                { w: 26, h: 3.5 },
-                { w: 19, h: 3.5 },
-                { w: 13, h: 3.5 }
-            ];
-            let gy = gableBaseY;
-            steps.forEach((s) => {
-                const sx = cx - s.w / 2;
-                const sy = gy - s.h;
-                g.fillStyle(brickRed, 1);
-                g.fillRect(sx, sy, s.w, s.h);
-                // Kante
-                g.lineStyle(1, brickDark, 1);
-                g.strokeRect(sx, sy, s.w, s.h);
-                // Weisses Simsband unten an jeder Stufe
-                g.fillStyle(bandWhite, 0.85);
-                g.fillRect(sx + 1, sy + s.h - 1.2, s.w - 2, 0.9);
-                // Kleines Spitzbogen-Fenster in den unteren Stufen
-                if (s.w >= 19) {
-                    const wx = cx - 1.5, wy = sy + 0.5;
-                    g.fillStyle(0xffd060, 0.9);
-                    g.fillRect(wx, wy + 1, 3, 1.5);
-                    g.beginPath();
-                    g.moveTo(wx, wy + 1);
-                    g.lineTo(wx + 1.5, wy);
-                    g.lineTo(wx + 3, wy + 1);
-                    g.closePath();
-                    g.fillPath();
-                }
-                gy = sy;
-            });
-
-            // 8) Spitzes Zeltdach ganz oben – gruene Kupferpatina
-            const tipBaseY = gy;
-            g.fillStyle(roofPati, 1);
-            g.beginPath();
-            g.moveTo(cx - 6, tipBaseY);
-            g.lineTo(cx + 6, tipBaseY);
-            g.lineTo(cx, tipBaseY - 10);
-            g.closePath();
-            g.fillPath();
-            // Rechte Haelfte Schatten (Pseudo-3D)
-            g.fillStyle(roofPatSh, 0.75);
-            g.beginPath();
-            g.moveTo(cx, tipBaseY);
-            g.lineTo(cx + 6, tipBaseY);
-            g.lineTo(cx, tipBaseY - 10);
-            g.closePath();
-            g.fillPath();
-            // Dachkante
-            g.lineStyle(1, tipDark, 1);
-            g.beginPath();
-            g.moveTo(cx - 6, tipBaseY);
-            g.lineTo(cx + 6, tipBaseY);
-            g.lineTo(cx, tipBaseY - 10);
-            g.closePath();
-            g.strokePath();
-            // Mittelgrat als heller Patina-Highlight
-            g.lineStyle(1, roofPatH, 1);
-            g.lineBetween(cx, tipBaseY, cx, tipBaseY - 10);
-            // Kupfer-Sockelring unterm Zeltdach
-            g.fillStyle(copperRim, 1);
-            g.fillRect(cx - 7, tipBaseY, 14, 1);
-
-            // 9) Wetterfahne mit Flagge
-            g.fillStyle(0xf0d040, 1);
-            g.fillRect(cx - 0.5, tipBaseY - 16, 1, 6);
-            g.fillStyle(0xe24040, 1);
-            g.beginPath();
-            g.moveTo(cx + 0.5, tipBaseY - 15);
-            g.lineTo(cx + 5, tipBaseY - 13.5);
-            g.lineTo(cx + 0.5, tipBaseY - 12);
-            g.closePath();
-            g.fillPath();
-
-            // 10) Grundriss-Linie
-            g.lineStyle(1, brickDark, 1);
-            g.strokeRect(x0, y0, w, d);
-
-            // 11) Zwei Pfeiler-Kollider (Durchgang in der Mitte frei)
-            const pillarW = halfW - archR;
-            const pillarCX_left  = cx - (archR + pillarW / 2);
-            const pillarCX_right = cx + (archR + pillarW / 2);
-            const lp = this.add.rectangle(pillarCX_left, cy, pillarW, d);
+            // Pennergame-Wahrzeichen-Pass: Nordertor als 48x56 Pixel-Sprite
+            // (makeNordertorSprite in BootScene). Anker mittig unten, Depth 90.
+            // Dazu zwei Pfeiler-Kollider links/rechts des 8-Pixel-Durchgangs.
+            this.add.image(cx, cy, 'nordertor').setOrigin(0.5, 1).setDepth(90);
+            const pillarW = 20, pillarD = 14;
+            const lp = this.add.rectangle(cx - 14, cy - 7, pillarW, pillarD);
             lp.setVisible(false);
             this.buildingColliders.add(lp);
-            lp.body.setSize(pillarW, d);
-            const rp = this.add.rectangle(pillarCX_right, cy, pillarW, d);
+            lp.body.setSize(pillarW, pillarD);
+            const rp = this.add.rectangle(cx + 14, cy - 7, pillarW, pillarD);
             rp.setVisible(false);
             this.buildingColliders.add(rp);
-            rp.body.setSize(pillarW, d);
+            rp.body.setSize(pillarW, pillarD);
         }
 
         drawJohanniskirche(cx, cy) {
