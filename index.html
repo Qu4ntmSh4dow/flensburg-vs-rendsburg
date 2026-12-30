@@ -332,6 +332,230 @@
             this.makeLampSprite();
             this.makeSmokeSprite();
             this.makeMuelltonneSprite();
+            // Nahtlose 64x64-Noise-Kacheln fuer Asphalt/Pflaster/Gras
+            // aus den Paletten unter data/textures/*_palette.json.
+            // Entspricht pipeline/textures.py (Perlin + Voronoi + 5 Pflicht-Nuancen).
+            this.makeNoiseTileAsphalt();
+            this.makeNoiseTilePflaster();
+            this.makeNoiseTileGras();
+        }
+
+        // Kleine Helfer fuer die Noise-Kacheln. Die Paletten mit den 5
+        // Pflicht-Nuancen stehen in data/textures/<name>_palette.json;
+        // damit das Spiel ohne Fetch startklar ist, pflegen wir hier eine
+        // Spiegel-Kopie der Hex-Werte. Beide muessen gleich bleiben.
+        static TEXTURE_PALETTES = {
+            asphalt:  { hi: 0x3a383f, mid: 0x232128, sh: 0x14121a, ao: 0x080810, var: 0x2d2520 },
+            pflaster: { hi: 0x6f6b52, mid: 0x55523e, sh: 0x3a3828, ao: 0x1e1d14, var: 0x4a3e2e },
+            gras:     { hi: 0x6d8a38, mid: 0x4a5a24, sh: 0x30401a, ao: 0x1c260f, var: 0x766228 }
+        };
+
+        _hexToRgbStr(h, a) {
+            const r = (h >> 16) & 0xff, g = (h >> 8) & 0xff, b = h & 0xff;
+            return a == null ? `rgb(${r},${g},${b})` : `rgba(${r},${g},${b},${a})`;
+        }
+
+        // Tilebarer Value-Noise: kleines Gitter, bilinear + Fade, Gradienten
+        // werden modulo cell-count geindiziert -> links/rechts und oben/unten
+        // schliessen nahtlos an.
+        _tileableNoise(size, cells, seed) {
+            const rng = (() => {
+                let s = seed | 1;
+                return () => { s = (s * 1664525 + 1013904223) | 0; return ((s >>> 0) / 0xffffffff); };
+            })();
+            const grid = [];
+            for (let i = 0; i < cells * cells; i++) grid.push(rng());
+            const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+            const out = new Float32Array(size * size);
+            let lo = Infinity, hi = -Infinity;
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const fx = x / size * cells, fy = y / size * cells;
+                    const x0 = Math.floor(fx) % cells, y0 = Math.floor(fy) % cells;
+                    const x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
+                    const sx = fade(fx - Math.floor(fx)), sy = fade(fy - Math.floor(fy));
+                    const v00 = grid[y0 * cells + x0], v10 = grid[y0 * cells + x1];
+                    const v01 = grid[y1 * cells + x0], v11 = grid[y1 * cells + x1];
+                    const nx0 = v00 * (1 - sx) + v10 * sx;
+                    const nx1 = v01 * (1 - sx) + v11 * sx;
+                    const v = nx0 * (1 - sy) + nx1 * sy;
+                    out[y * size + x] = v;
+                    if (v < lo) lo = v;
+                    if (v > hi) hi = v;
+                }
+            }
+            const span = (hi - lo) || 1;
+            for (let i = 0; i < out.length; i++) out[i] = (out[i] - lo) / span;
+            return out;
+        }
+
+        // Voronoi tilebar: Punkte werden 3x3 gekachelt, min-Distanz entscheidet.
+        _tileableVoronoi(size, count, seed) {
+            const rng = (() => {
+                let s = seed | 1;
+                return () => { s = (s * 1103515245 + 12345) | 0; return ((s >>> 0) / 0xffffffff); };
+            })();
+            const pts = [];
+            for (let i = 0; i < count; i++) pts.push({ x: rng() * size, y: rng() * size, id: i });
+            const tiled = [];
+            for (let dx = -1; dx <= 1; dx++)
+                for (let dy = -1; dy <= 1; dy++)
+                    pts.forEach(p => tiled.push({ x: p.x + dx * size, y: p.y + dy * size, id: p.id }));
+            const ids = new Int32Array(size * size);
+            const dists = new Float32Array(size * size);
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    let best = Infinity, bestId = 0;
+                    for (const p of tiled) {
+                        const d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y);
+                        if (d < best) { best = d; bestId = p.id; }
+                    }
+                    ids[y * size + x] = bestId;
+                    dists[y * size + x] = Math.sqrt(best);
+                }
+            }
+            return { ids, dists };
+        }
+
+        _putPixel(ctx, x, y, hex, alpha = 1) {
+            ctx.fillStyle = this._hexToRgbStr(hex, alpha);
+            ctx.fillRect(x, y, 1, 1);
+        }
+
+        // 64x64 nahtloser Asphalt: Perlin-Koernung + Voronoi-Flicken,
+        // 5 Risse in AO-Farbton, 2 Oelflecken in Variation-Farbton.
+        makeNoiseTileAsphalt() {
+            const SIZE = 64;
+            const p = BootScene.TEXTURE_PALETTES.asphalt;
+            const canvas = document.createElement('canvas');
+            canvas.width = SIZE; canvas.height = SIZE;
+            const ctx = canvas.getContext('2d');
+            const noise = this._tileableNoise(SIZE, 8, 1301);
+            const vor = this._tileableVoronoi(SIZE, 36, 1711);
+            const cellShift = new Float32Array(36);
+            for (let i = 0; i < 36; i++) cellShift[i] = ((i * 2654435761) % 1000) / 1000 * 0.24 - 0.12;
+            for (let y = 0; y < SIZE; y++) {
+                for (let x = 0; x < SIZE; x++) {
+                    const t = noise[y * SIZE + x];
+                    const s = cellShift[vor.ids[y * SIZE + x]] * 0.5;
+                    const m = Math.max(0, Math.min(1, t + s));
+                    let c;
+                    if (m < 0.20) c = p.ao;
+                    else if (m < 0.45) c = p.sh;
+                    else if (m < 0.75) c = p.mid;
+                    else c = p.hi;
+                    this._putPixel(ctx, x, y, c);
+                }
+            }
+            // 5 Risse (AO), per deterministischer Pseudo-Rng
+            let rng = 23917;
+            const r = () => { rng = (rng * 16807) % 2147483647; return rng / 2147483647; };
+            for (let i = 0; i < 5; i++) {
+                let x = Math.floor(r() * SIZE), y = Math.floor(r() * SIZE);
+                const a = r() * Math.PI * 2, len = 6 + Math.floor(r() * 8);
+                for (let k = 0; k < len; k++) {
+                    const px = ((x + Math.round(Math.cos(a) * k)) % SIZE + SIZE) % SIZE;
+                    const py = ((y + Math.round(Math.sin(a) * k)) % SIZE + SIZE) % SIZE;
+                    this._putPixel(ctx, px, py, p.ao);
+                }
+            }
+            // 2 Oelflecken (Variation)
+            for (let i = 0; i < 2; i++) {
+                const cx = Math.floor(r() * SIZE), cy = Math.floor(r() * SIZE);
+                const rad = 3 + Math.floor(r() * 3);
+                for (let dy = -rad; dy <= rad; dy++)
+                    for (let dx = -rad; dx <= rad; dx++)
+                        if (dx * dx + dy * dy <= rad * rad) {
+                            const px = ((cx + dx) % SIZE + SIZE) % SIZE;
+                            const py = ((cy + dy) % SIZE + SIZE) % SIZE;
+                            this._putPixel(ctx, px, py, p.var);
+                        }
+            }
+            this.textures.addCanvas('noise_asphalt', canvas);
+        }
+
+        // 64x64 nahtloses Kopfsteinpflaster: 4x4-Steine, 1-Pixel-Fuge,
+        // alle 2 Zeilen versetzt, Hue-Jitter pro Stein als 5. Nuance.
+        makeNoiseTilePflaster() {
+            const SIZE = 64, STONE = 4, FUGUE = 1, STRIDE = STONE + FUGUE;
+            const p = BootScene.TEXTURE_PALETTES.pflaster;
+            const canvas = document.createElement('canvas');
+            canvas.width = SIZE; canvas.height = SIZE;
+            const ctx = canvas.getContext('2d');
+            // Fugen-Grund
+            ctx.fillStyle = this._hexToRgbStr(p.ao);
+            ctx.fillRect(0, 0, SIZE, SIZE);
+            let rng = 55573;
+            const r = () => { rng = (rng * 48271) % 2147483647; return rng / 2147483647; };
+            const rows = Math.ceil(SIZE / STRIDE) + 1;
+            const cols = Math.ceil(SIZE / STRIDE) + 1;
+            for (let ry = 0; ry < rows; ry++) {
+                for (let rx = 0; rx < cols; rx++) {
+                    const offset = (ry * 2) % STRIDE;
+                    const sx = ((rx * STRIDE + offset) % SIZE + SIZE) % SIZE;
+                    const sy = ((ry * STRIDE) % SIZE + SIZE) % SIZE;
+                    // Hue-Jitter: per Stein die Variation-Nuance mischen
+                    const jit = r();
+                    let base = p.mid;
+                    if (jit > 0.82) base = p.var;      // Fugen-Dreck/Moos
+                    else if (jit > 0.68) base = p.sh;  // dunklerer Stein
+                    for (let dy = 0; dy < STONE; dy++)
+                        for (let dx = 0; dx < STONE; dx++)
+                            this._putPixel(ctx, (sx + dx) % SIZE, (sy + dy) % SIZE, base);
+                    // Highlight oben
+                    for (let dx = 0; dx < STONE; dx++)
+                        this._putPixel(ctx, (sx + dx) % SIZE, sy, p.hi);
+                    // Shadow unten-rechts
+                    this._putPixel(ctx, (sx + STONE - 1) % SIZE, (sy + STONE - 1) % SIZE, p.sh);
+                    // Variation: seltener Dreck-Pixel
+                    if (r() < 0.22) {
+                        const dx = Math.floor(r() * STONE), dy = Math.floor(r() * STONE);
+                        this._putPixel(ctx, (sx + dx) % SIZE, (sy + dy) % SIZE, p.var);
+                    }
+                }
+            }
+            this.textures.addCanvas('noise_pflaster', canvas);
+        }
+
+        // 64x64 nahtloses Gras: Perlin-Flaeche, einzelne Highlight-Grashalme,
+        // 6 Erdflecken in Variation-Farbton.
+        makeNoiseTileGras() {
+            const SIZE = 64;
+            const p = BootScene.TEXTURE_PALETTES.gras;
+            const canvas = document.createElement('canvas');
+            canvas.width = SIZE; canvas.height = SIZE;
+            const ctx = canvas.getContext('2d');
+            const noise = this._tileableNoise(SIZE, 16, 2027);
+            for (let y = 0; y < SIZE; y++) {
+                for (let x = 0; x < SIZE; x++) {
+                    const t = noise[y * SIZE + x];
+                    let c;
+                    if (t < 0.20) c = p.ao;
+                    else if (t < 0.50) c = p.sh;
+                    else if (t < 0.82) c = p.mid;
+                    else c = p.hi;
+                    this._putPixel(ctx, x, y, c);
+                }
+            }
+            let rng = 61023;
+            const r = () => { rng = (rng * 16807) % 2147483647; return rng / 2147483647; };
+            const tufts = Math.floor(SIZE * SIZE * 0.14);
+            for (let i = 0; i < tufts; i++) {
+                const x = Math.floor(r() * SIZE), y = Math.floor(r() * SIZE);
+                this._putPixel(ctx, x, y, p.hi);
+            }
+            for (let i = 0; i < 6; i++) {
+                const cx = Math.floor(r() * SIZE), cy = Math.floor(r() * SIZE);
+                const rad = 1 + Math.floor(r() * 2);
+                for (let dy = -rad; dy <= rad; dy++)
+                    for (let dx = -rad; dx <= rad; dx++)
+                        if (dx * dx + dy * dy <= rad * rad) {
+                            const px = ((cx + dx) % SIZE + SIZE) % SIZE;
+                            const py = ((cy + dy) % SIZE + SIZE) % SIZE;
+                            this._putPixel(ctx, px, py, p.var);
+                        }
+            }
+            this.textures.addCanvas('noise_gras', canvas);
         }
 
         // Muelltonne 12x14 Pixel, 2 Varianten (Restmuell grau + Biotonne gruen).
@@ -1209,6 +1433,12 @@
             });
 
             // Parks / Gruenflaechen
+            // Grundflaeche fuellt pal.park, dann wird eine Gras-Noise-Kachel
+            // (pipeline/textures.py, 5 Nuancen Hi/Mid/Sh/AO/Var) als Maske
+            // obendrauf gelegt. parkMask sammelt die geschlossenen Polygone,
+            // damit der TileSprite darueber sauber beschnitten wird.
+            const parkMaskGfx = this.make.graphics({ x: 0, y: 0, add: false });
+            let parkHasMask = false;
             parks.forEach(w => {
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
                 if (this.isClosed(pts)) {
@@ -1218,8 +1448,25 @@
                     pts.slice(1).forEach(p => this.parkLayer.lineTo(p.x, p.y));
                     this.parkLayer.closePath();
                     this.parkLayer.fillPath();
+                    parkMaskGfx.fillStyle(0xffffff, 1);
+                    parkMaskGfx.beginPath();
+                    parkMaskGfx.moveTo(pts[0].x, pts[0].y);
+                    pts.slice(1).forEach(p => parkMaskGfx.lineTo(p.x, p.y));
+                    parkMaskGfx.closePath();
+                    parkMaskGfx.fillPath();
+                    parkHasMask = true;
                 }
             });
+            if (parkHasMask && this.textures.exists('noise_gras')) {
+                const wsize = worldSize(city);
+                const grasTile = this.add.tileSprite(
+                    0, 0, wsize.worldWidth, wsize.worldHeight, 'noise_gras'
+                ).setOrigin(0, 0).setDepth(2).setAlpha(0.55);
+                grasTile.setMask(parkMaskGfx.createGeometryMask());
+                this.grasTile = grasTile;
+            } else {
+                parkMaskGfx.destroy();
+            }
 
             // Schiffe-Container initialisieren
             this.ships = [];
@@ -1302,6 +1549,12 @@
             // Fahrbare Strassen fuer Auto-Spawn merken
             this.drivableRoads = [];
 
+            // Masken-Puffer fuer die TileSprite-Overlays (pipeline/textures.py):
+            // asphalt fuer breite Strassen, pflaster fuer Fussgaenger/Fusswege.
+            const asphaltMaskGfx = this.make.graphics({ x: 0, y: 0, add: false });
+            const pflasterMaskGfx = this.make.graphics({ x: 0, y: 0, add: false });
+            let asphaltHasMask = false, pflasterHasMask = false;
+
             highways.forEach(w => {
                 const type = w.tags.highway;
                 const width = roadWidths[type] || 4;
@@ -1347,7 +1600,51 @@
                 if (width >= 7) {
                     this.drawDashedLine(this.roadLayer, pts, 1, 0xd8d8d8, 0.5, 12, 4);
                 }
+
+                // Maske fuer TileSprite-Overlay: Asphalt-Noise auf fahrbaren
+                // Strassen (width >= 7), Pflaster-Noise auf Fuss-/Fussgaenger-
+                // Wegen. Die Linien werden hier als weisse Striche in die
+                // Alphamaske gezeichnet und der TileSprite spaeter maskiert.
+                if (width >= 7 && pts.length >= 2) {
+                    asphaltMaskGfx.lineStyle(width, 0xffffff, 1);
+                    asphaltMaskGfx.beginPath();
+                    asphaltMaskGfx.moveTo(pts[0].x, pts[0].y);
+                    pts.slice(1).forEach(p => asphaltMaskGfx.lineTo(p.x, p.y));
+                    asphaltMaskGfx.strokePath();
+                    asphaltHasMask = true;
+                } else if (['pedestrian', 'footway', 'path'].includes(type) && pts.length >= 2) {
+                    pflasterMaskGfx.lineStyle(Math.max(3, width), 0xffffff, 1);
+                    pflasterMaskGfx.beginPath();
+                    pflasterMaskGfx.moveTo(pts[0].x, pts[0].y);
+                    pts.slice(1).forEach(p => pflasterMaskGfx.lineTo(p.x, p.y));
+                    pflasterMaskGfx.strokePath();
+                    pflasterHasMask = true;
+                }
             });
+
+            // Nach allen Strassen die beiden TileSprite-Overlays einziehen.
+            // alpha absichtlich moderat (0.55), damit Fahrbahnmarkierungen
+            // (gelbe Mittellinie, weisse Seitenlinie, Zebrastreifen) weiter
+            // sichtbar sind.
+            const wsize2 = worldSize(city);
+            if (asphaltHasMask && this.textures.exists('noise_asphalt')) {
+                const asphaltTile = this.add.tileSprite(
+                    0, 0, wsize2.worldWidth, wsize2.worldHeight, 'noise_asphalt'
+                ).setOrigin(0, 0).setDepth(6).setAlpha(0.55);
+                asphaltTile.setMask(asphaltMaskGfx.createGeometryMask());
+                this.asphaltTile = asphaltTile;
+            } else {
+                asphaltMaskGfx.destroy();
+            }
+            if (pflasterHasMask && this.textures.exists('noise_pflaster')) {
+                const pflasterTile = this.add.tileSprite(
+                    0, 0, wsize2.worldWidth, wsize2.worldHeight, 'noise_pflaster'
+                ).setOrigin(0, 0).setDepth(7).setAlpha(0.65);
+                pflasterTile.setMask(pflasterMaskGfx.createGeometryMask());
+                this.pflasterTile = pflasterTile;
+            } else {
+                pflasterMaskGfx.destroy();
+            }
 
             // ===========================================================
             // Zebrastreifen an Kreuzungen (Tag 8 morgens)

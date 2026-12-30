@@ -1,0 +1,18 @@
+{
+  "name": "asphalt",
+  "size": 64,
+  "nuances": {
+    "highlight": "0x3a383f",
+    "mid":       "0x232128",
+    "shadow":    "0x14121a",
+    "ao":        "0x080810",
+    "variation": "0x2d2520"
+  },
+  "noise": {
+    "perlin_scale": 24,
+    "voronoi_cells": 36,
+    "crack_count":   5,
+    "oil_spots":     2
+  },
+  "notes": "Grob-körniger Asphalt mit Rissen, kleinen Flicken und 2 Ölflecken je Kachel. 5 Nuancen Pflicht."
+}

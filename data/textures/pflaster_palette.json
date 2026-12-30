@@ -1,0 +1,18 @@
+{
+  "name": "pflaster",
+  "size": 64,
+  "nuances": {
+    "highlight": "0x6f6b52",
+    "mid":       "0x55523e",
+    "shadow":    "0x3a3828",
+    "ao":        "0x1e1d14",
+    "variation": "0x4a3e2e"
+  },
+  "pattern": {
+    "stone_size": 4,
+    "fugue_width": 1,
+    "offset_per_row": 2,
+    "jitter_hue": 7
+  },
+  "notes": "Kopfsteinpflaster 4x4-Steine, Fuge 1 Pixel, versetzt alle 2 Zeilen. Jeder Stein bekommt einen zufällig gewürfelten Hue-Shift aus der Variation-Nuance."
+}

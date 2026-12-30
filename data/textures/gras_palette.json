@@ -1,0 +1,17 @@
+{
+  "name": "gras",
+  "size": 64,
+  "nuances": {
+    "highlight": "0x6d8a38",
+    "mid":       "0x4a5a24",
+    "shadow":    "0x30401a",
+    "ao":        "0x1c260f",
+    "variation": "0x766228"
+  },
+  "noise": {
+    "perlin_scale": 12,
+    "tuft_density": 0.14,
+    "dirt_spots":   6
+  },
+  "notes": "Perlin-Wolken für großflächige Helligkeits-Variation, dazu einzelne Pixel-Grashalme und Erdflecken für die Variation-Nuance."
+}
