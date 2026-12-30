@@ -43,7 +43,7 @@ Alles hier verändert das Spielbild binnen weniger Builds und ist handwerklich k
 - [ ] **Palette-Umbau**: Flensburg-/Rendsburg-Grundtöne auf Pennergame-Warmbraun, Ocker, Dreckgrau, Senfgelb umstellen. Keine knalligen Farben als Grundton mehr – nur Akzente (Weinrot für Kneipen, Senfgelb für Markisen, Türkis-Kalt nur für Kanal und Nacht)
 - [ ] **Isometrische Verstärkung**: Side-Walls der Gebäude 1,4× höher, Dach-Offset nach oben-links verstärken (dramatischerer 2.5D-Look)
 - [ ] **Flensburger-Pilsener-Bügelverschluss-Flaschen** als Boden-Props an Mülltonnen, Bänken, Hauseingängen (Pfandflaschen-Stapel, ca. 10 pro Standort)
-- [ ] **Mülltonnen** grau/grün mit Deckel (12×14 Pixel, 5 Grauton-Nuancen, dreckige Stellen, Rost), an jeder dritten Hausecke
+- [x] **Mülltonnen** grau/grün mit Deckel (12×14 Pixel, 5 Grauton-Nuancen, dreckige Stellen, Rost), an jeder dritten Hausecke (2026-12-30, grau Hi 0x4c5250/Mid 0x343a38/Sh 0x24282a/AO 0x12161a/Rost 0x6a2a18, gruen Hi 0x56783a/Mid 0x3a5230/Sh 0x253418/AO 0x101a08; 3822 Tonnen, jede 21. gruen, Pfandstapel alle 15)
 - [ ] **Schmiedeeiserne Berlin-Laternen** statt der aktuellen Lampen (hoher Pfosten, bogenförmig, Globe-Schirm) – bestehendes `makeLampSprite` upgraden
 - [ ] **Kneipen-Eingänge**: dunkle Tür mit **Neon-Schild** (Flensburger-Pilsener-Logo, "Dittmer's Eck", "Zur roten Laterne") an 8 Orten in Flensburg Rote Straße, 4 in Rendsburg Altstädter Markt
 - [ ] **Dönerbuden und Kioske** mit beleuchtetem Schaufenster (gelb-warm), Werbe-Aufsteller davor

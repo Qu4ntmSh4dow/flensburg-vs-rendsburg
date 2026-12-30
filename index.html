@@ -331,6 +331,71 @@
             this.makeShipSprite();
             this.makeLampSprite();
             this.makeSmokeSprite();
+            this.makeMuelltonneSprite();
+        }
+
+        // Muelltonne 12x14 Pixel, 2 Varianten (Restmuell grau + Biotonne gruen).
+        // Pflicht-Palette pro Flaeche: Highlight, Mid, Shadow, AO, Variation.
+        //   Grau-Tonne:   Hi 0x4c5250, Mid 0x343a38, Sh 0x24282a, AO 0x12161a, Var 0x6a2a18 (Rost)
+        //   Gruen-Tonne:  Hi 0x56783a, Mid 0x3a5230, Sh 0x253418, AO 0x101a08, Var 0x6a2a18 (Rost)
+        // Detail: Deckel-Fuge 1px, vertikale Rillen alle 2px, 2-3 Rost-Punkte an Boden-Kante,
+        // Bodenschatten als Ellipse.
+        makeMuelltonneSprite() {
+            const palettes = {
+                grey:  { hi: 0x4c5250, mid: 0x343a38, sh: 0x24282a, ao: 0x12161a, rust: 0x6a2a18 },
+                green: { hi: 0x56783a, mid: 0x3a5230, sh: 0x253418, ao: 0x101a08, rust: 0x6a2a18 }
+            };
+            for (const [key, p] of Object.entries(palettes)) {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                // Bodenschatten
+                g.fillStyle(0x000000, 0.45);
+                g.fillEllipse(6, 13, 11, 3);
+                // Korpus Grundfarbe
+                g.fillStyle(p.mid, 1);
+                g.fillRect(1, 3, 10, 10);
+                // Links 1-Pixel Highlight (Lichtkante nach West)
+                g.fillStyle(p.hi, 1);
+                g.fillRect(1, 3, 1, 10);
+                // Rechts 2-Pixel Shadow (Schattenkante nach Ost)
+                g.fillStyle(p.sh, 1);
+                g.fillRect(9, 3, 2, 10);
+                // Vertikale Rillen alle 2 Pixel (Korpus-Struktur)
+                g.fillStyle(p.sh, 0.55);
+                for (let x = 3; x <= 8; x += 2) {
+                    g.fillRect(x, 4, 1, 9);
+                }
+                // Boden-AO 1-Pixel dunkel (Dreckkante)
+                g.fillStyle(p.ao, 1);
+                g.fillRect(1, 12, 10, 1);
+                // Deckel-Grundton (leicht heller als Korpus)
+                g.fillStyle(p.hi, 1);
+                g.fillRect(0, 2, 12, 2);
+                // Deckel-Highlight oben 1px
+                g.fillStyle(0xffffff, 0.25);
+                g.fillRect(0, 2, 12, 1);
+                // Deckel-Fuge 1px dunkel zwischen Deckel und Korpus
+                g.fillStyle(p.ao, 1);
+                g.fillRect(0, 4, 12, 1);
+                // Deckelgriff (kleine Nase mittig oben)
+                g.fillStyle(p.sh, 1);
+                g.fillRect(5, 1, 2, 1);
+                g.fillStyle(p.hi, 1);
+                g.fillRect(5, 0, 2, 1);
+                // Raeder vorne 2-Pixel-Schatten
+                g.fillStyle(0x000000, 1);
+                g.fillRect(2, 13, 2, 1);
+                g.fillRect(8, 13, 2, 1);
+                // Rost-/Dreck-Flecken (3 deterministische Punkte an Kanten)
+                g.fillStyle(p.rust, 1);
+                g.fillRect(2, 11, 1, 1);
+                g.fillRect(9, 10, 1, 1);
+                g.fillRect(4, 6, 1, 1);
+                // Aufkleber-Rest (ocker, 2x1) als 5. Nuance-Variation
+                g.fillStyle(0xc89248, 0.7);
+                g.fillRect(6, 8, 2, 1);
+                g.generateTexture('muelltonne_' + key, 12, 14);
+                g.destroy();
+            }
         }
 
         makePlayerSprite() {
@@ -2005,6 +2070,56 @@
                         this.buildingLayer.fillStyle(this.varyColor(roofColor, -30), 1);
                         this.buildingLayer.fillRect(ax - 1, ay, 3, 1);
                     }
+                }
+            });
+
+            // Muelltonnen an jeder dritten Hausecke (deterministisch via idx % 3).
+            // Platzierung an der suedoest-Ecke, damit Schattenseite stimmig bleibt.
+            // Jede 7. Tonne ist eine gruene Biotonne (Variation). Zusaetzlich ein
+            // 2-Flaschen-Pfandstapel neben jeder 5. Tonne (Flensburger-Pilsener-Note).
+            this.muelltonnen = [];
+            buildings.forEach((w, idx) => {
+                if (idx % 3 !== 0) return;
+                const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
+                if (pts.length < 4 || !this.isClosed(pts)) return;
+                const bounds = this.polygonBounds(pts);
+                const bw = bounds.maxX - bounds.minX;
+                const bh = bounds.maxY - bounds.minY;
+                if (bw < 10 || bh < 10) return;
+                // Suedoest-Ecke des Gebaeudes, 4-5 Pixel vor die Fassade
+                const mx = bounds.maxX - 3 - (idx % 4);
+                const my = bounds.maxY + 5;
+                if (this.isInBuildingCollider(mx, my)) return;
+                const variant = (idx % 21 === 0) ? 'green' : 'grey';
+                const tonne = this.add.image(mx, my, 'muelltonne_' + variant);
+                tonne.setDepth(55);
+                this.muelltonnen.push(tonne);
+                // Pfandstapel neben jeder 5. Tonne (2-3 Flaschen Pixel-Prop)
+                if (idx % 15 === 0) {
+                    const glass = 0x2a1814;   // Flensburger-Flaschenglas (Palette.pilsener)
+                    const glassHi = 0x4a3828;
+                    const cap = 0xd8a830;     // Buegelverschluss-Metall
+                    const pfX = mx - 7;
+                    const pfY = my + 1;
+                    const sg = this.add.graphics();
+                    sg.setDepth(55);
+                    // Schatten
+                    sg.fillStyle(0x000000, 0.4);
+                    sg.fillEllipse(pfX + 2, pfY + 5, 7, 2);
+                    // Flasche 1
+                    sg.fillStyle(glass, 1);
+                    sg.fillRect(pfX, pfY, 2, 5);
+                    sg.fillStyle(glassHi, 1);
+                    sg.fillRect(pfX, pfY, 1, 5);
+                    sg.fillStyle(cap, 1);
+                    sg.fillRect(pfX, pfY - 1, 2, 1);
+                    // Flasche 2
+                    sg.fillStyle(glass, 1);
+                    sg.fillRect(pfX + 3, pfY, 2, 5);
+                    sg.fillStyle(glassHi, 1);
+                    sg.fillRect(pfX + 3, pfY, 1, 5);
+                    sg.fillStyle(cap, 1);
+                    sg.fillRect(pfX + 3, pfY - 1, 2, 1);
                 }
             });
 
