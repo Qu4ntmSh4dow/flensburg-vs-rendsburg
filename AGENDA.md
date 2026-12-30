@@ -1,4 +1,4 @@
-﻿# Design-Agenda â€“ Flensburg vs. Rendsburg
+# Design-Agenda â€“ Flensburg vs. Rendsburg
 
 Dieses Dokument beschreibt **nur was in Zukunft passiert** â€“ keine Tages-Protokolle, keine Wochen-PlÃ¤ne. Alle Builds arbeiten diese Liste von oben nach unten ab, nehmen den obersten offenen Punkt und bauen ihn ins Spiel.
 
@@ -139,8 +139,8 @@ kuenstlerisch unterschiedliche Orte machen.
 - [x] **Flensburger-Pilsener-BÃ¼gelverschluss-Flaschen** als Boden-Props an MÃ¼lltonnen, BÃ¤nken, HauseingÃ¤ngen (Pfandflaschen-Stapel, ca. 10 pro Standort) (2026-12-30, Glas Hi 0x4a3024 / Mid 0x2a1814 / Sh 0x180c08 / AO 0x080402 / Var 0xe8b840 Etikett + Cap 0xc8c8d0 Chrom + Wire 0x707078 Draht + Logo 0xc02030 Rot; Kasten Hi 0x8a6440 / Mid 0x6a4830 / Sh 0x3a2810 / AO 0x180c04 / Var 0x9c4020 Kiosk-Rot; pfand_bottle 4x9 mit Hals/Schulter/Etikett/Buegelverschluss, pfand_crate_brown und pfand_crate_red 20x14 mit 8 Flaschenkoepfen im 2x4-Raster und 2 Trennrillen; Kasten+2 Einzelflaschen=10 Flaschen neben jeder 5. Muelltonne sowie an jedem 8. Hauseingang Sued-Fassade)
 - [x] **MÃ¼lltonnen** grau/grÃ¼n mit Deckel (12Ã—14 Pixel, 5 Grauton-Nuancen, dreckige Stellen, Rost), an jeder dritten Hausecke (2026-12-30, grau Hi 0x4c5250/Mid 0x343a38/Sh 0x24282a/AO 0x12161a/Rost 0x6a2a18, gruen Hi 0x56783a/Mid 0x3a5230/Sh 0x253418/AO 0x101a08; 3822 Tonnen, jede 21. gruen, Pfandstapel alle 15)
 - [ ] **Schmiedeeiserne Berlin-Laternen** statt der aktuellen Lampen (hoher Pfosten, bogenfÃ¶rmig, Globe-Schirm) â€“ bestehendes `makeLampSprite` upgraden
-- [ ] **Kneipen-EingÃ¤nge**: dunkle TÃ¼r mit **Neon-Schild** (Flensburger-Pilsener-Logo, "Dittmer's Eck", "Zur roten Laterne") an 8 Orten in Flensburg Rote StraÃŸe, 4 in Rendsburg AltstÃ¤dter Markt
-- [ ] **DÃ¶nerbuden und Kioske** mit beleuchtetem Schaufenster (gelb-warm), Werbe-Aufsteller davor
+- [x] **Kneipen-EingÃ¤nge**: dunkle TÃ¼r mit **Neon-Schild** (Flensburger-Pilsener-Logo, "Dittmer's Eck", "Zur roten Laterne") an 8 Orten in Flensburg Rote StraÃŸe, 4 in Rendsburg AltstÃ¤dter Markt
+- [x] **DÃ¶nerbuden und Kioske** mit beleuchtetem Schaufenster (gelb-warm), Werbe-Aufsteller davor
 - [ ] **Spielhallen-Neon** in Pink/Orange (seltene Spots, 2 in jeder Stadt)
 - [ ] **Graffiti-Tags** auf 20 % der GebÃ¤udewÃ¤nde (Spray-Buchstaben, 3 Farbvarianten pro Tag, 8Ã—6 bis 16Ã—10 Pixel)
 - [ ] **Vernagelte Fenster** an 10 % der Erdgeschoss-Fenster (3 waagerechte Holz-Bretter, NÃ¤gel als 1-Pixel-Highlights)
