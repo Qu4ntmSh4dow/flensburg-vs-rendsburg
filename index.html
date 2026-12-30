@@ -263,6 +263,7 @@
             this.makePedestrianSprite();
             this.makeShipSprite();
             this.makeLampSprite();
+            this.makeSmokeSprite();
         }
 
         makePlayerSprite() {
@@ -756,6 +757,26 @@
             g.fillStyle(0xffffaa, 0.9);
             g.fillCircle(6, 3, 2);
             g.generateTexture('lamp', 12, 16);
+            g.destroy();
+        }
+
+        // Slot20: Rauch-Partikel-Textur fuer Schornsteine.
+        // Pseudo-radialer Gradient aus konzentrischen Kreisen mit sinkendem Alpha
+        // (Phaser-Graphics kann keinen echten Radialgradienten). Weiches helles
+        // Grau, damit der Rauch gegen GTA-2-Palette lesbar bleibt.
+        makeSmokeSprite() {
+            const S = 16;
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            // Von innen nach aussen, jeweils dunkler und transparenter
+            g.fillStyle(0xffffff, 0.75);
+            g.fillCircle(S/2, S/2, 2.5);
+            g.fillStyle(0xe8e8e8, 0.55);
+            g.fillCircle(S/2, S/2, 4.0);
+            g.fillStyle(0xc8c8c8, 0.35);
+            g.fillCircle(S/2, S/2, 5.5);
+            g.fillStyle(0xa0a0a0, 0.18);
+            g.fillCircle(S/2, S/2, 7.0);
+            g.generateTexture('smoke_puff', S, S);
             g.destroy();
         }
 
@@ -1390,7 +1411,77 @@
                     this.buildingColliders.add(collider);
                     collider.body.setSize(cw, ch);
                 }
+
+                // Slot20: Schornstein auf Dach + Rauchfahne.
+                // Nur fuer groessere Mehrgeschosser (>=3 Levels, Grundflaeche
+                // >= 25x25), und deterministisch jedes 23. passende Gebaeude,
+                // damit nicht hunderte Emitter gleichzeitig laufen.
+                if (levels >= 3 && bw > 25 && bh > 25 && (idx % 23) === 0) {
+                    const rBounds2 = this.polygonBounds(roofPts);
+                    const rW = rBounds2.maxX - rBounds2.minX;
+                    const rH = rBounds2.maxY - rBounds2.minY;
+                    // Chimney-Position: aus idx deterministisch in eine Ecke
+                    // schieben (nicht Mitte, wirkt sonst gestempelt).
+                    const quad = idx % 4;
+                    const fx = quad === 0 || quad === 3 ? 0.3 : 0.7;
+                    const fy = quad === 0 || quad === 1 ? 0.3 : 0.7;
+                    const chx = rBounds2.minX + rW * fx;
+                    const chy = rBounds2.minY + rH * fy;
+                    // Stub zeichnen: dunkelroter 2x3-Pixel Backstein-Stub mit
+                    // dunklerer Bodenkante und kleinem Kappen-Highlight.
+                    const chimW = 2, chimH = 3;
+                    const brickBody = 0x6a2010;
+                    const brickShade = 0x3a1008;
+                    const brickCap = 0x4a1810;
+                    this.buildingLayer.fillStyle(brickShade, 1);
+                    this.buildingLayer.fillRect(chx, chy + 1, chimW + 1, chimH);
+                    this.buildingLayer.fillStyle(brickBody, 1);
+                    this.buildingLayer.fillRect(chx, chy, chimW, chimH);
+                    this.buildingLayer.fillStyle(brickCap, 1);
+                    this.buildingLayer.fillRect(chx - 0.5, chy - 0.5, chimW + 1, 1);
+                    // Rauchquelle: 1px ueber der Kappe
+                    if (!this.chimneys) this.chimneys = [];
+                    this.chimneys.push({ x: chx + chimW/2, y: chy - 1 });
+                }
             });
+
+            // Slot20: Rauch-Partikel-Emitter pro Schornstein.
+            // Phaser 3.60+ API: this.add.particles(x, y, texture, config).
+            // frequency = 333ms -> genau 3 Partikel pro Sekunde.
+            // Rauch steigt nach oben-nordwest (leichter Westwind), faecht auf,
+            // wird groesser und transparent. Tints in grau-Varianten, damit
+            // GTA-2-Bildrauschen bleibt.
+            // Harter Cap von 120 Emittern: mehr tun der GPU weh und bringen
+            // keinen sichtbaren Mehrwert (meist ausserhalb der Kamera).
+            if (this.chimneys && this.chimneys.length) {
+                const MAX_SMOKE_EMITTERS = 120;
+                if (this.chimneys.length > MAX_SMOKE_EMITTERS) {
+                    const step = this.chimneys.length / MAX_SMOKE_EMITTERS;
+                    const picked = [];
+                    for (let i = 0; i < MAX_SMOKE_EMITTERS; i++) {
+                        picked.push(this.chimneys[Math.floor(i * step)]);
+                    }
+                    this.chimneys = picked;
+                }
+                this.smokeEmitters = [];
+                const SMOKE_TINTS = [0xe8e8e8, 0xd0d0d0, 0xb8b8b8, 0xa0a0a0];
+                this.chimneys.forEach(c => {
+                    const emitter = this.add.particles(c.x, c.y, 'smoke_puff', {
+                        frequency: 333,              // 3 pro Sekunde
+                        lifespan: { min: 2400, max: 3600 },
+                        speedX:   { min: -16, max: -4 },   // sanfter Westwind
+                        speedY:   { min: -26, max: -14 },  // steigt auf
+                        scale:    { start: 0.6, end: 2.2 }, // deutlich sichtbar + faecht auf
+                        alpha:    { start: 0.95, end: 0 }, // lesbar gegen Dachziegel
+                        rotate:   { min: 0, max: 360 },
+                        tint:     SMOKE_TINTS,
+                        quantity: 1,
+                        blendMode: 'NORMAL'
+                    });
+                    emitter.setDepth(52);  // ueber Baeume (50), unter Spieler
+                    this.smokeEmitters.push(emitter);
+                });
+            }
 
             // Baeume in Parks / Gruenflaechen platzieren.
             // Waldstuecke (landuse=forest) bevorzugen deterministisch eine
@@ -4667,7 +4758,9 @@
     //  KONFIG + START
     // ============================================================
     const config = {
-        type: Phaser.AUTO,
+        // Slot20: WebGL explizit aktiv fuer Partikelsysteme (Schornstein-Rauch)
+        // und spaetere Post-FX-Pipelines (Bloom, Chromatic Aberration, Vignette).
+        type: Phaser.WEBGL,
         width: VIEW_W,
         height: VIEW_H,
         parent: 'game-container',
