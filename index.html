@@ -305,7 +305,25 @@
             { name: "McDonald's",    kind: 'mcdonalds',lat: 54.7845, lon: 9.4358, color: 0xffcc00 },
             { name: "McDonald's Nord", kind: 'mcdonalds', lat: 54.7978, lon: 9.4335, color: 0xffcc00 },
             // Bahnhof + Baustelle Hafenpromenade Ostseite (Schiffbruecke Block I-IV)
-            { name: 'Bahnhof',       kind: 'bahnhof',  lat: 54.7812, lon: 9.4361, color: 0x9a4828 }
+            { name: 'Bahnhof',       kind: 'bahnhof',  lat: 54.7812, lon: 9.4361, color: 0x9a4828 },
+            // Rote Strasse: Pennergame-Kneipenmeile. 8 Kneipen mit Neon-Schild
+            // (DITTMER'S ECK / ROTE LATERNE / ZUM ANKER) im Bereich
+            // lat 54.7840..54.7845 / lon 9.4285..9.4295.
+            { name: "Dittmer's Eck",      kind: 'kneipe', variant: 'dittmer', lat: 54.78405, lon: 9.42855 },
+            { name: 'Rote Laterne',       kind: 'kneipe', variant: 'laterne', lat: 54.78415, lon: 9.42872 },
+            { name: 'Zum Anker',          kind: 'kneipe', variant: 'anker',   lat: 54.78428, lon: 9.42888 },
+            { name: 'Pennerstube',        kind: 'kneipe', variant: 'dittmer', lat: 54.78437, lon: 9.42903 },
+            { name: 'Zur Hafenkante',     kind: 'kneipe', variant: 'laterne', lat: 54.78445, lon: 9.42918 },
+            { name: 'Kellerloch',         kind: 'kneipe', variant: 'anker',   lat: 54.78420, lon: 9.42935 },
+            { name: 'Zur alten Mole',     kind: 'kneipe', variant: 'laterne', lat: 54.78408, lon: 9.42912 },
+            { name: 'Ecke Nord',          kind: 'kneipe', variant: 'dittmer', lat: 54.78442, lon: 9.42878 },
+            // Doenerbuden Innenstadt (Suedermarkt + Hafenstrasse)
+            { name: 'Istanbul Grill',     kind: 'doener', lat: 54.78338, lon: 9.43612 },
+            { name: 'Hafen Doener',       kind: 'doener', lat: 54.79042, lon: 9.43302 },
+            // Kioske an Hauptstrassen (Nordermarkt, Suedermarkt, ZOB)
+            { name: 'Kiosk Norder',       kind: 'kiosk',  lat: 54.78908, lon: 9.43195 },
+            { name: 'Kiosk Suedermarkt',  kind: 'kiosk',  lat: 54.78281, lon: 9.43578 },
+            { name: 'Kiosk ZOB',          kind: 'kiosk',  lat: 54.78172, lon: 9.43947 }
         ],
         // Abgebrochener Promenadenabschnitt Schiffbruecke Ostseite, Blocks I-IV,
         // zwischen Neuer Strasse (nord) und Schifffahrtsmuseum (sued), ~140m.
@@ -420,7 +438,20 @@
             // McDonald's Rendsburg
             { name: "McDonald's",          kind: 'mcdonalds', lat: 54.3023, lon: 9.6568, color: 0xffcc00 },
             // Bahnhof
-            { name: 'Bahnhof',             kind: 'bahnhof',   lat: 54.2988, lon: 9.6652, color: 0x9a4828 }
+            { name: 'Bahnhof',             kind: 'bahnhof',   lat: 54.2988, lon: 9.6652, color: 0x9a4828 },
+            // Altstaedter Markt Pennergame-Ecke: 4 Kneipen mit Neon-Schild
+            // (DITTMER'S ECK / ROTE LATERNE / ZUM ANKER) rund um 54.3058/9.6635.
+            { name: "Dittmer's Ecke",     kind: 'kneipe', variant: 'dittmer', lat: 54.30572, lon: 9.66335 },
+            { name: 'Rote Laterne',       kind: 'kneipe', variant: 'laterne', lat: 54.30588, lon: 9.66348 },
+            { name: 'Zum Anker',          kind: 'kneipe', variant: 'anker',   lat: 54.30563, lon: 9.66362 },
+            { name: 'Pennerkeller',       kind: 'kneipe', variant: 'dittmer', lat: 54.30592, lon: 9.66322 },
+            // Doenerbuden Innenstadt + Bahnhof
+            { name: 'Yildiz Grill',       kind: 'doener', lat: 54.30598, lon: 9.66502 },
+            { name: 'Bahnhof Doener',     kind: 'doener', lat: 54.29905, lon: 9.66548 },
+            // Kioske an Hauptstrassen
+            { name: 'Kiosk Marien',       kind: 'kiosk',  lat: 54.30525, lon: 9.66492 },
+            { name: 'Kiosk Bahnhof',      kind: 'kiosk',  lat: 54.29952, lon: 9.66552 },
+            { name: 'Kiosk Hafen',        kind: 'kiosk',  lat: 54.30728, lon: 9.66105 }
         ],
         // Keine grosse Promenaden-Baustelle in Rendsburg, aber die Strandbar
         // am Obereiderhafen schliesst zum 31.12.2026 - im Game als "Geschlossen"-Fassade.
@@ -573,6 +604,9 @@
             if (this.makeSchuttSprite)        this.makeSchuttSprite();
             if (this.makeBaustellenbakeSprite) this.makeBaustellenbakeSprite();
             if (this.makeFischbudeSprite)     this.makeFischbudeSprite();
+            if (this.makeKneipenSpriteSet)    this.makeKneipenSpriteSet();
+            if (this.makeDoenerSprite)        this.makeDoenerSprite();
+            if (this.makeKioskSprite)         this.makeKioskSprite();
             if (this.makeMcDonaldsSprite)     this.makeMcDonaldsSprite();
             if (this.makeTipicoSprite)        this.makeTipicoSprite();
             if (this.makeRockcafeSprite)      this.makeRockcafeSprite();
@@ -656,6 +690,25 @@
         };
         static JACKET_PANTS_ORDER = ["jeans", "schwarz", "jeans", "khaki", "khaki", "schwarz"];
         static JACKET_ORDER = ["flensburg_blau", "rendsburg_rot", "polizei_gruen", "warnweste_gelb", "tourist_braun", "punker_lila"];
+
+        // Haut: 5 Tonstufen (blass bis dunkel), je 5 Pflicht-Nuancen
+        // (Hi-Wange, Mid-Gesicht, Sh-Hals/Schatten, AO-Kinn/Ohr, Reflex-Nase).
+        static SKIN_PALETTES = [
+            { hi: 0xffe1c0, mid: 0xf5c89b, sh: 0xc89668, ao: 0x8a5c30, re: 0xfff3dc }, // 0 blass
+            { hi: 0xf6d5a8, mid: 0xdaab78, sh: 0xa07a4a, ao: 0x5a3e1e, re: 0xfde6c8 }, // 1 hell
+            { hi: 0xe4b48a, mid: 0xc08a5a, sh: 0x7e5a34, ao: 0x4a3418, re: 0xf4cfa8 }, // 2 gebraeunt
+            { hi: 0xb4805a, mid: 0x885a34, sh: 0x5a3820, ao: 0x301c0e, re: 0xc89272 }, // 3 oliv
+            { hi: 0x7a4e30, mid: 0x5a361e, sh: 0x3a2010, ao: 0x1c0e06, re: 0x8e5c38 }  // 4 dunkel
+        ];
+        // Haare + Bart: 5 Varianten, je 4 Nuancen (Hi/Mid/Sh/AO).
+        // Reihenfolge: schwarz, dunkelbraun, blond, grau, rot.
+        static HAIR_PALETTES = [
+            { hi: 0x4a4a52, mid: 0x1a1a1a, sh: 0x0a0a10, ao: 0x020204 }, // schwarz
+            { hi: 0x9a6a3a, mid: 0x5c3a1a, sh: 0x381e0a, ao: 0x1a0e04 }, // dunkelbraun
+            { hi: 0xffe09a, mid: 0xdcae58, sh: 0x9c7030, ao: 0x4a3410 }, // blond
+            { hi: 0xd8d8d8, mid: 0x9ca0a4, sh: 0x606468, ao: 0x303438 }, // grau
+            { hi: 0xd0582a, mid: 0x9a3a18, sh: 0x5a1e0a, ao: 0x2c0a04 }  // rot
+        ];
 
         // Hafen-Props (Kran, Container, Hafenpoller, Rettungsring).
         // Jede Palette fuehrt die Pflicht-Nuancen Hi / Mid / Sh / AO / Var (Rost als Var).
@@ -2304,6 +2357,206 @@
             g.destroy();
         }
 
+        // Pennergame-Kneipe mit dunkler Holztuer + Neon-Schild 16x8 (ADD-Blend).
+        // Drei Varianten: dittmer (Sonnen-Dot-Logo), laterne (Lantern-Stab) und
+        // anker (Anker-Silhouette). Readable text ist bei 20x28 Pixeln ohnehin
+        // nicht moeglich - das Schild ist ein Pennergame-Icon in Spray-Rot
+        // 0xc03018 mit Chromatic-Aberration-Rand (links blau 0x2060e0, rechts
+        // rot 0xff4030, Mitte hell 0xff6060). Pflicht-5-Nuancen Holz (Hi
+        // 0x6a4a20 / Mid 0x3a2410 / Sh 0x1a0a04 / AO 0x080402 / Var 0x5a3418).
+        // Pro Variante werden zwei Texturen erzeugt: Fassade (20x28) + Neon (16x8).
+        makeKneipenSpriteSet() {
+            const variants = ['dittmer', 'laterne', 'anker'];
+            const W = 20, H = 28;
+            const woodHi = 0x6a4a20, woodMid = 0x3a2410, woodSh = 0x1a0a04;
+            const woodAO = 0x080402, woodVar = 0x5a3418;
+            const windowDark = 0x14100a, windowLit = 0xd8a830, windowHi = 0xffe088;
+            // Eine 12x4-Pixel-Icon-Matrix (zentriert in 16x8 Neon-Sprite bzw.
+            // in 16x4 der Schild-Bake-in-Zone). "1" = Spray-Pixel.
+            // Zwischen den drei Icons bewusst unterschiedliche Silhouetten.
+            const icons = {
+                dittmer: [
+                    "000011111100",
+                    "001101111011",
+                    "001111011111",
+                    "000011111100"
+                ],
+                laterne: [
+                    "000111111000",
+                    "111011110111",
+                    "001011110100",
+                    "000011110000"
+                ],
+                anker: [
+                    "000001100000",
+                    "000011110000",
+                    "101011110101",
+                    "011111111110"
+                ]
+            };
+            variants.forEach(key => {
+                const icon = icons[key];
+                // --- Fassade ---
+                const g = this.make.graphics({ x:0, y:0, add:false });
+                g.fillStyle(0x000000, 0.45); g.fillEllipse(W/2, H-1, W-4, 3);
+                // Holzkorpus
+                g.fillStyle(woodMid, 1); g.fillRect(0, 6, W, H-6);
+                g.fillStyle(woodHi,  1); g.fillRect(0, 6, 2, H-6);
+                g.fillStyle(woodSh,  1); g.fillRect(W-2, 6, 2, H-6);
+                g.fillStyle(woodAO,  1); g.fillRect(0, H-3, W, 3);
+                // Senkrechte Holzlatten alle 3px (Pennergame-Bruchbude)
+                g.fillStyle(woodSh, 0.55);
+                for (let x = 3; x < W-2; x += 3) g.fillRect(x, 9, 1, H-12);
+                // Rost-/Fleck-Variationen
+                g.fillStyle(woodVar, 0.7);
+                g.fillRect(4, 18, 1, 2); g.fillRect(14, 22, 2, 1); g.fillRect(9, 25, 1, 1);
+                // Dach (dunkel-ziegelbraun)
+                g.fillStyle(0x4a2010, 1); g.fillRect(0, 4, W, 2);
+                g.fillStyle(0x6a3018, 1); g.fillRect(0, 4, W, 1);
+                g.fillStyle(0x1a0804, 1); g.fillRect(0, 6, W, 1);
+                // Zwei kleine Fenster oben (links + rechts der Tuer)
+                [3, W-7].forEach(fx => {
+                    g.fillStyle(woodSh,    1); g.fillRect(fx, 9, 4, 4);
+                    g.fillStyle(windowLit, 1); g.fillRect(fx+1, 10, 3, 3);
+                    g.fillStyle(windowHi,  1); g.fillRect(fx+1, 10, 1, 1);
+                    g.fillStyle(windowDark,1); g.fillRect(fx+2, 11, 1, 1);  // Silhouette eines Gastes
+                });
+                // Neon-Schild-Flaeche (Hintergrund) - genau in der Mitte, y=15..20
+                g.fillStyle(0x0a0608, 1); g.fillRect(2, 15, W-4, 6);
+                g.fillStyle(0x3a2a20, 1); g.fillRect(2, 15, W-4, 1);  // Rahmen oben Hi
+                g.fillStyle(0x000000, 1); g.fillRect(2, 20, W-4, 1);  // Rahmen unten AO
+                // Icon-Pixel in Spray-Rot (Bake-in fuer Tag; Nacht-Glow kommt via Overlay)
+                g.fillStyle(0xc03018, 1);
+                const sx = Math.floor((W - 12) / 2);  // 4 bei W=20
+                for (let yy = 0; yy < 4; yy++) {
+                    for (let xx = 0; xx < 12; xx++) {
+                        if (icon[yy][xx] === "1") g.fillRect(sx + xx, 16 + yy, 1, 1);
+                    }
+                }
+                // Dunkle Holztuer (bauchig, mit Klinke + oberer Rundung)
+                g.fillStyle(0x100804, 1); g.fillRect(W/2-3, H-9, 6, 9);
+                g.fillStyle(0x201008, 1); g.fillRect(W/2-3, H-9, 1, 9);
+                g.fillStyle(woodHi,   0.4); g.fillRect(W/2-3, H-9, 6, 1);
+                // Klinke gold
+                g.fillStyle(0xd8a830, 1); g.fillRect(W/2+1, H-5, 1, 1);
+                // Stein-Schwelle
+                g.fillStyle(0x5a5648, 1); g.fillRect(W/2-4, H-3, 8, 1);
+                g.generateTexture('kneipe_' + key, W, H);
+                g.destroy();
+
+                // --- Neon-Overlay (16x8) mit Chromatic-Aberration-Rand ---
+                const NW = 16, NH = 8;
+                const n = this.make.graphics({ x:0, y:0, add:false });
+                const nsx = Math.floor((NW - 12) / 2);  // 2 bei NW=16
+                const draw = (color, offX) => {
+                    n.fillStyle(color, 1);
+                    for (let yy = 0; yy < 4; yy++) {
+                        for (let xx = 0; xx < 12; xx++) {
+                            if (icon[yy][xx] === "1") n.fillRect(nsx + xx + offX, 2 + yy, 1, 1);
+                        }
+                    }
+                };
+                draw(0x2060e0, -1);  // blauer Offset links
+                draw(0xff4030,  1);  // roter Offset rechts (Highlight)
+                draw(0xff6060,  0);  // helle Mitte (ADD-blend glimmt rot-weiss)
+                n.generateTexture('neon_' + key, NW, NH);
+                n.destroy();
+            });
+        }
+
+        // Doenerbude 20x26 Pixel: beige Fassade, beleuchtetes Schaufenster
+        // (gelb-warm), Werbe-Aufsteller davor (rot-weiss gestreift), "DOENER"-
+        // Schild quer ueber dem Fenster. Pflicht-5-Nuancen beige (Hi 0xf0d0a8 /
+        // Mid 0xd0b088 / Sh 0xa07858 / AO 0x5a4028 / Var 0xc89870).
+        makeDoenerSprite() {
+            const W = 20, H = 26;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            g.fillStyle(0x000000, 0.45); g.fillEllipse(W/2, H-1, W-4, 3);
+            // Korpus beige
+            g.fillStyle(0xd0b088, 1); g.fillRect(0, 6, W, H-6);
+            g.fillStyle(0xf0d0a8, 1); g.fillRect(0, 6, 2, H-6);
+            g.fillStyle(0xa07858, 1); g.fillRect(W-2, 6, 2, H-6);
+            g.fillStyle(0x5a4028, 1); g.fillRect(0, H-3, W, 3);
+            // Flachdach dunkelgruen (Pennergame-Bruchlook)
+            g.fillStyle(0x2a3a1a, 1); g.fillRect(0, 4, W, 2);
+            g.fillStyle(0x3a4e24, 1); g.fillRect(0, 4, W, 1);
+            // Schild rot ueber Fenster
+            g.fillStyle(0x8a1818, 1); g.fillRect(0, 6, W, 4);
+            g.fillStyle(0xc02020, 1); g.fillRect(0, 6, W, 1);
+            // "DOENER" in weiss (3x3 abstrakte Letter-Pixel)
+            g.fillStyle(0xf0ebd8, 1);
+            [2, 6, 10, 13, 16, 18].forEach(lx => { g.fillRect(lx, 7, 2, 2); });
+            // Grosses beleuchtetes Schaufenster gelb-warm
+            g.fillStyle(0x080808, 1); g.fillRect(2, 11, W-4, 8);
+            g.fillStyle(0xffd060, 1); g.fillRect(3, 12, W-6, 6);
+            g.fillStyle(0xffe88a, 1); g.fillRect(3, 12, W-6, 2);  // Hi
+            g.fillStyle(0x8a6418, 1); g.fillRect(3, 17, W-6, 1);  // Sh unten
+            // Dreh-Spiess-Silhouette dunkelbraun
+            g.fillStyle(0x5a2818, 1); g.fillRect(W/2-1, 13, 2, 4);
+            g.fillStyle(0x3a1810, 1); g.fillRect(W/2-1, 13, 1, 4);
+            g.fillStyle(0xa84828, 0.8); g.fillRect(W/2-1, 15, 2, 1);  // Roestspur
+            // Sprossen
+            g.fillStyle(0xd0b088, 1);
+            g.fillRect(7, 11, 1, 8); g.fillRect(12, 11, 1, 8);
+            // Tuer schmal rechts
+            g.fillStyle(0x201008, 1); g.fillRect(W-5, H-6, 3, 6);
+            g.fillStyle(0xd8a830, 1); g.fillRect(W-3, H-3, 1, 1);  // Klinke
+            // Stein-Schwelle
+            g.fillStyle(0x5a5648, 1); g.fillRect(0, H-3, W, 1);
+            // Werbe-Aufsteller davor, rot-weiss gestreift, 6x6 am Boden rechts vorn
+            g.fillStyle(0x1a0a06, 1); g.fillRect(1, H-6, 6, 6);  // Rahmen
+            for (let i = 0; i < 3; i++) {
+                g.fillStyle((i%2===0) ? 0xc82820 : 0xf0ebd8, 1);
+                g.fillRect(2, H-5 + i*2, 4, 2);
+            }
+            g.fillStyle(0x080808, 1); g.fillRect(3, H-5, 2, 1);  // "Text"
+            g.generateTexture('doenerbude', W, H);
+            g.destroy();
+        }
+
+        // Kiosk 16x22 Pixel: schmales Haeuschen mit bunter Zeitungs-Auslage
+        // (4 Pixel-Patches in Blau/Gelb/Rot/Gruen) und "KIOSK"-Schild weiss.
+        // Pflicht-5-Nuancen Holz/Blech (Hi 0x9a9690 / Mid 0x6a665e / Sh 0x3e3a34 /
+        // AO 0x1c1a16 / Var 0xa84828 Rost).
+        makeKioskSprite() {
+            const W = 16, H = 22;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            g.fillStyle(0x000000, 0.45); g.fillEllipse(W/2, H-1, W-2, 3);
+            // Korpus grau (Blech-Kiosk)
+            g.fillStyle(0x6a665e, 1); g.fillRect(0, 5, W, H-5);
+            g.fillStyle(0x9a9690, 1); g.fillRect(0, 5, 2, H-5);
+            g.fillStyle(0x3e3a34, 1); g.fillRect(W-2, 5, 2, H-5);
+            g.fillStyle(0x1c1a16, 1); g.fillRect(0, H-3, W, 3);
+            // Flachdach dunkel
+            g.fillStyle(0x1c1a16, 1); g.fillRect(0, 3, W, 2);
+            g.fillStyle(0x3e3a34, 1); g.fillRect(0, 3, W, 1);
+            // "KIOSK"-Schild weiss
+            g.fillStyle(0xf0ebd8, 1); g.fillRect(0, 5, W, 3);
+            g.fillStyle(0x8a8478, 1); g.fillRect(0, 7, W, 1);
+            // Rote K-I-O-S-K Punkte
+            g.fillStyle(0xc82820, 1);
+            [1, 4, 7, 10, 13].forEach(lx => { g.fillRect(lx, 6, 2, 1); });
+            // Grosses Verkaufsfenster schwarz
+            g.fillStyle(0x080808, 1); g.fillRect(1, 9, W-2, 8);
+            g.fillStyle(0xffd060, 0.9); g.fillRect(2, 10, W-4, 2);  // Innenlicht
+            // Zeitungs-Auslage (4 bunte Patches auf einer Theke)
+            const papers = [0x3080e0, 0xffcc00, 0xc02020, 0x3eb062];
+            for (let i = 0; i < 4; i++) {
+                g.fillStyle(papers[i], 1); g.fillRect(2 + i*3, 13, 2, 3);
+                g.fillStyle(0xf0ebd8, 1); g.fillRect(2 + i*3, 13, 2, 1);  // Papierrand
+            }
+            // Theken-Linie
+            g.fillStyle(0x6a665e, 1); g.fillRect(1, 12, W-2, 1);
+            // Sprossen Fenster
+            g.fillStyle(0x6a665e, 1); g.fillRect(W/2, 9, 1, 8);
+            // Rost-Variation am Sockel
+            g.fillStyle(0xa84828, 0.85); g.fillRect(2, H-4, 1, 1); g.fillRect(W-3, H-5, 1, 1);
+            // Stein-Schwelle
+            g.fillStyle(0x5a5648, 1); g.fillRect(0, H-3, W, 1);
+            g.generateTexture('kiosk', W, H);
+            g.destroy();
+        }
+
         makeFischbudeSprite() {
             // Papas Imbiss - blaue Holzbude am Hafen, 36x30.
             // 5 Nuancen blau: Hi 0x58a0e0 Mid 0x3080e0 Sh 0x1a4a8a AO 0x0a2050 Var 0x90c8f0.
@@ -3367,33 +3620,61 @@
             // 6 Jacken-Varianten x 4 Richtungen (down/right/up/left), je
             // Jacke mit 5 Pflicht-Nuancen (Highlight-Schulter, Mid-Koerper,
             // Shadow-Flanke, AO-Saum, Reflex-Reissverschluss). 20x28 Pixel.
-            // Legacy-Keys ped0..ped5 zeigen auf *_down fuer alten Spawn.
+            // Plus 4-Frame-Walk-Cycle (Beine + Arme schwingen): f=0 Stand,
+            // f=1 Schritt links vorn, f=2 Stand, f=3 Schritt rechts vorn.
+            // Kombiniert mit 5 Haut- und 5 Haartoenen aus SKIN_PALETTES/
+            // HAIR_PALETTES. Boot generiert nur den Default-Haut/Haar-Mix
+            // (skin=1, hair=0) + Legacy-Keys; weitere Kombis entstehen lazy
+            // per ensureNpcTexture(jacket, skin, hair, dir, frame).
             const W = 20, H = 28;
             const JACKETS = BootScene.JACKET_PALETTES;
             const PANTS = BootScene.JACKET_PANTS;
             const ORDER = BootScene.JACKET_ORDER;
             const PANTS_ORDER = BootScene.JACKET_PANTS_ORDER;
+            const SKINS = BootScene.SKIN_PALETTES;
+            const HAIRS = BootScene.HAIR_PALETTES;
             const DIRS = ['down', 'right', 'up', 'left'];
             const rect = (g, x, y, w, h, c, a) => { g.fillStyle(c, a == null ? 1 : a); g.fillRect(x, y, w, h); };
 
-            const draw = (key, p, pants, facing) => {
-                const g = this.make.graphics({ x: 0, y: 0, add: false });
+            // Beine: linksBeinY/rechtsBeinY-Offset pro Frame fuer Schritt-Wirkung.
+            // f=0 Stand, f=1 L vor + R zurueck, f=2 Stand, f=3 R vor + L zurueck.
+            const LEG_OFFSETS = [
+                { l: 0, r: 0 }, { l: -1, r: 1 }, { l: 0, r: 0 }, { l: 1, r: -1 }
+            ];
+            // Arme schwingen gegengleich.
+            const ARM_OFFSETS = [
+                { l: 0, r: 0 }, { l: 1, r: -1 }, { l: 0, r: 0 }, { l: -1, r: 1 }
+            ];
+
+            const sceneRef = this;
+            const draw = (key, p, pants, facing, skin, hair, frame, scene) => {
+                const sc = scene || sceneRef;
+                const g = sc.make.graphics({ x: 0, y: 0, add: false });
                 let dx = 0;
                 if (facing === 'right') dx = 1;
                 else if (facing === 'left') dx = -1;
-                // Boden-Schatten
-                rect(g, 5, 26, 10, 1, 0x000000, 0.4);
-                rect(g, 4, 27, 12, 1, 0x000000, 0.25);
-                // Hose
-                rect(g, 6, 22, 3, 4, pants.mid);
-                rect(g, 11, 22, 3, 4, pants.mid);
-                rect(g, 6, 25, 3, 1, pants.sh);
-                rect(g, 11, 25, 3, 1, pants.sh);
-                rect(g, 6, 22, 1, 4, pants.hi);
-                rect(g, 11, 22, 1, 4, pants.hi);
-                // Schuhe
-                rect(g, 6, 26, 3, 2, 0x1a1a1a);
-                rect(g, 11, 26, 3, 2, 0x1a1a1a);
+                const leg = LEG_OFFSETS[frame & 3];
+                const arm = ARM_OFFSETS[frame & 3];
+                // Boden-Schatten (fluktuiert mit Schritt: kleiner wenn Beine weit)
+                const shadowShrink = (frame & 1) ? 1 : 0;
+                rect(g, 5 + shadowShrink, 26, 10 - shadowShrink*2, 1, 0x000000, 0.4);
+                rect(g, 4 + shadowShrink, 27, 12 - shadowShrink*2, 1, 0x000000, 0.25);
+                // Hose (jedes Bein mit eigenem Y-Offset)
+                const lLegY = 22 + Math.max(0, leg.l);
+                const rLegY = 22 + Math.max(0, leg.r);
+                const lLegH = 4 - Math.max(0, leg.l);
+                const rLegH = 4 - Math.max(0, leg.r);
+                rect(g, 6, lLegY, 3, lLegH, pants.mid);
+                rect(g, 11, rLegY, 3, rLegH, pants.mid);
+                rect(g, 6, lLegY + lLegH - 1, 3, 1, pants.sh);
+                rect(g, 11, rLegY + rLegH - 1, 3, 1, pants.sh);
+                rect(g, 6, lLegY, 1, lLegH, pants.hi);
+                rect(g, 11, rLegY, 1, rLegH, pants.hi);
+                // Schuhe (folgen dem Bein-Offset: Bein vorne = Schuh bisschen vor)
+                const lShoeX = 6 + (leg.l < 0 ? 1 : 0);
+                const rShoeX = 11 + (leg.r < 0 ? 1 : 0);
+                rect(g, lShoeX, 26 + Math.max(0, leg.l), 3, 2, 0x1a1a1a);
+                rect(g, rShoeX, 26 + Math.max(0, leg.r), 3, 2, 0x1a1a1a);
                 // Rumpf
                 rect(g, 4 + dx, 10, 12, 13, p.mid);
                 // Shadow-Flanke rechts (Sonne von NW)
@@ -3408,53 +3689,109 @@
                 rect(g, 4 + dx, 22, 12, 1, p.ao);
                 // Guertel
                 rect(g, 4 + dx, 20, 12, 1, p.sh);
-                // Arme
-                rect(g, 2 + dx, 12, 2, 8, p.mid);
-                rect(g, 16 + dx, 12, 2, 8, p.mid);
-                rect(g, 3 + dx, 12, 1, 8, p.sh);
-                rect(g, 17 + dx, 12, 1, 8, p.sh);
-                rect(g, 2 + dx, 19, 2, 2, 0xf5c89b);
-                rect(g, 16 + dx, 19, 2, 2, 0xf5c89b);
-                // Kopf
-                rect(g, 6 + dx, 3, 8, 8, 0xf5c89b);
-                rect(g, 12 + dx, 3, 2, 8, 0xc89668);
-                rect(g, 13 + dx, 10, 1, 1, 0x8a5c30);
-                // Haare
+                // Arme mit Schwung: Y-Offset verschiebt das Ellenbogen-Segment
+                const lArmY = 12 + Math.max(0, arm.l);
+                const rArmY = 12 + Math.max(0, arm.r);
+                rect(g, 2 + dx, lArmY, 2, 8, p.mid);
+                rect(g, 16 + dx, rArmY, 2, 8, p.mid);
+                rect(g, 3 + dx, lArmY, 1, 8, p.sh);
+                rect(g, 17 + dx, rArmY, 1, 8, p.sh);
+                // Haende in Haut-Mid, Reflex-Pixel oben
+                rect(g, 2 + dx, lArmY + 7, 2, 2, skin.mid);
+                rect(g, 16 + dx, rArmY + 7, 2, 2, skin.mid);
+                rect(g, 2 + dx, lArmY + 7, 1, 1, skin.hi);
+                rect(g, 16 + dx, rArmY + 7, 1, 1, skin.hi);
+                // Kopf: 5 Nuancen Haut (Hi oben links, Mid Fuellung, Sh rechts,
+                // AO Kinn unten, Reflex Nasenruecken)
+                rect(g, 6 + dx, 3, 8, 8, skin.mid);
+                rect(g, 6 + dx, 3, 4, 1, skin.hi);
+                rect(g, 12 + dx, 3, 2, 8, skin.sh);
+                rect(g, 6 + dx, 10, 8, 1, skin.ao);
+                rect(g, 13 + dx, 10, 1, 1, skin.ao);
+                // Ohr
+                rect(g, 5 + dx, 6, 1, 2, skin.sh);
+                rect(g, 14 + dx, 6, 1, 2, skin.sh);
+                // Haare in 4 Nuancen (Hi oben, Mid Haupt, Sh seitlich, AO Scheitel)
                 if (facing === 'up') {
-                    rect(g, 6 + dx, 3, 8, 7, 0x1a1a1a);
-                    rect(g, 5 + dx, 4, 1, 4, 0x1a1a1a);
-                    rect(g, 14 + dx, 4, 1, 4, 0x1a1a1a);
+                    // Von hinten: ganzer Hinterkopf voll bedeckt
+                    rect(g, 6 + dx, 3, 8, 7, hair.mid);
+                    rect(g, 6 + dx, 3, 8, 1, hair.hi);
+                    rect(g, 6 + dx, 9, 8, 1, hair.sh);
+                    rect(g, 5 + dx, 4, 1, 4, hair.sh);
+                    rect(g, 14 + dx, 4, 1, 4, hair.sh);
+                    rect(g, 9 + dx, 3, 2, 1, hair.ao);
                 } else {
-                    rect(g, 6 + dx, 3, 8, 3, 0x1a1a1a);
-                    rect(g, 5 + dx, 4, 1, 3, 0x1a1a1a);
-                    rect(g, 14 + dx, 4, 1, 3, 0x1a1a1a);
+                    rect(g, 6 + dx, 3, 8, 3, hair.mid);
+                    rect(g, 6 + dx, 3, 8, 1, hair.hi);
+                    rect(g, 5 + dx, 4, 1, 3, hair.sh);
+                    rect(g, 14 + dx, 4, 1, 3, hair.sh);
+                    rect(g, 9 + dx, 3, 2, 1, hair.ao);
                 }
                 // Gesicht (nicht bei up)
                 if (facing === 'down') {
                     rect(g, 7 + dx, 7, 2, 1, 0x1a1a1a);
                     rect(g, 11 + dx, 7, 2, 1, 0x1a1a1a);
+                    rect(g, 10 + dx, 8, 1, 1, skin.re);
                     rect(g, 8 + dx, 9, 4, 1, 0xc06040);
                 } else if (facing === 'right') {
                     rect(g, 11 + dx, 7, 2, 1, 0x1a1a1a);
+                    rect(g, 11 + dx, 8, 1, 1, skin.re);
                     rect(g, 8 + dx, 9, 4, 1, 0xc06040);
                 } else if (facing === 'left') {
                     rect(g, 7 + dx, 7, 2, 1, 0x1a1a1a);
+                    rect(g, 8 + dx, 8, 1, 1, skin.re);
                     rect(g, 8 + dx, 9, 4, 1, 0xc06040);
                 }
                 g.generateTexture(key, W, H);
                 g.destroy();
             };
 
+            // Speichern fuer lazy Nachgenerator (szenen-agnostisch)
+            BootScene._npcDraw = draw;
+            BootScene._npcDirs = DIRS;
+
+            // Default-Mix (skin=1, hair=0) + alle 4 Walk-Frames generieren
             ORDER.forEach((jk, i) => {
                 const p = JACKETS[jk];
                 const pants = PANTS[PANTS_ORDER[i] || 'jeans'];
-                DIRS.forEach(dir => draw('npc_' + jk + '_' + dir, p, pants, dir));
-                // Legacy-Key ped<i> auf down-Variante
+                DIRS.forEach(dir => {
+                    for (let f = 0; f < 4; f++) {
+                        draw('npc_' + jk + '_1_0_' + dir + '_' + f, p, pants, dir, SKINS[1], HAIRS[0], f);
+                    }
+                    // Legacy-Key npc_<jk>_<dir> ohne Variante -> Frame 0
+                    if (!this.textures.exists('npc_' + jk + '_' + dir)) {
+                        const src = this.textures.get('npc_' + jk + '_1_0_' + dir + '_0').getSourceImage();
+                        this.textures.addImage('npc_' + jk + '_' + dir, src);
+                    }
+                });
+                // Legacy-Key ped<i> auf default down/f0
                 if (!this.textures.exists('ped' + i)) {
-                    const src = this.textures.get('npc_' + jk + '_down').getSourceImage();
+                    const src = this.textures.get('npc_' + jk + '_1_0_down_0').getSourceImage();
                     this.textures.addImage('ped' + i, src);
                 }
             });
+        }
+
+        // Lazy: holt oder erzeugt alle 4 Frames einer Jacket-Skin-Hair-Dir-Kombi.
+        // scene = aktive Phaser-Scene (CityScene oder BootScene). Gibt den
+        // Key-Praefix zurueck, an den f=0..3 anzuhaengen ist.
+        static ensureNpcVariant(scene, jacketKey, skinIdx, hairIdx) {
+            const jIdx = BootScene.JACKET_ORDER.indexOf(jacketKey);
+            if (jIdx < 0) return null;
+            const prefix = 'npc_' + jacketKey + '_' + skinIdx + '_' + hairIdx + '_';
+            const probe = prefix + 'down_0';
+            if (scene.textures.exists(probe)) return prefix;
+            const p = BootScene.JACKET_PALETTES[jacketKey];
+            const pants = BootScene.JACKET_PANTS[BootScene.JACKET_PANTS_ORDER[jIdx] || 'jeans'];
+            const skin = BootScene.SKIN_PALETTES[skinIdx];
+            const hair = BootScene.HAIR_PALETTES[hairIdx];
+            if (!BootScene._npcDraw || !p || !skin || !hair) return null;
+            BootScene._npcDirs.forEach(dir => {
+                for (let f = 0; f < 4; f++) {
+                    BootScene._npcDraw(prefix + dir + '_' + f, p, pants, dir, skin, hair, f, scene);
+                }
+            });
+            return prefix;
         }
 
         makeShipSprite() {
@@ -5272,6 +5609,33 @@
                 this.decorLayer.add(tree);
             });
 
+            // Kreuzungs-Graph bauen: Endpunkte aller drivableRoads auf ein
+            // 4-Pixel-Gitter snappen; alle Strassen, die sich am selben
+            // gesnappten Punkt treffen, bilden eine Kreuzung. Pro Strasse
+            // hinterlegen wir zusaetzlich den Nachbar an jedem Endpunkt, damit
+            // Autos an Kreuzungen auf eine andere Strasse abbiegen koennen.
+            this._intersectionIndex = new Map();
+            const snap = (x, y) => (Math.round(x / 4) * 4) + '|' + (Math.round(y / 4) * 4);
+            this.drivableRoads.forEach((road, rIdx) => {
+                road._id = rIdx;
+                const last = road.pts.length - 1;
+                if (road.pts.length < 2) return;
+                const startKey = snap(road.pts[0].x, road.pts[0].y);
+                const endKey   = snap(road.pts[last].x, road.pts[last].y);
+                road._startKey = startKey;
+                road._endKey = endKey;
+                if (!this._intersectionIndex.has(startKey)) this._intersectionIndex.set(startKey, []);
+                if (!this._intersectionIndex.has(endKey))   this._intersectionIndex.set(endKey,   []);
+                this._intersectionIndex.get(startKey).push({ road, endpoint: 'start' });
+                this._intersectionIndex.get(endKey)  .push({ road, endpoint: 'end' });
+            });
+            // Ergebnis-Log (Dev-Werkzeug; Konsole)
+            if (this._intersectionIndex && window && window.console) {
+                let branchy = 0;
+                this._intersectionIndex.forEach(arr => { if (arr.length >= 3) branchy++; });
+                window.console.log('[traffic] drivableRoads=' + this.drivableRoads.length + ', echte Kreuzungen (>=3 Zweige)=' + branchy);
+            }
+
             // Fahrende Autos auf Strassen (GTA-Style, 5 Lackfarben x 4 Richtungen
             // aus VEHICLE_PALETTES + Spezialvarianten Polizei/Taxi/LKW).
             this.cars = [];
@@ -5288,11 +5652,11 @@
                 for (const e of CAR_POOL) { r -= e.w; if (r <= 0) return e.key; }
                 return 'rot';
             };
-            const carTargetCount = Math.min(50, drivable.length);
+            const carTargetCount = Math.min(50, this.drivableRoads.length);
             for (let i = 0; i < carTargetCount; i++) {
-                const w = drivable[Math.floor(Math.random() * drivable.length)];
-                const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
-                if (pts.length < 2) continue;
+                const road = this.drivableRoads[Math.floor(Math.random() * this.drivableRoads.length)];
+                const pts = road.pts;
+                if (!pts || pts.length < 2) continue;
                 const startIdx = Math.floor(Math.random() * (pts.length - 1));
                 const carKey = pickCarType();
                 const car = this.add.image(pts[startIdx].x, pts[startIdx].y, 'veh_' + carKey + '_east');
@@ -5300,6 +5664,7 @@
                 car.pathPts = pts;
                 car.pathIdx = startIdx;
                 car.pathT = 0;
+                car.road = road;
                 car.vehKey = carKey;
                 car.vehDir = 'east';
                 // Polizei und Sportwagen schneller, LKW langsamer
@@ -5401,12 +5766,23 @@
                 const py = pts[pIdx].y + ( dx / len) * offset;
                 if (this.isInBuildingCollider(px, py)) continue;
                 const jacketKey = JACKET_POOL[i % JACKET_POOL.length];
-                const ped = this.add.image(px, py, 'npc_' + jacketKey + '_down');
+                // Haut und Haare deterministisch per Index + Seed streuen
+                const seed = ((i * 2654435761) ^ (pts.length * 374761393)) >>> 0;
+                const skinIdx = seed % 5;
+                const hairIdx = (seed >>> 8) % 5;
+                const prefix = BootScene.ensureNpcVariant(this, jacketKey, skinIdx, hairIdx);
+                const texKey = prefix ? (prefix + 'down_0') : ('npc_' + jacketKey + '_down');
+                const ped = this.add.image(px, py, texKey);
                 ped.setDepth(55);
                 ped.vx = (Math.random() - 0.5) * 0.3;
                 ped.vy = (Math.random() - 0.5) * 0.3;
                 ped.jacketKey = jacketKey;
+                ped.skinIdx = skinIdx;
+                ped.hairIdx = hairIdx;
+                ped.npcPrefix = prefix;
                 ped.facing = 'down';
+                ped.walkFrame = 0;
+                ped.walkT = Math.random() * 1000; // Phase gestreut
                 this.peds.push(ped);
             }
 
@@ -8793,6 +9169,9 @@
                     case 'rockcafe':   key = 'rockcafe';  break;
                     case 'bahnhof':    key = 'bahnhof';   break;
                     case 'geschlossen':key = 'club_closed'; break;
+                    case 'kneipe':     key = 'kneipe_' + (poi.variant || 'dittmer'); break;
+                    case 'doener':     key = 'doenerbude'; break;
+                    case 'kiosk':      key = 'kiosk'; break;
                     default:           key = poiColorKey(poi.color);
                 }
                 if (!this.textures.exists(key)) return;
@@ -8800,10 +9179,28 @@
                 img.setDepth(poi.kind === 'bahnhof' ? 95 : 90);
                 img.setOrigin(0.5, 0.95);
                 this.decorLayer.add(img);
+                // Neon-Schild als ADD-Blend-Overlay ueber dem Kneipen-Sprite:
+                // Position deckt exakt die 16x8-Schildflaeche (Mitte horizontal,
+                // y = ~11px ueber dem Boden, da origin (0.5, 0.95) -> Boden bei p.y).
+                if (poi.kind === 'kneipe') {
+                    const neonKey = 'neon_' + (poi.variant || 'dittmer');
+                    if (this.textures.exists(neonKey)) {
+                        // Sprite-Hoehe 28, Origin-y 0.95 -> top = p.y - 28*0.95 = p.y - 26.6
+                        // Schild liegt bei y=15..20 im Sprite -> Mittelpunkt y=17.5
+                        // Relativ zum Anchor: 17.5 - 26.6 = -9.1
+                        const neon = this.add.image(p.x, p.y - 9, neonKey);
+                        neon.setDepth(91);
+                        neon.setBlendMode(Phaser.BlendModes.ADD);
+                        this.decorLayer.add(neon);
+                    }
+                }
                 // Namens-Schild ueber der Fassade
                 const yOff = (poi.kind === 'bahnhof') ? 58
                           : (poi.kind === 'fischbude' ? 32
-                          : (poi.kind === 'mcdonalds' || poi.kind === 'rockcafe' ? 34 : 42));
+                          : (poi.kind === 'mcdonalds' || poi.kind === 'rockcafe' ? 34
+                          : (poi.kind === 'kneipe' ? 32
+                          : (poi.kind === 'doener' ? 30
+                          : (poi.kind === 'kiosk' ? 26 : 42)))));
                 this.add.text(p.x, p.y - yOff, poi.name, {
                     fontSize: '9px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
                     fontStyle: 'bold', stroke: '#000000', strokeThickness: 2
@@ -8824,7 +9221,7 @@
                 // Nachtleben-NPCs vor Clubs/Pubs/Bars (nicht vor geschlossener Bar,
                 // McDonald's, Bahnhof, Fischbude). 2-4 NPCs im Halbkreis vor der
                 // Tuer, Tanz-Animation ueber Tween alternierend.
-                const isNightlife = ['club','pub','bar','kultur'].includes(poi.kind);
+                const isNightlife = ['club','pub','bar','kultur','kneipe'].includes(poi.kind);
                 if (!isNightlife) return;
                 if (!this.textures.exists('party_npc_0_0')) return;
                 const npcCount = 2 + ((idx + Math.floor(poi.lat * 1e5)) % 3); // 2..4
@@ -10373,13 +10770,32 @@
                     if (!ped.jacketKey) return;
                     const ax = Math.abs(ped.vx), ay = Math.abs(ped.vy);
                     let facing = ped.facing || 'down';
-                    if (ax > 0.02 || ay > 0.02) {
+                    const moving = (ax > 0.02 || ay > 0.02);
+                    if (moving) {
                         if (ax > ay) facing = ped.vx >= 0 ? 'right' : 'left';
                         else         facing = ped.vy >= 0 ? 'down'  : 'up';
                     }
-                    if (facing !== ped.facing) {
+                    // Walk-Cycle: 4 Frames, Frame-Tempo ~180 ms wenn in Bewegung
+                    if (moving) {
+                        ped.walkT = (ped.walkT || 0) + (delta || 16);
+                        if (ped.walkT >= 180) {
+                            ped.walkT -= 180;
+                            ped.walkFrame = ((ped.walkFrame || 0) + 1) & 3;
+                        }
+                    } else {
+                        // Stand: Frame 0 (symmetrisch), walkT weich zurueck
+                        ped.walkFrame = 0;
+                        ped.walkT = 0;
+                    }
+                    const needUpdate = (facing !== ped.facing) || (ped._lastFrame !== ped.walkFrame);
+                    if (needUpdate) {
                         ped.facing = facing;
-                        ped.setTexture('npc_' + ped.jacketKey + '_' + facing);
+                        ped._lastFrame = ped.walkFrame;
+                        if (ped.npcPrefix) {
+                            ped.setTexture(ped.npcPrefix + facing + '_' + ped.walkFrame);
+                        } else {
+                            ped.setTexture('npc_' + ped.jacketKey + '_' + facing);
+                        }
                     }
                 });
             }
@@ -10407,6 +10823,33 @@
             // Zielpunkt
             const nextIdx = car.pathIdx + car.direction;
             if (nextIdx < 0 || nextIdx >= pts.length) {
+                // Kreuzung? Versuche auf andere Strasse abzubiegen, die hier
+                // startet oder endet. Bus (festes Rundkurs) und Fahrzeuge
+                // ohne road-Zuordnung behalten das alte Ping-Pong-Verhalten.
+                if (!car.isBus && car.road && this._intersectionIndex) {
+                    const endpointKey = (car.direction > 0) ? car.road._endKey : car.road._startKey;
+                    const branches = this._intersectionIndex.get(endpointKey);
+                    if (branches && branches.length > 1) {
+                        // Nur andere Strassen als die eigene nehmen, kleine
+                        // Zufaelligkeit fuer Varianz; nach 1 s Abbiege-Bias
+                        // nicht sofort zurueck in die gleiche Richtung.
+                        const others = branches.filter(b => b.road !== car.road && b.road.pts && b.road.pts.length >= 2);
+                        if (others.length > 0) {
+                            const pick = others[Math.floor(Math.random() * others.length)];
+                            car.road = pick.road;
+                            car.pathPts = pick.road.pts;
+                            if (pick.endpoint === 'start') {
+                                car.pathIdx = 0;
+                                car.direction = 1;
+                            } else {
+                                car.pathIdx = pick.road.pts.length - 1;
+                                car.direction = -1;
+                            }
+                            car.pathT = 0;
+                            return;
+                        }
+                    }
+                }
                 car.direction *= -1;
                 return;
             }
