@@ -3838,21 +3838,59 @@
         }
 
         makeLampSprite() {
+            // Pennergame-Berlin-Laterne: hoher schmiedeeiserner Pfosten,
+            // kurzer Bogen nach links, warme Globe-Kugel am Bogen-Ende.
+            // Textur 18x32 (vorher 12x16). Globus-Mittelpunkt (5, 9).
             const g = this.make.graphics({ x: 0, y: 0, add: false });
-            // AO-Schatten am Fuss
+            // AO-Schatten am Boden als Ellipse 14x3
+            g.fillStyle(0x000000, 0.42);
+            g.fillEllipse(9, 31, 14, 3);
+            // Fuss: dicker 3-Pixel-Sockel in Schmiedeeisen-Schwarz
+            g.fillStyle(0x0a0a10, 1);
+            g.fillRect(6, 27, 8, 4);
+            // Schmiedeeiserne Rippen-Highlights auf Sockel-Oberseite
+            g.fillStyle(0x2a2a34, 1);
+            g.fillRect(7, 27, 1, 1);
+            g.fillRect(9, 27, 1, 1);
+            g.fillRect(11, 27, 1, 1);
+            g.fillRect(12, 27, 1, 2);
+            // Sockel-AO links (Westen abgewandt)
             g.fillStyle(0x000000, 0.4);
-            g.fillEllipse(6, 14, 9, 3);
-            // Mast anthrazit mit 1-Pixel-Highlight
-            g.fillStyle(0x1a1a22, 1);
-            g.fillRect(5, 4, 2, 10);
-            g.fillStyle(0x3a3a46, 1);
-            g.fillRect(5, 4, 1, 10);
-            // Lampenschirm: dunkler Rand aussen, warmer Kern, weisses Zentrum (5 Nuancen)
-            g.fillStyle(0x3a2810, 1); g.fillCircle(6, 3, 3);
-            g.fillStyle(0xd08020, 1); g.fillCircle(6, 3, 2.5);
-            g.fillStyle(0xffd060, 1); g.fillCircle(6, 3, 1.8);
-            g.fillStyle(0xfff8c8, 1); g.fillCircle(6, 3, 1.1);
-            g.generateTexture('lamp', 12, 16);
+            g.fillRect(6, 27, 1, 4);
+            // Hoher Mast in Schmiedeeisen-Schwarz 0x0a0a10
+            g.fillStyle(0x0a0a10, 1);
+            g.fillRect(10, 5, 2, 22);
+            // Mast-Highlight 1 Pixel links (dezenter Schmiede-Glanz)
+            g.fillStyle(0x2a2a34, 1);
+            g.fillRect(10, 5, 1, 22);
+            // 3 Verzierungs-Ringe (etwas breiter als Mast, 4 Pixel x 2 Pixel)
+            g.fillStyle(0x0a0a10, 1);
+            g.fillRect(9, 15, 4, 2);
+            g.fillRect(9, 20, 4, 2);
+            g.fillRect(9, 25, 4, 2);
+            // Ring-Highlights obere Kante
+            g.fillStyle(0x2a2a34, 1);
+            g.fillRect(9, 15, 4, 1);
+            g.fillRect(9, 20, 4, 1);
+            g.fillRect(9, 25, 4, 1);
+            // Kurzer Bogen nach links, 3 Pixel breit (von Mast-Kopf zum Globus)
+            g.fillStyle(0x0a0a10, 1);
+            g.fillRect(10, 4, 1, 1);  // Bogen-Ansatz direkt ueber Mast
+            g.fillRect(9, 4, 1, 1);
+            g.fillRect(8, 4, 1, 1);
+            g.fillRect(7, 4, 1, 1);
+            g.fillRect(6, 5, 1, 1);
+            g.fillRect(5, 5, 1, 1);   // Bogen-Ende ueber Globus
+            // 1-Pixel-Aufhaengung vom Bogen zum Globus
+            g.fillRect(5, 6, 1, 1);
+            // Globe-Schirm: warme Kugel mit 5 Nuancen
+            // Rand -> warm -> uebergang -> Kern -> Hotspot (oben-rechts versetzt)
+            g.fillStyle(0x3a2810, 1); g.fillCircle(5, 9, 3.4);
+            g.fillStyle(0xd08020, 1); g.fillCircle(5, 9, 2.8);
+            g.fillStyle(0xe8a040, 1); g.fillCircle(5, 9, 2.1);
+            g.fillStyle(0xffd060, 1); g.fillCircle(5, 9, 1.4);
+            g.fillStyle(0xfff8c8, 1); g.fillCircle(4.5, 8.5, 0.9);
+            g.generateTexture('lamp', 18, 32);
             g.destroy();
 
             // Lichtkegel um die Laterne: radialer Fake-Gradient aus 6 konzentrischen Kreisen.
@@ -5819,8 +5857,10 @@
                         lamp.hp = 3;
                         lamp.alive = true;
                         this.lamps.push(lamp);
-                        // Lichtkegel direkt an der Lampe, additive Blending fuer echten Leucht-Look
-                        const light = this.add.image(lx + 1, ly - 2, 'lampLight');
+                        // Lichtkegel vom Globus (oben-links vom Mast), additive Blending.
+                        // Neue Laterne 18x32, Globus-Mittelpunkt (5, 9), Texture-Center (9, 16).
+                        // Globus auf Welt-Koordinaten = (lx - 4, ly - 7).
+                        const light = this.add.image(lx - 4, ly - 7, 'lampLight');
                         light.setDepth(201);          // ueber Night-Overlay (200)
                         light.setAlpha(0);            // tagsueber unsichtbar
                         light.setBlendMode(Phaser.BlendModes.ADD);
