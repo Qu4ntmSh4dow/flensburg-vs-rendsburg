@@ -440,6 +440,37 @@
             curbFoot:     { hi: 0xa89880, mid: 0x1e1a14, sh: 0x060604, ao: 0x020101, var: 0x3a3028 }
         };
 
+        // Fahrzeug-Lackfarben: 5 Pflicht-Nuancen pro Lack (Highlight-Dach,
+        // Mid-Karosserie, Shadow-Seite, AO-Unterboden, Reflex-Glanzpunkt).
+        // Spiegel-Kopie zu data/sprites/vehicles_palette.json und
+        // pipeline/sprites.py. Beide muessen gleich bleiben.
+        static VEHICLE_PALETTES = {
+            rot:     { hi: 0xdd3a4a, mid: 0xc02030, sh: 0x7a1020, ao: 0x4a0a14, re: 0xff9098 },
+            blau:    { hi: 0x3e78e4, mid: 0x2050c0, sh: 0x103070, ao: 0x08143a, re: 0xa8c8ff },
+            gelb:    { hi: 0xffd43a, mid: 0xe0b020, sh: 0xa07010, ao: 0x4a3808, re: 0xfff4a0 },
+            weiss:   { hi: 0xffffff, mid: 0xf0f0f0, sh: 0xc0c0c0, ao: 0x606060, re: 0xf8f8e8 },
+            schwarz: { hi: 0x5a5a5a, mid: 0x303030, sh: 0x1a1a1a, ao: 0x080808, re: 0xa0a0a0 }
+        };
+        static VEHICLE_GLASS = { hi: 0xb4d4e8, mid: 0x6a94a8, sh: 0x3a5e70, ao: 0x182834, re: 0xffffff };
+
+        // NPC-Jacken: 6 Varianten, 5 Pflicht-Nuancen pro Jacke (Highlight-
+        // Schulter, Mid-Koerper, Shadow-Flanke, AO-Saum, Reflex-Reissverschluss).
+        static JACKET_PALETTES = {
+            flensburg_blau: { hi: 0x4878c4, mid: 0x2d5aa0, sh: 0x1e3e78, ao: 0x0c1c48, re: 0xb0c8e8 },
+            rendsburg_rot:  { hi: 0xd04040, mid: 0xaa2020, sh: 0x6a1414, ao: 0x2c0808, re: 0xe88080 },
+            polizei_gruen:  { hi: 0x4a8c3a, mid: 0x2e6224, sh: 0x1a4018, ao: 0x0a1e0a, re: 0xa0d890 },
+            warnweste_gelb: { hi: 0xffee20, mid: 0xe8c410, sh: 0x8a7008, ao: 0x3a2c04, re: 0xffff80 },
+            tourist_braun:  { hi: 0x7a5438, mid: 0x5a3c24, sh: 0x3a2614, ao: 0x1c1008, re: 0x9a7c58 },
+            punker_lila:    { hi: 0x6a3a7a, mid: 0x48225e, sh: 0x2c1440, ao: 0x140820, re: 0x9c6ab4 }
+        };
+        static JACKET_PANTS = {
+            jeans:   { hi: 0x4868a8, mid: 0x2c4878, sh: 0x1a2e50, ao: 0x0a1428 },
+            schwarz: { hi: 0x3a3a44, mid: 0x1a1a28, sh: 0x0a0a14, ao: 0x040408 },
+            khaki:   { hi: 0x9a8a62, mid: 0x6a5e3a, sh: 0x403824, ao: 0x1e1a10 }
+        };
+        static JACKET_PANTS_ORDER = ["jeans", "schwarz", "jeans", "khaki", "khaki", "schwarz"];
+        static JACKET_ORDER = ["flensburg_blau", "rendsburg_rot", "polizei_gruen", "warnweste_gelb", "tourist_braun", "punker_lila"];
+
         _hexToRgbStr(h, a) {
             const r = (h >> 16) & 0xff, g = (h >> 8) & 0xff, b = h & 0xff;
             return a == null ? `rgb(${r},${g},${b})` : `rgba(${r},${g},${b},${a})`;
@@ -934,27 +965,43 @@
         }
 
         makeEnemySprite() {
+            // Rendsburg-Rote Jacke mit den 5 Pflicht-Nuancen aus
+            // JACKET_PALETTES.rendsburg_rot: Highlight-Schulter,
+            // Mid-Koerper, Shadow-Flanke, AO-Saum, Reflex-Reissverschluss.
+            const p = BootScene.JACKET_PALETTES.rendsburg_rot;
             const g = this.make.graphics({ x: 0, y: 0, add: false });
-            g.fillStyle(0x000000, 0.3);
-            g.fillEllipse(8, 18, 12, 4);
-            // Rote Jacke (Rendsburg-Farbe)
-            g.fillStyle(0xaa2020, 1);
-            g.fillRect(4, 8, 8, 10);
-            // Kopf
-            g.fillStyle(0xf5c89b, 1);
-            g.fillRect(5, 2, 6, 7);
-            g.fillStyle(0x3a2a1a, 1);
-            g.fillRect(5, 2, 6, 3);
-            // Arme
-            g.fillStyle(0xaa2020, 1);
-            g.fillRect(2, 10, 2, 6);
-            g.fillRect(12, 10, 2, 6);
-            g.fillStyle(0xf5c89b, 1);
-            g.fillRect(2, 15, 2, 2);
-            g.fillRect(12, 15, 2, 2);
-            g.fillStyle(0x2a2a1a, 1);
-            g.fillRect(5, 17, 3, 2);
-            g.fillRect(8, 17, 3, 2);
+            const rect = (x, y, w, h, c, a) => { g.fillStyle(c, a == null ? 1 : a); g.fillRect(x, y, w, h); };
+            // Boden-Schatten
+            rect(2, 18, 12, 1, 0x000000, 0.4);
+            rect(1, 19, 14, 1, 0x000000, 0.25);
+            // Hose + Schuhe
+            rect(4, 15, 3, 3, 0x2a2a1a);
+            rect(9, 15, 3, 3, 0x2a2a1a);
+            rect(4, 17, 3, 1, 0x1a1a1a);
+            rect(9, 17, 3, 1, 0x1a1a1a);
+            // Rumpf (Mid)
+            rect(3, 8, 10, 8, p.mid);
+            rect(11, 8, 2, 8, p.sh);        // Shadow-Flanke
+            rect(3, 8, 3, 1, p.hi);         // Highlight-Schulter li
+            rect(10, 8, 3, 1, p.hi);        // Highlight-Schulter re
+            rect(7, 9, 2, 6, p.sh);         // Reissverschluss-Schatten
+            rect(8, 9, 1, 6, p.re);         // Reflex-Reissverschluss
+            rect(3, 15, 10, 1, p.ao);       // AO-Saum
+            rect(3, 13, 10, 1, p.sh);       // Guertellinie
+            // Arme (Mid + Shadow-Kante)
+            rect(1, 9, 2, 6, p.mid);
+            rect(13, 9, 2, 6, p.mid);
+            rect(2, 9, 1, 6, p.sh);
+            rect(13, 9, 1, 6, p.sh);
+            rect(1, 14, 2, 2, 0xf5c89b);
+            rect(13, 14, 2, 2, 0xf5c89b);
+            // Kopf + Haut-Shadow + Haare
+            rect(5, 2, 6, 7, 0xf5c89b);
+            rect(9, 2, 2, 7, 0xc89668);
+            rect(5, 2, 6, 3, 0x3a2a1a);
+            // Augen
+            rect(6, 5, 1, 1, 0x1a1a1a);
+            rect(9, 5, 1, 1, 0x1a1a1a);
             g.generateTexture('enemy', 16, 20);
             g.destroy();
         }
@@ -1122,98 +1169,232 @@
         }
 
         makeCarSprite() {
-            // GTA-2-Style Fahrzeuge in Pixel-Art, Draufsicht
-            // Sprite-Format: 24x14 (Nase rechts, Heck links)
+            // Pre-rendertes Spritesheet: 5 Lackfarben x 4 Richtungen,
+            // jede Lackfarbe mit 5 Pflicht-Nuancen (Highlight-Dach,
+            // Mid-Karosserie, Shadow-Seite, AO-Unterboden, Reflex-Glanz).
+            // Spezialvarianten Polizei/Taxi/LKW nutzen die gleichen 5
+            // Nuancen plus Overlay (Lightbar, Taxi-Schild, Pritsche).
+            //
+            // Phaser-Keys:
+            //   veh_<paint>_<dir>  mit dir in {east, south, west, north}
+            //   veh_polizei_<dir>, veh_taxi_<dir>, veh_lkw_<dir>
+            // Spiegel zu pipeline/sprites.py.
 
-            const buildCar = (key, opts) => {
-                const g = this.make.graphics({ x: 0, y: 0, add: false });
-                const w = opts.width || 24;
-                const h = opts.height || 14;
-                const body = opts.body;
-                const roof = opts.roof;
+            const W = 28, H = 18;
+            const PAINTS = BootScene.VEHICLE_PALETTES;
+            const GL = BootScene.VEHICLE_GLASS;
 
-                // Reifen-Schatten links/rechts
-                g.fillStyle(0x000000, 0.35);
-                g.fillRect(0, h, w, 2);
+            const rect = (g, x, y, w, h, c) => { g.fillStyle(c, 1); g.fillRect(x, y, w, h); };
 
-                // Reifen (sichtbar seitlich)
-                g.fillStyle(0x1a1a1a, 1);
-                g.fillRect(3, 0, 3, 2);
-                g.fillRect(3, h - 2, 3, 2);
-                g.fillRect(w - 6, 0, 3, 2);
-                g.fillRect(w - 6, h - 2, 3, 2);
-
+            // East: Nase rechts (x=26..28), Heck links
+            const drawEast = (g, p, opts) => {
+                // AO-Unterboden
+                rect(g, 2, 16, 24, 2, p.ao);
+                // Reifen
+                rect(g, 4, 2, 3, 2, 0x1a1a1a);
+                rect(g, 4, 14, 3, 2, 0x1a1a1a);
+                rect(g, 20, 2, 3, 2, 0x1a1a1a);
+                rect(g, 20, 14, 3, 2, 0x1a1a1a);
                 // Karosserie
-                g.fillStyle(body, 1);
-                g.fillRect(1, 2, w - 2, h - 4);
-
-                // Front abgerundet
-                g.fillRect(w - 1, 3, 1, h - 6);
-                g.fillRect(0, 3, 1, h - 6);
-
-                // Dach
-                g.fillStyle(roof, 1);
-                g.fillRect(6, 3, w - 12, h - 6);
-
-                // Fenster (Windschutzscheibe + Heckscheibe)
-                g.fillStyle(0x6a94a8, 1);
-                g.fillRect(w - 8, 4, 2, h - 8);  // Frontscheibe
-                g.fillRect(5, 4, 2, h - 8);      // Heckscheibe
-
-                // Seitenfenster
-                g.fillStyle(0x8ab4c8, 1);
-                g.fillRect(7, 4, w - 14, 1);
-                g.fillRect(7, h - 5, w - 14, 1);
-
-                // Scheinwerfer vorn
-                g.fillStyle(0xfff0a0, 1);
-                g.fillRect(w - 1, 3, 1, 2);
-                g.fillRect(w - 1, h - 5, 1, 2);
-                // Blendlicht
-                g.fillStyle(0xffffff, 0.4);
-                g.fillRect(w - 2, 4, 1, 1);
-                g.fillRect(w - 2, h - 5, 1, 1);
-
-                // Ruecklichter
-                g.fillStyle(0xff3030, 1);
-                g.fillRect(0, 3, 1, 2);
-                g.fillRect(0, h - 5, 1, 2);
-
-                // Mittellinie Dach (Trennung)
-                g.fillStyle(Phaser.Display.Color.IntegerToColor(roof).darken(20).color, 1);
-                g.fillRect(6, h/2 - 1, w - 12, 1);
-
-                // Antenne / Extras
-                if (opts.lightBar) {
-                    // Polizei-Lichtleiste
-                    g.fillStyle(0x3050ff, 1);
-                    g.fillRect(w/2 - 2, 5, 2, 1);
-                    g.fillStyle(0xff3030, 1);
-                    g.fillRect(w/2, 5, 2, 1);
+                rect(g, 2, 4, 24, 10, p.mid);
+                // Shadow-Flanke unten (Sonne von NW)
+                rect(g, 2, 11, 24, 3, p.sh);
+                // Nase + Heck
+                rect(g, 26, 5, 2, 8, p.mid);
+                rect(g, 0, 5, 2, 8, p.sh);
+                // Dach (Basis Shadow, obere Haelfte Mid)
+                rect(g, 7, 5, 14, 8, p.sh);
+                rect(g, 7, 5, 14, 5, p.mid);
+                // Highlight-Dach-First
+                rect(g, 8, 5, 12, 1, p.hi);
+                rect(g, 7, 8, 14, 1, p.sh);
+                // Scheiben
+                rect(g, 20, 6, 2, 6, GL.mid);
+                rect(g, 21, 6, 1, 2, GL.hi);
+                rect(g, 6, 6, 2, 6, GL.mid);
+                rect(g, 6, 10, 1, 2, GL.sh);
+                rect(g, 9, 5, 11, 1, GL.hi);
+                rect(g, 10, 5, 9, 1, p.hi);
+                // Scheinwerfer vorn (Reflex)
+                rect(g, 26, 6, 2, 2, p.re);
+                rect(g, 26, 10, 2, 2, p.re);
+                // Rueckleuchten
+                rect(g, 0, 6, 2, 2, 0xff3030);
+                rect(g, 0, 10, 2, 2, 0xff3030);
+                // Stossstangen-Chrom + Dach-Glanz
+                rect(g, 26, 8, 2, 2, p.re);
+                rect(g, 0, 8, 2, 2, p.re);
+                rect(g, 13, 5, 2, 1, p.re);
+                // Overlay
+                if (opts && opts.lightBar) {
+                    rect(g, 11, 7, 3, 2, 0x3050ff);
+                    rect(g, 14, 7, 3, 2, 0xff3030);
+                    rect(g, 12, 6, 2, 1, 0xa0b0ff);
                 }
-                if (opts.taxiSign) {
-                    // Taxi-Schild
-                    g.fillStyle(0x1a1a1a, 1);
-                    g.fillRect(w/2 - 2, 5, 4, 2);
-                    g.fillStyle(0xffdd20, 1);
-                    g.fillRect(w/2 - 1, 5, 2, 1);
+                if (opts && opts.taxiSign) {
+                    rect(g, 12, 2, 4, 2, 0x1a1a1a);
+                    rect(g, 13, 2, 2, 1, 0xffdd20);
                 }
+                if (opts && opts.lkw) {
+                    rect(g, 2, 4, 10, 10, p.mid);
+                    rect(g, 2, 11, 10, 3, p.sh);
+                    rect(g, 11, 5, 1, 8, p.ao);
+                    rect(g, 3, 6, 8, 1, p.hi);
+                }
+            };
 
-                g.generateTexture(key, w, h + 2);
+            // South: Nase unten
+            const drawSouth = (g, p, opts) => {
+                rect(g, 4, 17, 20, 1, p.ao);
+                rect(g, 6, 1, 16, 16, p.mid);
+                rect(g, 18, 1, 4, 16, p.sh);
+                rect(g, 4, 3, 2, 3, 0x1a1a1a);
+                rect(g, 4, 11, 2, 3, 0x1a1a1a);
+                rect(g, 22, 3, 2, 3, 0x1a1a1a);
+                rect(g, 22, 11, 2, 3, 0x1a1a1a);
+                rect(g, 7, 15, 14, 2, p.mid);
+                rect(g, 7, 1, 14, 2, p.sh);
+                rect(g, 8, 4, 12, 10, p.sh);
+                rect(g, 8, 4, 12, 6, p.mid);
+                rect(g, 9, 5, 10, 1, p.hi);
+                rect(g, 13, 4, 2, 11, p.re);
+                rect(g, 9, 13, 10, 2, GL.mid);
+                rect(g, 10, 13, 8, 1, GL.hi);
+                rect(g, 9, 4, 10, 1, GL.mid);
+                rect(g, 7, 15, 2, 2, p.re);
+                rect(g, 19, 15, 2, 2, p.re);
+                rect(g, 7, 1, 2, 2, 0xff3030);
+                rect(g, 19, 1, 2, 2, 0xff3030);
+                if (opts && opts.lightBar) {
+                    rect(g, 10, 7, 3, 2, 0x3050ff);
+                    rect(g, 13, 7, 3, 2, 0xff3030);
+                }
+                if (opts && opts.taxiSign) {
+                    rect(g, 11, 6, 4, 2, 0x1a1a1a);
+                    rect(g, 12, 6, 2, 1, 0xffdd20);
+                }
+                if (opts && opts.lkw) {
+                    rect(g, 6, 1, 16, 7, p.mid);
+                    rect(g, 7, 7, 14, 1, p.ao);
+                    rect(g, 7, 2, 14, 1, p.hi);
+                }
+            };
+
+            // West: Nase links
+            const drawWest = (g, p, opts) => {
+                rect(g, 2, 16, 24, 2, p.ao);
+                rect(g, 4, 2, 3, 2, 0x1a1a1a);
+                rect(g, 4, 14, 3, 2, 0x1a1a1a);
+                rect(g, 20, 2, 3, 2, 0x1a1a1a);
+                rect(g, 20, 14, 3, 2, 0x1a1a1a);
+                rect(g, 2, 4, 24, 10, p.mid);
+                rect(g, 2, 11, 24, 3, p.sh);
+                rect(g, 0, 5, 2, 8, p.mid);
+                rect(g, 26, 5, 2, 8, p.sh);
+                rect(g, 7, 5, 14, 8, p.sh);
+                rect(g, 7, 5, 14, 5, p.mid);
+                rect(g, 8, 5, 12, 1, p.hi);
+                rect(g, 7, 8, 14, 1, p.sh);
+                rect(g, 6, 6, 2, 6, GL.mid);
+                rect(g, 6, 6, 1, 2, GL.hi);
+                rect(g, 20, 6, 2, 6, GL.mid);
+                rect(g, 21, 10, 1, 2, GL.sh);
+                rect(g, 9, 5, 11, 1, GL.hi);
+                rect(g, 10, 5, 9, 1, p.hi);
+                rect(g, 0, 6, 2, 2, p.re);
+                rect(g, 0, 10, 2, 2, p.re);
+                rect(g, 26, 6, 2, 2, 0xff3030);
+                rect(g, 26, 10, 2, 2, 0xff3030);
+                rect(g, 0, 8, 2, 2, p.re);
+                rect(g, 26, 8, 2, 2, p.re);
+                rect(g, 13, 5, 2, 1, p.re);
+                if (opts && opts.lightBar) {
+                    rect(g, 11, 7, 3, 2, 0xff3030);
+                    rect(g, 14, 7, 3, 2, 0x3050ff);
+                    rect(g, 12, 6, 2, 1, 0xa0b0ff);
+                }
+                if (opts && opts.taxiSign) {
+                    rect(g, 12, 2, 4, 2, 0x1a1a1a);
+                    rect(g, 13, 2, 2, 1, 0xffdd20);
+                }
+                if (opts && opts.lkw) {
+                    rect(g, 16, 4, 10, 10, p.mid);
+                    rect(g, 16, 11, 10, 3, p.sh);
+                    rect(g, 16, 5, 1, 8, p.ao);
+                    rect(g, 17, 6, 8, 1, p.hi);
+                }
+            };
+
+            // North: Nase oben
+            const drawNorth = (g, p, opts) => {
+                rect(g, 4, 17, 20, 1, p.ao);
+                rect(g, 6, 1, 16, 16, p.mid);
+                rect(g, 18, 1, 4, 16, p.sh);
+                rect(g, 4, 3, 2, 3, 0x1a1a1a);
+                rect(g, 4, 11, 2, 3, 0x1a1a1a);
+                rect(g, 22, 3, 2, 3, 0x1a1a1a);
+                rect(g, 22, 11, 2, 3, 0x1a1a1a);
+                rect(g, 7, 1, 14, 2, p.mid);
+                rect(g, 7, 15, 14, 2, p.sh);
+                rect(g, 8, 4, 12, 10, p.sh);
+                rect(g, 8, 7, 12, 7, p.mid);
+                rect(g, 9, 12, 10, 1, p.hi);
+                rect(g, 13, 3, 2, 11, p.re);
+                rect(g, 9, 3, 10, 2, GL.mid);
+                rect(g, 10, 4, 8, 1, GL.hi);
+                rect(g, 9, 13, 10, 1, GL.mid);
+                rect(g, 7, 1, 2, 2, p.re);
+                rect(g, 19, 1, 2, 2, p.re);
+                rect(g, 7, 15, 2, 2, 0xff3030);
+                rect(g, 19, 15, 2, 2, 0xff3030);
+                if (opts && opts.lightBar) {
+                    rect(g, 10, 9, 3, 2, 0x3050ff);
+                    rect(g, 13, 9, 3, 2, 0xff3030);
+                }
+                if (opts && opts.taxiSign) {
+                    rect(g, 11, 9, 4, 2, 0x1a1a1a);
+                    rect(g, 12, 9, 2, 1, 0xffdd20);
+                }
+                if (opts && opts.lkw) {
+                    rect(g, 6, 10, 16, 7, p.mid);
+                    rect(g, 7, 10, 14, 1, p.ao);
+                    rect(g, 7, 15, 14, 1, p.hi);
+                }
+            };
+
+            const build = (key, p, dir, opts) => {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                if (dir === 'east')  drawEast(g, p, opts);
+                else if (dir === 'south') drawSouth(g, p, opts);
+                else if (dir === 'west')  drawWest(g, p, opts);
+                else if (dir === 'north') drawNorth(g, p, opts);
+                g.generateTexture(key, W, H);
                 g.destroy();
             };
 
-            // Zivilfahrzeuge
-            buildCar('car0', { body: 0xc02030, roof: 0x7a1020 });  // Rotes Auto
-            buildCar('car1', { body: 0x2050c0, roof: 0x103070 });  // Blaues Auto
-            buildCar('car2', { body: 0xe0b020, roof: 0xa07010, taxiSign: true });  // Taxi gelb
-            buildCar('car3', { body: 0xf0f0f0, roof: 0xa0a0a0 });  // Weiss
-            buildCar('car4', { body: 0x303030, roof: 0x1a1a1a });  // Schwarz
+            const PAINT_ORDER = ['rot', 'blau', 'gelb', 'weiss', 'schwarz'];
+            const DIRS = ['east', 'south', 'west', 'north'];
+            PAINT_ORDER.forEach(paintKey => {
+                DIRS.forEach(dir => {
+                    build('veh_' + paintKey + '_' + dir, PAINTS[paintKey], dir, {});
+                });
+            });
+            // Spezialfahrzeuge: Polizei (blau + Lightbar), Taxi (gelb + Schild), LKW (rot + Pritsche)
+            DIRS.forEach(dir => {
+                build('veh_polizei_' + dir, PAINTS.blau, dir, { lightBar: true });
+                build('veh_taxi_'    + dir, PAINTS.gelb, dir, { taxiSign: true });
+                build('veh_lkw_'     + dir, PAINTS.rot,  dir, { lkw: true });
+            });
 
-            // Spezial-Fahrzeuge
-            buildCar('car5', { body: 0x2a4a9a, roof: 0xf0f0f0, lightBar: true });  // Polizei
-            buildCar('car6', { body: 0x7a9a3a, roof: 0x4a6a1a });  // Grüner Jeep-Look
-            buildCar('car7', { body: 0xd04020, roof: 0xf0f0f0, width: 30, height: 14 });  // Kleiner LKW
+            // Legacy-Alias car0..car7 -> east-Frame, damit alter Spawn-Code nicht bricht
+            const legacy = ['veh_rot_east','veh_blau_east','veh_taxi_east','veh_weiss_east','veh_schwarz_east','veh_polizei_east','veh_lkw_east','veh_lkw_east'];
+            legacy.forEach((srcKey, i) => {
+                // Textur-Kopie als neuer Key
+                if (!this.textures.exists('car' + i)) {
+                    const srcImg = this.textures.get(srcKey).getSourceImage();
+                    this.textures.addImage('car' + i, srcImg);
+                }
+            });
         }
 
         makeScooterSprite() {
@@ -1251,37 +1432,96 @@
         }
 
         makePedestrianSprite() {
-            // Fussgaenger in verschiedenen Farben (12x16 Pixel)
-            const outfits = [
-                { body: 0xc02040, hair: 0x3a2a1a },
-                { body: 0x206080, hair: 0x1a1a1a },
-                { body: 0x50a070, hair: 0x806030 },
-                { body: 0xa05020, hair: 0x4a2a1a },
-                { body: 0x8030a0, hair: 0x202020 }
-            ];
-            outfits.forEach((o, i) => {
+            // 6 Jacken-Varianten x 4 Richtungen (down/right/up/left), je
+            // Jacke mit 5 Pflicht-Nuancen (Highlight-Schulter, Mid-Koerper,
+            // Shadow-Flanke, AO-Saum, Reflex-Reissverschluss). 20x28 Pixel.
+            // Legacy-Keys ped0..ped5 zeigen auf *_down fuer alten Spawn.
+            const W = 20, H = 28;
+            const JACKETS = BootScene.JACKET_PALETTES;
+            const PANTS = BootScene.JACKET_PANTS;
+            const ORDER = BootScene.JACKET_ORDER;
+            const PANTS_ORDER = BootScene.JACKET_PANTS_ORDER;
+            const DIRS = ['down', 'right', 'up', 'left'];
+            const rect = (g, x, y, w, h, c, a) => { g.fillStyle(c, a == null ? 1 : a); g.fillRect(x, y, w, h); };
+
+            const draw = (key, p, pants, facing) => {
                 const g = this.make.graphics({ x: 0, y: 0, add: false });
-                g.fillStyle(0x000000, 0.3);
-                g.fillEllipse(6, 15, 8, 2);
-                // Beine
-                g.fillStyle(0x2a2a3a, 1);
-                g.fillRect(4, 11, 2, 3);
-                g.fillRect(6, 11, 2, 3);
-                // Koerper
-                g.fillStyle(o.body, 1);
-                g.fillRect(3, 6, 6, 6);
-                // Kopf
-                g.fillStyle(0xf5c89b, 1);
-                g.fillRect(4, 1, 4, 5);
-                // Haare
-                g.fillStyle(o.hair, 1);
-                g.fillRect(4, 1, 4, 2);
+                let dx = 0;
+                if (facing === 'right') dx = 1;
+                else if (facing === 'left') dx = -1;
+                // Boden-Schatten
+                rect(g, 5, 26, 10, 1, 0x000000, 0.4);
+                rect(g, 4, 27, 12, 1, 0x000000, 0.25);
+                // Hose
+                rect(g, 6, 22, 3, 4, pants.mid);
+                rect(g, 11, 22, 3, 4, pants.mid);
+                rect(g, 6, 25, 3, 1, pants.sh);
+                rect(g, 11, 25, 3, 1, pants.sh);
+                rect(g, 6, 22, 1, 4, pants.hi);
+                rect(g, 11, 22, 1, 4, pants.hi);
+                // Schuhe
+                rect(g, 6, 26, 3, 2, 0x1a1a1a);
+                rect(g, 11, 26, 3, 2, 0x1a1a1a);
+                // Rumpf
+                rect(g, 4 + dx, 10, 12, 13, p.mid);
+                // Shadow-Flanke rechts (Sonne von NW)
+                rect(g, 14 + dx, 10, 2, 13, p.sh);
+                // Highlight-Schultern
+                rect(g, 4 + dx, 10, 3, 1, p.hi);
+                rect(g, 13 + dx, 10, 3, 1, p.hi);
+                // Reissverschluss-Mitte (Shadow + Reflex-Pixel)
+                rect(g, 9 + dx, 11, 2, 11, p.sh);
+                rect(g, 10 + dx, 11, 1, 11, p.re);
+                // AO-Saum
+                rect(g, 4 + dx, 22, 12, 1, p.ao);
+                // Guertel
+                rect(g, 4 + dx, 20, 12, 1, p.sh);
                 // Arme
-                g.fillStyle(o.body, 1);
-                g.fillRect(2, 7, 1, 4);
-                g.fillRect(9, 7, 1, 4);
-                g.generateTexture('ped' + i, 12, 16);
+                rect(g, 2 + dx, 12, 2, 8, p.mid);
+                rect(g, 16 + dx, 12, 2, 8, p.mid);
+                rect(g, 3 + dx, 12, 1, 8, p.sh);
+                rect(g, 17 + dx, 12, 1, 8, p.sh);
+                rect(g, 2 + dx, 19, 2, 2, 0xf5c89b);
+                rect(g, 16 + dx, 19, 2, 2, 0xf5c89b);
+                // Kopf
+                rect(g, 6 + dx, 3, 8, 8, 0xf5c89b);
+                rect(g, 12 + dx, 3, 2, 8, 0xc89668);
+                rect(g, 13 + dx, 10, 1, 1, 0x8a5c30);
+                // Haare
+                if (facing === 'up') {
+                    rect(g, 6 + dx, 3, 8, 7, 0x1a1a1a);
+                    rect(g, 5 + dx, 4, 1, 4, 0x1a1a1a);
+                    rect(g, 14 + dx, 4, 1, 4, 0x1a1a1a);
+                } else {
+                    rect(g, 6 + dx, 3, 8, 3, 0x1a1a1a);
+                    rect(g, 5 + dx, 4, 1, 3, 0x1a1a1a);
+                    rect(g, 14 + dx, 4, 1, 3, 0x1a1a1a);
+                }
+                // Gesicht (nicht bei up)
+                if (facing === 'down') {
+                    rect(g, 7 + dx, 7, 2, 1, 0x1a1a1a);
+                    rect(g, 11 + dx, 7, 2, 1, 0x1a1a1a);
+                    rect(g, 8 + dx, 9, 4, 1, 0xc06040);
+                } else if (facing === 'right') {
+                    rect(g, 11 + dx, 7, 2, 1, 0x1a1a1a);
+                    rect(g, 8 + dx, 9, 4, 1, 0xc06040);
+                } else if (facing === 'left') {
+                    rect(g, 7 + dx, 7, 2, 1, 0x1a1a1a);
+                    rect(g, 8 + dx, 9, 4, 1, 0xc06040);
+                }
+                g.generateTexture(key, W, H);
                 g.destroy();
+            };
+
+            ORDER.forEach((jk, i) => {
+                const p = JACKETS[jk];
+                const pants = PANTS[PANTS_ORDER[i] || 'jeans'];
+                DIRS.forEach(dir => draw('npc_' + jk + '_' + dir, p, pants, dir));
+                // Legacy-Key ped<i> auf down-Variante
+                if (!this.textures.exists('ped' + i)) {
+                    const src = this.textures.get('npc_' + jk + '_down').getSourceImage();
+                    this.textures.addImage('ped' + i, src);
+                }
             });
         }
 
@@ -2895,29 +3135,43 @@
                 this.decorLayer.add(tree);
             });
 
-            // Fahrende Autos auf Strassen (GTA-Style)
+            // Fahrende Autos auf Strassen (GTA-Style, 5 Lackfarben x 4 Richtungen
+            // aus VEHICLE_PALETTES + Spezialvarianten Polizei/Taxi/LKW).
             this.cars = [];
             const drivable = highways.filter(w => ['primary','secondary','tertiary','residential','unclassified','service'].includes(w.tags.highway));
-            // 50 fahrende Autos, 8 Typen
+            // Pool mit Gewichten: Zivilfahrzeuge haeufig, Spezial selten
+            const CAR_POOL = [
+                { key: 'rot',     w: 5 }, { key: 'blau',    w: 5 },
+                { key: 'weiss',   w: 5 }, { key: 'schwarz', w: 5 }, { key: 'gelb', w: 3 },
+                { key: 'polizei', w: 1 }, { key: 'taxi',    w: 2 }, { key: 'lkw',  w: 2 }
+            ];
+            const totalWeight = CAR_POOL.reduce((s, e) => s + e.w, 0);
+            const pickCarType = () => {
+                let r = Math.random() * totalWeight;
+                for (const e of CAR_POOL) { r -= e.w; if (r <= 0) return e.key; }
+                return 'rot';
+            };
             const carTargetCount = Math.min(50, drivable.length);
             for (let i = 0; i < carTargetCount; i++) {
                 const w = drivable[Math.floor(Math.random() * drivable.length)];
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
                 if (pts.length < 2) continue;
                 const startIdx = Math.floor(Math.random() * (pts.length - 1));
-                const typeIdx = Math.floor(Math.random() * 8);
-                const car = this.add.image(pts[startIdx].x, pts[startIdx].y, 'car' + typeIdx);
+                const carKey = pickCarType();
+                const car = this.add.image(pts[startIdx].x, pts[startIdx].y, 'veh_' + carKey + '_east');
                 car.setDepth(45);
                 car.pathPts = pts;
                 car.pathIdx = startIdx;
                 car.pathT = 0;
+                car.vehKey = carKey;
+                car.vehDir = 'east';
                 // Polizei und Sportwagen schneller, LKW langsamer
                 let speed = 0.6 + Math.random() * 0.8;
-                if (typeIdx === 5) speed = 1.3 + Math.random() * 0.5;  // Polizei
-                if (typeIdx === 7) speed = 0.4 + Math.random() * 0.3;  // LKW
+                if (carKey === 'polizei') speed = 1.3 + Math.random() * 0.5;
+                if (carKey === 'lkw')     speed = 0.4 + Math.random() * 0.3;
                 car.speed = speed;
                 car.direction = Math.random() < 0.5 ? 1 : -1;
-                car.isPolice = typeIdx === 5;
+                car.isPolice = carKey === 'polizei';
                 this.cars.push(car);
                 this.decorLayer.add(car);
             }
@@ -2990,9 +3244,13 @@
                 this.scooters.push(scooter);
             }
 
-            // Fussgaenger
+            // Fussgaenger: 6 Jacken-Varianten x 4 Richtungen aus JACKET_PALETTES.
+            // In Flensburg uebergewichten wir Flensburg-Blau, in Rendsburg Rot.
             this.peds = [];
             const pedTargetCount = 45;
+            const JACKET_POOL = (this.city && this.city.name === 'FLENSBURG')
+                ? ['flensburg_blau','flensburg_blau','flensburg_blau','polizei_gruen','warnweste_gelb','tourist_braun','punker_lila']
+                : ['rendsburg_rot','rendsburg_rot','rendsburg_rot','polizei_gruen','warnweste_gelb','tourist_braun','punker_lila'];
             for (let i = 0; i < pedTargetCount; i++) {
                 const w = drivable[Math.floor(Math.random() * drivable.length)];
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
@@ -3005,10 +3263,13 @@
                 const px = pts[pIdx].x + (-dy / len) * offset;
                 const py = pts[pIdx].y + ( dx / len) * offset;
                 if (this.isInBuildingCollider(px, py)) continue;
-                const ped = this.add.image(px, py, 'ped' + (i % 5));
+                const jacketKey = JACKET_POOL[i % JACKET_POOL.length];
+                const ped = this.add.image(px, py, 'npc_' + jacketKey + '_down');
                 ped.setDepth(55);
                 ped.vx = (Math.random() - 0.5) * 0.3;
                 ped.vy = (Math.random() - 0.5) * 0.3;
+                ped.jacketKey = jacketKey;
+                ped.facing = 'down';
                 this.peds.push(ped);
             }
 
@@ -7283,7 +7544,7 @@
                 this.cars.forEach(c => this.updateCar(c, delta));
             }
 
-            // Fussgaenger bewegen (zufaellige langsame Streune)
+            // Fussgaenger bewegen (zufaellige langsame Streune, Richtungs-Frame wechselt)
             if (this.peds) {
                 this.peds.forEach(ped => {
                     ped.x += ped.vx * (delta / 16.66);
@@ -7291,6 +7552,17 @@
                     if (Math.random() < 0.01) {
                         ped.vx = (Math.random() - 0.5) * 0.4;
                         ped.vy = (Math.random() - 0.5) * 0.4;
+                    }
+                    if (!ped.jacketKey) return;
+                    const ax = Math.abs(ped.vx), ay = Math.abs(ped.vy);
+                    let facing = ped.facing || 'down';
+                    if (ax > 0.02 || ay > 0.02) {
+                        if (ax > ay) facing = ped.vx >= 0 ? 'right' : 'left';
+                        else         facing = ped.vy >= 0 ? 'down'  : 'up';
+                    }
+                    if (facing !== ped.facing) {
+                        ped.facing = facing;
+                        ped.setTexture('npc_' + ped.jacketKey + '_' + facing);
                     }
                 });
             }
@@ -7318,7 +7590,6 @@
             // Zielpunkt
             const nextIdx = car.pathIdx + car.direction;
             if (nextIdx < 0 || nextIdx >= pts.length) {
-                // Richtung umdrehen
                 car.direction *= -1;
                 return;
             }
@@ -7336,7 +7607,21 @@
             const t = car.pathT / segLen;
             car.x = start.x + dx * t;
             car.y = start.y + dy * t;
-            car.setRotation(Math.atan2(dy, dx));
+            // Bus hat keine 4-Richtungs-Frames, bleibt bei setRotation
+            if (car.isBus || !car.vehKey) {
+                car.setRotation(Math.atan2(dy, dx));
+                return;
+            }
+            // 4-Richtungs-Frame aus pre-renderten Spritesheet waehlen
+            const ax = Math.abs(dx), ay = Math.abs(dy);
+            let dir;
+            if (ax > ay) dir = dx >= 0 ? 'east' : 'west';
+            else         dir = dy >= 0 ? 'south' : 'north';
+            if (dir !== car.vehDir) {
+                car.vehDir = dir;
+                car.setTexture('veh_' + car.vehKey + '_' + dir);
+            }
+            car.setRotation(0);
         }
 
         doAttack() {

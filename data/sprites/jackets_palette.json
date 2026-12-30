@@ -1,0 +1,83 @@
+{
+  "name": "jackets",
+  "frame_size": { "w": 20, "h": 28 },
+  "directions": ["down", "right", "up", "left"],
+  "notes": "NPC-Jacken-Varianten mit 5 Pflicht-Nuancen pro Jacke: Highlight-Schulter, Mid-Koerper, Shadow-Flanke, AO-Saum, Reflex-Reissverschluss.",
+  "jackets": {
+    "flensburg_blau": {
+      "label": "Flensburg-Blau (Buerger)",
+      "nuances": {
+        "highlight": "0x4878c4",
+        "mid":       "0x2d5aa0",
+        "shadow":    "0x1e3e78",
+        "ao":        "0x0c1c48",
+        "reflex":    "0xb0c8e8"
+      }
+    },
+    "rendsburg_rot": {
+      "label": "Rendsburg-Rot (Gegner)",
+      "nuances": {
+        "highlight": "0xd04040",
+        "mid":       "0xaa2020",
+        "shadow":    "0x6a1414",
+        "ao":        "0x2c0808",
+        "reflex":    "0xe88080"
+      }
+    },
+    "polizei_gruen": {
+      "label": "Polizei-Gruen",
+      "nuances": {
+        "highlight": "0x4a8c3a",
+        "mid":       "0x2e6224",
+        "shadow":    "0x1a4018",
+        "ao":        "0x0a1e0a",
+        "reflex":    "0xa0d890"
+      }
+    },
+    "warnweste_gelb": {
+      "label": "Warnweste (Bauarbeiter)",
+      "nuances": {
+        "highlight": "0xffee20",
+        "mid":       "0xe8c410",
+        "shadow":    "0x8a7008",
+        "ao":        "0x3a2c04",
+        "reflex":    "0xffff80"
+      }
+    },
+    "tourist_braun": {
+      "label": "Tourist (Lederjacke)",
+      "nuances": {
+        "highlight": "0x7a5438",
+        "mid":       "0x5a3c24",
+        "shadow":    "0x3a2614",
+        "ao":        "0x1c1008",
+        "reflex":    "0x9a7c58"
+      }
+    },
+    "punker_lila": {
+      "label": "Punker (Lila Jeansjacke)",
+      "nuances": {
+        "highlight": "0x6a3a7a",
+        "mid":       "0x48225e",
+        "shadow":    "0x2c1440",
+        "ao":        "0x140820",
+        "reflex":    "0x9c6ab4"
+      }
+    }
+  },
+  "skin": {
+    "light":  { "mid": "0xf5c89b", "shadow": "0xc89668", "ao": "0x8a5c30" },
+    "medium": { "mid": "0xc89668", "shadow": "0x8a5c30", "ao": "0x4c2e18" },
+    "dark":   { "mid": "0x7a4c28", "shadow": "0x4c2e18", "ao": "0x24140a" }
+  },
+  "pants": {
+    "jeans":   { "highlight": "0x4868a8", "mid": "0x2c4878", "shadow": "0x1a2e50", "ao": "0x0a1428" },
+    "schwarz": { "highlight": "0x3a3a44", "mid": "0x1a1a28", "shadow": "0x0a0a14", "ao": "0x040408" },
+    "khaki":   { "highlight": "0x9a8a62", "mid": "0x6a5e3a", "shadow": "0x403824", "ao": "0x1e1a10" }
+  },
+  "atlas": {
+    "columns": 4,
+    "rows": 6,
+    "image": "jackets.png"
+  }
+}

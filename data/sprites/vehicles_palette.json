@@ -1,0 +1,70 @@
+{
+  "name": "vehicles",
+  "frame_size": { "w": 28, "h": 18 },
+  "directions": ["east", "south", "west", "north"],
+  "notes": "5 Pflicht-Nuancen pro Lackfarbe: Highlight-Dach, Mid-Karosserie, Shadow-Seite, AO-Unterboden, Reflex-Glanzpixel. Richtungen entsprechen Phaser-Frame-Index 0..3 (east=right, dann im Uhrzeigersinn).",
+  "paints": {
+    "rot": {
+      "label": "Rot (Zivil)",
+      "nuances": {
+        "highlight": "0xdd3a4a",
+        "mid":       "0xc02030",
+        "shadow":    "0x7a1020",
+        "ao":        "0x4a0a14",
+        "reflex":    "0xff9098"
+      }
+    },
+    "blau": {
+      "label": "Blau (Zivil)",
+      "nuances": {
+        "highlight": "0x3e78e4",
+        "mid":       "0x2050c0",
+        "shadow":    "0x103070",
+        "ao":        "0x08143a",
+        "reflex":    "0xa8c8ff"
+      }
+    },
+    "gelb": {
+      "label": "Gelb (Taxi)",
+      "nuances": {
+        "highlight": "0xffd43a",
+        "mid":       "0xe0b020",
+        "shadow":    "0xa07010",
+        "ao":        "0x4a3808",
+        "reflex":    "0xfff4a0"
+      }
+    },
+    "weiss": {
+      "label": "Weiss",
+      "nuances": {
+        "highlight": "0xffffff",
+        "mid":       "0xf0f0f0",
+        "shadow":    "0xc0c0c0",
+        "ao":        "0x606060",
+        "reflex":    "0xf8f8e8"
+      }
+    },
+    "schwarz": {
+      "label": "Schwarz",
+      "nuances": {
+        "highlight": "0x5a5a5a",
+        "mid":       "0x303030",
+        "shadow":    "0x1a1a1a",
+        "ao":        "0x080808",
+        "reflex":    "0xa0a0a0"
+      }
+    }
+  },
+  "glass": {
+    "highlight": "0xb4d4e8",
+    "mid":       "0x6a94a8",
+    "shadow":    "0x3a5e70",
+    "ao":        "0x182834",
+    "reflex":    "0xffffff"
+  },
+  "atlas": {
+    "columns": 4,
+    "rows": 5,
+    "image": "vehicles.png"
+  }
+}

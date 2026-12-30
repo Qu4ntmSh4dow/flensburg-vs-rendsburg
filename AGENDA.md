@@ -182,8 +182,8 @@ Alles hier verÃ¤ndert das Spielbild binnen weniger Builds und ist handwerklich
 
 ### Python-Pipeline (`pipeline/`) â€” damit die Grafik offline mehr Detail bekommt
 - [ ] HÃ¶hendaten aus SH-Open-Data (DGM1), z-Wert pro GebÃ¤ude
-- [ ] Spritesheet-Generator Fahrzeuge (10 Varianten, 4 Richtungen, 5 Lackfarben)
-- [ ] Spritesheet-Generator NPCs (FuÃŸgÃ¤nger, Radfahrer, Polizist, Tourist)
+- [x] Spritesheet-Generator Fahrzeuge (10 Varianten, 4 Richtungen, 5 Lackfarben) (2026-12-30 16:00, foerde-krieg-stdl-1600, SHA_NACHTRAG, 5 Lackfarben rot/blau/gelb/weiss/schwarz x 4 Richtungen east/south/west/north + Polizei/Taxi/LKW als Overlay-Varianten = 32 Fahrzeug-Frames, VEHICLE_PALETTES mit 5 Pflicht-Nuancen pro Lack: Hi-Dach/Mid-Karosserie/Sh-Flanke/AO-Unterboden/Reflex-Chrom; pipeline/sprites.py als Pillow-Pendant, data/sprites/vehicles_palette.json als Spiegel, updateCar nutzt setTexture(veh_key_dir) statt setRotation)
+- [x] Spritesheet-Generator NPCs (Fussgaenger, Radfahrer, Polizist, Tourist) (2026-12-30 16:00, foerde-krieg-stdl-1600, SHA_NACHTRAG, 6 Jacken flensburg_blau/rendsburg_rot/polizei_gruen/warnweste_gelb/tourist_braun/punker_lila x 4 Richtungen down/right/up/left = 24 NPC-Frames, JACKET_PALETTES mit 5 Nuancen Hi-Schulter/Mid-Koerper/Sh-Flanke/AO-Saum/Reflex-Reissverschluss, Enemy/Peds nutzen neue Keys, Ped-Update wechselt Richtungs-Frame nach vx/vy)
 - [x] Noise-Generator Pflasterstein + Asphalt (Perlin + Voronoi) (2026-12-30 13:00, foerde-krieg-stdl-1300, d036260, asphalt Hi 0x3a383f/Mid 0x232128/Sh 0x14121a/AO 0x080810/Var 0x2d2520, pflaster Hi 0x6f6b52/Mid 0x55523e/Sh 0x3a3828/AO 0x1e1d14/Var 0x4a3e2e, pipeline/textures.py mit tilebar Perlin+Voronoi, TileSprite-Overlays mit GeometryMask)
 - [x] Noise-Generator Gras + Erdboden (Perlin) (2026-12-30 13:00, foerde-krieg-stdl-1300, d036260, Hi 0x6d8a38/Mid 0x4a5a24/Sh 0x30401a/AO 0x1c260f/Var 0x766228, pipeline/textures.py, Park-Overlay als TileSprite mit GeometryMask)
 - [ ] Wikidata-Query fÃ¼r Landmark-Erkennung
