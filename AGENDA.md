@@ -8,7 +8,16 @@ Alles was von hier an gebaut wird, ist **Design-Verbesserung**: tiefere Farbnuan
 
 **Referenz-Look**: GTA 2 Residential/Downtown/Industrial. Wenn's wie Google Maps aussieht, falsch. Wenn's wie GTA 5 aussieht, falsch. Wenn's wie GTA 2 Flensburg aussieht, richtig.
 
-**Bild-Smoothness**: Fenster-Vollbild, 60 Hz stabil, Kamera-Lerp butterweich, keine Jitter, Zoom-Wechsel sauber interpoliert.
+**Bild-Smoothness**: Fenster-Vollbild, 60 Hz stabil, Input-Reaktion unter 1 Frame (ACCEL ≥ 0.4, DECEL ≥ 0.5), Kamera folgt eng (Lerp ≥ 0.2) aber ohne Jitter, Zoom-Wechsel sauber interpoliert.
+
+**Feines Pixel-Raster (bindend für alle Flächen-Texturen)**:
+- Dachziegel-Schindel-Reihen **alle 2 Pixel** (nicht alle 4 – so grob wie zuletzt war zu blass)
+- Mauerwerk-Fugen **alle 3 Pixel** horizontal, versetzt alle 6 Pixel vertikal
+- Fensterrahmen mindestens **1-Pixel-Rahmen + 1-Pixel-Sprosse** innen
+- Bordstein-Highlight **1-Pixel-Oberkante hell, 2-Pixel-Fuß dunkel**
+- Pflasterstein-Pattern **4×4-Pixel-Steine** mit 1-Pixel-Fuge dazwischen
+- Grastuffs **einzelne Pixel**, nicht Flächen – mindestens 1 Variation-Pixel alle 8×8 Pixel
+- Wasser-Schaumlinie **1-Pixel-Streifen** am Ufer
 
 **Commits**: nur sachlich-deutsch mit Umlauten, keine Attribution, keine Co-Author-Zeile, keine Slot-/Tagesmarker im Message-Text.
 

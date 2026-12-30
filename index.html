@@ -127,15 +127,17 @@
         VIEW_H = window.innerHeight;
     });
     const WORLD_SCALE = 220000;
-    const PLAYER_SPEED = 340;   // etwas flinker
-    const PLAYER_SPRINT = 660;
+    const PLAYER_SPEED = 420;   // direkt spürbar, aber nicht teleportig
+    const PLAYER_SPRINT = 780;
     const PLAYER_SCALE = 0.7;
     const CAMERA_ZOOM = 2.6;
     const MARKT_LAT = 54.7795;
     const MARKT_LON = 9.4261;
-    // Smoothere Bewegung: Beschleunigung weicher, Abbremsen minimal straffer
-    const ACCEL = 0.12;      // war 0.18 — jetzt butterweiche Kurve
-    const DECEL = 0.16;      // war 0.22 — weniger abruptes Stehenbleiben
+    // Snappy Response: Input muss sofort spürbar sein, aber nicht ruckelig
+    const ACCEL = 0.42;      // Beschleunigung springt direkt an (frueher 0.12, deutlich traeger)
+    const DECEL = 0.55;      // Abbremsen knackig, kein Weiter-Gleiten
+    // Minimum, damit auch kurze Tipp-Impulse sichtbar sind
+    const MIN_INPUT_IMPULSE = 0.55; // beim ersten Tastendruck sofort >=55 % Velocity
     const MINIMAP_W = 240;
     const MINIMAP_H = 180;
     const MINIMAP_ZOOM = 0.28;
@@ -921,7 +923,8 @@
             this.waterCooldown = 0;
 
             // Kamera folgt Spieler sehr smooth, kleine Deadzone, Lead-Ahead
-            this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
+            // Kamera folgt enger: 0.18 statt 0.08 -> reagiert sofort auf Richtungswechsel
+            this.cameras.main.startFollow(this.player, true, 0.22, 0.22);
             this.cameras.main.setZoom(CAMERA_ZOOM);
             this.cameras.main.setDeadzone(20, 20);
             this.cameras.main.setFollowOffset(0, 0);
@@ -5272,13 +5275,25 @@
                 targetVx *= 0.707; targetVy *= 0.707;
             }
 
-            // Smoothe Beschleunigung / Abbremsen
-            const lerp = (targetVx === 0 && targetVy === 0) ? DECEL : ACCEL;
+            // Snappy Response: Input springt sofort an, Abbremsen ebenfalls knackig.
+            // Erster Tastendruck aus Stillstand setzt mindestens MIN_INPUT_IMPULSE Velocity,
+            // damit kurze Tipp-Impulse sichtbar sind.
+            const stopping = (targetVx === 0 && targetVy === 0);
+            const lerp = stopping ? DECEL : ACCEL;
+            const prevVx = this.velX, prevVy = this.velY;
             this.velX += (targetVx - this.velX) * lerp;
             this.velY += (targetVy - this.velY) * lerp;
-            // Snap auf 0 wenn sehr nahe (vermeidet dauerhaftes Mikro-Wackeln)
-            if (Math.abs(this.velX) < 2) this.velX = 0;
-            if (Math.abs(this.velY) < 2) this.velY = 0;
+            if (!stopping) {
+                if (targetVx !== 0 && Math.abs(prevVx) < 1 && Math.abs(this.velX) < Math.abs(targetVx) * MIN_INPUT_IMPULSE) {
+                    this.velX = targetVx * MIN_INPUT_IMPULSE;
+                }
+                if (targetVy !== 0 && Math.abs(prevVy) < 1 && Math.abs(this.velY) < Math.abs(targetVy) * MIN_INPUT_IMPULSE) {
+                    this.velY = targetVy * MIN_INPUT_IMPULSE;
+                }
+            }
+            // Snap auf 0 wenn sehr nahe (vermeidet Mikro-Wackeln beim Stehen)
+            if (Math.abs(this.velX) < 3) this.velX = 0;
+            if (Math.abs(this.velY) < 3) this.velY = 0;
 
             this.player.setVelocity(this.velX, this.velY);
             // Fuer Facing-Check nutzen wir die aktuelle (geglaettete) Velocity
