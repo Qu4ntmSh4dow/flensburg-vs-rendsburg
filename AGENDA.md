@@ -94,10 +94,10 @@ Alles hier verändert das Spielbild binnen weniger Builds und ist handwerklich k
 
 ### Landmarks mit erkennbarer Silhouette
 - [ ] Schwebefähre Rendsburg (animiert hin und her über den Kanal)
-- [ ] Hafenspitze Flensburg mit rot-weißem Leuchtfeuer und Lichtstrahl nachts
+- [x] Hafenspitze Flensburg mit rot-weißem Leuchtfeuer und Lichtstrahl nachts (2026-12-30 14:00, foerde-krieg-stdl-1400, a6c7fd6)
 - [ ] Westindienspeicher am Hafen (4 Backstein-Rottöne, rostiges Stahldach)
 - [ ] Museumsberg mit Treppenstufen und Geländer
-- [ ] Deutsches Haus mit Säulenfront
+- [x] Deutsches Haus mit Säulenfront (2026-12-30 14:00, foerde-krieg-stdl-1400, a6c7fd6)
 - [ ] ZOB mit Bussteigen und transluzentem Glasdach
 - [ ] Bahnhof Flensburg mit Gleis-Schotter und Schwellen
 - [ ] Bahnhof Rendsburg mit Schwebefähren-Abfahrt
