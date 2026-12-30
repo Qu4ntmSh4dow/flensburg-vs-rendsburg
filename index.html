@@ -1435,6 +1435,91 @@
                     if (!this.chimneys) this.chimneys = [];
                     this.chimneys.push({ x: chx + chimW/2, y: chy - 1 });
                 }
+
+                // Tag 5 (02.01 morgens): Antennen und Sat-Schuesseln auf Daechern.
+                // Drei Typen, deterministisch via idx verteilt. Positioniert in
+                // Dach-Quadrant OPPOSITE zum Schornstein (damit sie nicht uebereinander
+                // liegen). Nur fuer Haeuser >= 2 Levels und sinnvoll grosse Dachflaeche.
+                if (levels >= 2 && bw > 14 && bh > 14) {
+                    const rB = this.polygonBounds(roofPts);
+                    const rW2 = rB.maxX - rB.minX;
+                    const rH2 = rB.maxY - rB.minY;
+                    // Quadrant gegenueber dem Schornstein-Quadranten
+                    const antQuad = (idx % 4 + 2) % 4;
+                    const afx = antQuad === 0 || antQuad === 3 ? 0.3 : 0.7;
+                    const afy = antQuad === 0 || antQuad === 1 ? 0.3 : 0.7;
+                    const ax = rB.minX + rW2 * afx;
+                    const ay = rB.minY + rH2 * afy;
+
+                    // Typ-Wahl: 0 = TV-Yagi-Antenne, 1 = Sat-Schuessel,
+                    // 2 = Mobilfunkmast (nur hoehere Haeuser), 3 = nichts
+                    let antType;
+                    const slotPick = (idx * 13) % 11;
+                    if (slotPick < 3) antType = 0;           // ~27% TV-Antenne
+                    else if (slotPick < 6) antType = 1;      // ~27% Sat
+                    else if (slotPick < 7 && levels >= 4) antType = 2; // ~9% Mast
+                    else antType = 3;
+
+                    if (antType === 0) {
+                        // TV-Yagi-Antenne: dunkler Mast + 3 Crossbars absteigend
+                        const mastH = 6;
+                        const mastCol = 0x1a1a1a;
+                        const mastShade = 0x000000;
+                        // Schatten (1px nach Suedost)
+                        this.buildingLayer.fillStyle(mastShade, 0.5);
+                        this.buildingLayer.fillRect(ax + 1, ay - mastH + 1, 1, mastH);
+                        // Mast
+                        this.buildingLayer.fillStyle(mastCol, 1);
+                        this.buildingLayer.fillRect(ax, ay - mastH, 1, mastH);
+                        // Crossbars: unten breit, nach oben schmaler (Yagi-Richtcharakteristik)
+                        this.buildingLayer.fillRect(ax - 2, ay - 2, 5, 1);
+                        this.buildingLayer.fillRect(ax - 1, ay - 4, 3, 1);
+                        this.buildingLayer.fillRect(ax - 1, ay - 6, 2, 1);
+                        // Fuss am Dach (kleiner Sockel)
+                        this.buildingLayer.fillStyle(this.varyColor(roofColor, -25), 1);
+                        this.buildingLayer.fillRect(ax - 1, ay, 3, 1);
+                    } else if (antType === 1) {
+                        // Sat-Schuessel: weisse Schale schraeg, 1px-Arm Richtung Suedost,
+                        // Halterung 2px nach unten zum Dach.
+                        const dishCol = 0xf4f0e8;       // offwhite
+                        const dishShade = 0xb8b0a0;     // Schatten-Ring
+                        const strutCol = 0x2a2a2a;
+                        // Halterung
+                        this.buildingLayer.fillStyle(strutCol, 1);
+                        this.buildingLayer.fillRect(ax, ay - 2, 1, 2);
+                        // Schale: ellipse 4x3, Schatten unten-rechts
+                        this.buildingLayer.fillStyle(dishShade, 1);
+                        this.buildingLayer.fillEllipse(ax + 1, ay - 2, 4, 3);
+                        this.buildingLayer.fillStyle(dishCol, 1);
+                        this.buildingLayer.fillEllipse(ax, ay - 3, 4, 3);
+                        // LNB-Arm: 1px nach Suedost (Empfaenger-Spitze)
+                        this.buildingLayer.fillStyle(strutCol, 1);
+                        this.buildingLayer.fillRect(ax + 1, ay - 2, 1, 1);
+                        this.buildingLayer.fillRect(ax + 2, ay - 1, 1, 1);
+                    } else if (antType === 2) {
+                        // Mobilfunk-/Funkmast: hoher 1px-Mast mit rotem Blitzlicht-Topper.
+                        const mastH = 10;
+                        const mastCol = 0x303030;
+                        const tipCol = 0xff2030;
+                        // Schatten
+                        this.buildingLayer.fillStyle(0x000000, 0.4);
+                        this.buildingLayer.fillRect(ax + 1, ay - mastH + 1, 1, mastH);
+                        // Mast
+                        this.buildingLayer.fillStyle(mastCol, 1);
+                        this.buildingLayer.fillRect(ax, ay - mastH, 1, mastH);
+                        // 3 Stuetz-Streben (Pyramidenform)
+                        this.buildingLayer.lineStyle(1, mastCol, 0.7);
+                        this.buildingLayer.lineBetween(ax, ay - mastH + 3, ax - 2, ay);
+                        this.buildingLayer.lineBetween(ax, ay - mastH + 3, ax + 2, ay);
+                        // Rotes Signal-Licht an der Spitze (deterministisches Blinken
+                        // waere nice-to-have, hier erstmal statisch; nachts sichtbar)
+                        this.buildingLayer.fillStyle(tipCol, 1);
+                        this.buildingLayer.fillRect(ax, ay - mastH - 1, 1, 1);
+                        // Fuss-Sockel
+                        this.buildingLayer.fillStyle(this.varyColor(roofColor, -30), 1);
+                        this.buildingLayer.fillRect(ax - 1, ay, 3, 1);
+                    }
+                }
             });
 
             // Slot20: Rauch-Partikel-Emitter pro Schornstein.
