@@ -178,15 +178,15 @@ Alles hier verändert das Spielbild binnen weniger Builds und ist handwerklich k
 - [ ] Höhendaten aus SH-Open-Data (DGM1), z-Wert pro Gebäude
 - [ ] Spritesheet-Generator Fahrzeuge (10 Varianten, 4 Richtungen, 5 Lackfarben)
 - [ ] Spritesheet-Generator NPCs (Fußgänger, Radfahrer, Polizist, Tourist)
-- [x] Noise-Generator Pflasterstein + Asphalt (Perlin + Voronoi) (2026-12-30 13:00, foerde-krieg-stdl-1300, asphalt Hi 0x3a383f/Mid 0x232128/Sh 0x14121a/AO 0x080810/Var 0x2d2520, pflaster Hi 0x6f6b52/Mid 0x55523e/Sh 0x3a3828/AO 0x1e1d14/Var 0x4a3e2e, pipeline/textures.py mit tilebar Perlin+Voronoi, TileSprite-Overlays mit GeometryMask)
-- [x] Noise-Generator Gras + Erdboden (Perlin) (2026-12-30 13:00, foerde-krieg-stdl-1300, Hi 0x6d8a38/Mid 0x4a5a24/Sh 0x30401a/AO 0x1c260f/Var 0x766228, pipeline/textures.py, Park-Overlay als TileSprite mit GeometryMask)
+- [x] Noise-Generator Pflasterstein + Asphalt (Perlin + Voronoi) (2026-12-30 13:00, foerde-krieg-stdl-1300, d036260, asphalt Hi 0x3a383f/Mid 0x232128/Sh 0x14121a/AO 0x080810/Var 0x2d2520, pflaster Hi 0x6f6b52/Mid 0x55523e/Sh 0x3a3828/AO 0x1e1d14/Var 0x4a3e2e, pipeline/textures.py mit tilebar Perlin+Voronoi, TileSprite-Overlays mit GeometryMask)
+- [x] Noise-Generator Gras + Erdboden (Perlin) (2026-12-30 13:00, foerde-krieg-stdl-1300, d036260, Hi 0x6d8a38/Mid 0x4a5a24/Sh 0x30401a/AO 0x1c260f/Var 0x766228, pipeline/textures.py, Park-Overlay als TileSprite mit GeometryMask)
 - [ ] Wikidata-Query für Landmark-Erkennung
 - [ ] GeoJSON-Simplify für Gebäude-Polygone (shapely.simplify)
 - [ ] Vector-Tile-System in Chunks
 - [ ] Textur-Atlas aller Dachtypen (eine PNG + Palette-JSON)
 - [ ] Dachtyp-Erkenner aus Grundriss-Geometrie
 - [ ] Industrie-vs-Wohnhaus-Erkenner (OSM landuse)
-- [x] Palette-Generator aus Satellitenbild (k-means, 5 Nuancen pro Flächentyp) (2026-12-30 13:00, foerde-krieg-stdl-1300, pipeline/palette.py mit Mini-k-means, data/textures/*_palette.json als Ziel, default_nuances-Fallback ohne Bild)
+- [x] Palette-Generator aus Satellitenbild (k-means, 5 Nuancen pro Flächentyp) (2026-12-30 13:00, foerde-krieg-stdl-1300, d036260, pipeline/palette.py mit Mini-k-means, data/textures/*_palette.json als Ziel, default_nuances-Fallback ohne Bild)
 - [ ] Fassaden-Variations-Generator (128×128 PNG pro Gebäude)
 - [ ] Dach-Variations-Generator (64×64 Schindel-Pattern, 6 Varianten)
 - [ ] Street-Furniture-Spritesheet (Bänke, Papierkörbe, Poller, Blumenkästen)
