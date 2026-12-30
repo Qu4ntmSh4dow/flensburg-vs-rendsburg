@@ -46,7 +46,7 @@ Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeite
 - [ ] **Tag 8 abends**: Verkehrszeichen (Stoppschilder, Vorfahrt-gewaehren)
 - [ ] **Tag 9 morgens**: Ampeln an grossen Kreuzungen, animiert (Rot-Gelb-Gruen)
 - [ ] **Tag 9 abends**: Parkende Autos entlang Strassenrand (statisch, 10% der Autos)
-- [ ] **Tag 10 morgens**: Multi-Frame-Walk-Animation Spieler (4 Frames pro Richtung)
+- [x] **Tag 10 morgens**: Multi-Frame-Walk-Animation Spieler (4 Frames pro Richtung) (2026-12-30 04:15, slot19, 0a60ef6)
 - [ ] **Tag 10 abends**: Autos biegen an Kreuzungen (nicht nur umkehren)
 - [ ] **Tag 11 morgens**: Bushaltestellen aus OSM extrahieren, mit Wartehaus-Sprite
 - [ ] **Tag 11 abends**: Spieler kann in Bus einsteigen (naehe + F, faehrt mit)
