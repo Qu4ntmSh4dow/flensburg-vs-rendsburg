@@ -65,6 +65,12 @@ Alles hier verändert das Spielbild binnen weniger Builds und ist handwerklich k
 - [ ] **HUD im Pennergame-Stil**: dunkelbraun-ocker Rahmen statt schwarzer Boxen, Pixelfont, Ikonen-Bar (Pfand-Münze, Flasche, Herz) am unteren Bildrand
 - [ ] **Anklickbare Pfandflaschen** auf Boden (Spieler läuft drauf → Flasche verschwindet, Pfand-Counter +0,25 €)
 
+### Wahrzeichen als echte Pixel-Sprites (Pennergame-Stil, kein generischer Gebäude-Blob)
+- [ ] **Nordertor Flensburg**: historisches Stadttor aus rotem Backstein mit zwei runden Treppengiebeln und mittigem Spitzbogen-Durchgang. Sprite ca. 48×56 Pixel, Backstein-Rotbraun in 5 Nuancen, verwitterte Kupferzier, kleines Wappen in der Mitte. Als Landmark-Objekt an lat 54.7918 / lon 9.4318.
+- [ ] **Exerzierplatz (Exe) / Friesischer Berg**: große Freifläche mit Dreckgrün-Rasen, ringsum alte Kastanien-Bäume (dickerer Stamm, breite Krone), 4–6 schmiedeeiserne Bänke verteilt, 2 Flaschensammler-Spots (Haufen von Pilsener-Flaschen + Einkaufswagen). Markt-Zelte am Südrand bei Volksfest-Variante.
+- [ ] **Hafen-Casino beim ZOB**: breites flaches Gebäude mit großem Neon-Schriftzug "CASINO" in Pink/Türkis auf dem Dach, verspiegelte dunkle Scheiben, Palmen-Deko links und rechts der Eingangstür, rot-weißer Teppich davor. Bei Nacht leuchtet das Neon doppelt stark. Platzierung beim ZOB (lat 54.7818 / lon 9.4395).
+- [ ] **ZOB Flensburg mit fahrenden Bussen**: gepflasterter Platz mit 6 nummerierten Haltebuchten (gelbe Linien), 3 Bushaltestellen-Häuschen aus Glas mit Fahrplan-Aushang, **2 fahrende Autobus-Sprites** (28×12 Pixel, Autokraft-Rot-Weiß oder NAH.SH-Gelb-Blau), die am ZOB entlangfahren und an den Haltebuchten kurz stehen bleiben.
+
 ### Palette-Vertiefung
 - [x] Palette Flensburg: Highlight-Rot-Dach + Shadow-Rot-Dach + AO-Rot-Dach als eigene Hex-Konstanten (nicht on-the-fly berechnet) (2026-12-30 12:08, foerde-krieg-stdl-1200, 39f4ca7)
 - [ ] Palette Rendsburg: Fachwerkbalken-Braun vs. Putz-Ocker als Paar-Hex ausarbeiten (Giebel-Lesbarkeit)
