@@ -1,164 +1,245 @@
-# Harte Agenda - 4 Wochen Grafik-Polish
+# Backlog – Grafik, Details, Python
 
-## ZIELBILD (bindend fuer jeden Build)
+## ZIELBILD (bindend für jeden Build)
 
 **Referenz**: https://retroonline.net/Windows/Grand%20Theft%20Auto%202
-GTA 2 Retro-Online-Look, nur mit Flensburg und Rendsburg als Map.
+GTA-2-Retro-Online-Look mit Flensburg und Rendsburg als Map.
 
 - **Perspektive**: Top-Down leicht geneigt wie GTA 2, Kamera folgt Spieler
-- **Farben**: gesaettigt, hart, GTA-2-Palette (Tuerkis, Orange, Lila, Giftgruen, Neon-Pink). Nicht naturalistisch.
+- **Farben**: gesättigt, hart, GTA-2-Palette (Türkis, Orange, Lila, Giftgrün, Neon-Pink). Nicht naturalistisch.
 - **Schatten**: hart, keine Soft-Shadows oder Shadow-Maps
-- **Gebaeude**: flat shaded Pixel-Art mit markanten Einzelfarben, Pseudo-3D Side-Walls aber in satten Farben, nicht realistisch
-- **Strassen**: Schwarz-grau mit weissen Mittelstreifen und Zebrastreifen
+- **Gebäude**: flat shaded Pixel-Art mit markanten Einzelfarben, Pseudo-3D-Side-Walls, aber in satten Farben, nicht realistisch
+- **Straßen**: schwarz-grau mit weißen Mittelstreifen und Zebrastreifen
 - **Fahrzeuge**: klein, rund, klare Grundfarbe pro Auto wie in GTA 2
-- **Beleuchtung**: nachts Neon-Schilder, Laternen-Kegel, Autoscheinwerfer - allesamt mit Bloom
+- **Beleuchtung**: nachts Neon-Schilder, Laternen-Kegel, Autoscheinwerfer – allesamt mit Bloom
 - **KEIN** Photorealismus, KEIN Shadow-Mapping, KEIN Normal-Mapping, KEIN Film-Grain, KEIN DOF
-- **JA** zu WebGL-Shadern wenn sie den GTA-2-Vibe verstaerken (Bloom, Chromatic Aberration an Neon, Vignette), nicht wenn sie realistischer machen
+- **JA** zu WebGL-Shadern, wenn sie den GTA-2-Vibe verstärken (Bloom, Chromatic Aberration an Neon, Vignette), nicht wenn sie realistischer machen
 
-Jeder Build vergleicht sein Ergebnis gedanklich mit Screenshots von GTA 2 Residential/Downtown/Industrial. Wenn's wie GTA 5 aussieht, falsch. Wenn's wie Google Maps aussieht, falsch. Wenn's wie GTA 2 Flensburg aussieht, richtig.
+Jeder Build vergleicht sich gedanklich mit GTA-2-Screenshots. Wenn's wie GTA 5 aussieht, falsch. Wenn's wie Google Maps aussieht, falsch. Wenn's wie GTA 2 Flensburg aussieht, richtig.
 
-**DETAIL-REGEL**: Jeder Punkt der Agenda, der nicht explizit minimal verlangt wird, bringt mehr Pixel-Detail als die vorige Version. Keine platten Farbflaechen. Dachziegel sichtbar, Mauerwerk mit Fuge, Fenster-Rahmen, Schatten-Stufen. Wenn ein Rendering mit weniger als drei Farbvarianten derselben Flaeche auskommt, ist es zu platt - mehr Nuance rein.
+**DETAIL-REGEL (hart)**: Jede Fläche – Dach, Wand, Straße, Gras, Wasser – braucht **mindestens 5 Farbnuancen** derselben Grundfarbe. Keine platten Farbflächen mehr. Es gibt immer Highlight (hellster Pixel oben/Sonnenseite), Mid (Grundton), Shadow (Schattenseite, dunkler), Ambient Occlusion (fast schwarz an Kanten und Ritzen) und mindestens einen Zwischenton, z. B. ein verwitterter Fleck oder eine zufällige Textur-Variation. Dachziegel sichtbar, Mauerwerk mit Fuge, Fenster-Rahmen, Schatten-Stufen. Wer mit weniger auskommt, macht es zu platt – mehr Nuance rein.
 
 ---
 
-Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeiten strikt von oben nach unten. Wenn ein Tag-Thema fertig wird, abhaken und zum naechsten. Wenn ein Thema an einem Tag nicht ganz fertig wird, Unterpunkte im Backlog anlegen und am naechsten Tag weitermachen - die Agenda wartet.
+## Arbeitsweise
 
-## Woche 1 - Gebaeude-Volumen und Landmarks (29.12.2026 - 04.01.2027)
+Keine Tage, keine Wochen. Jeder Autobuild-Slot nimmt den obersten offenen `- [ ]` aus dem passenden Bereich (per Keyword-Filter bei Nacht-Slots, sonst beliebig von oben nach unten). Erledigt wird `- [x] (<Datum HH:MM>, slotXX, <sha>)` abgehakt. Commits **ohne** Co-Author-Zeile, **ohne** Claude-Attribution – nur der eigentliche Grafik-/Detail-/Pipeline-Beitrag im Message-Text.
 
-- [x] **Tag 1 (29.12 morgens)**: Pseudo-3D-Grundgeruest, Side-Walls, versetztes Dach (v0.7)
-- [x] **Tag 1 (29.12 abends)**: Spezialrendering fuer Nordertor als 3D-Backsteintor mit Bogen und Spitzdach (2026-12-29 19:35, c7ff8cf)
-- [x] **Tag 2 (30.12 morgens)**: Johanniskirche mit Turm und Spitze (2026-12-29 20:40, 3c18647)
-- [x] **Tag 2 (30.12 abends)**: Rathaus Flensburg mit Giebelfassade, Uhr (2026-12-29 22:05, b9ede1e)
-- [x] **Tag 3 (31.12 morgens)**: Marienkirche Rendsburg als 3D-Backsteinbau (2026-12-29 23:00, slot14, 19f14a2)
-- [x] **Tag 3 (31.12 abends)**: Hochbruecke Rendsburg als Stahlkonstruktion ueber den Kanal (2026-12-30 00:05, slot15, 2859273)
-- [x] **Tag 4 (01.01 morgens)**: Vier Dachtypen prozedural: Satteldach, Walmdach, Flachdach, Zeltdach (je nach Grundriss) (2026-12-30 06:05, slot01, 860d8e9)
-- [x] **Tag 4 (01.01 abends)**: Schornsteine mit animiertem Rauch (3 Partikel pro Sekunde) (2026-12-30 05:10, slot20, e2af2a6)
-- [x] **Tag 5 (02.01 morgens)**: Antennen, Sat-Schuesseln auf Daechern (2026-12-30 07:26, slot-am, a18ca93)
-- [x] **Tag 5 (02.01 abends)**: Giebelfassaden mit Fenster-Rahmen und Fensterlaeden (2026-12-30 08:45, slot03)
-- [x] **Tag 6 (03.01 morgens)**: Balkone an Mehrfamilienhaeusern (automatisch anhand building:levels) (2026-12-30 10:00, slot04, b225e19)
-- [ ] **Tag 6 (03.01 abends)**: Ladeneingaenge an Erdgeschoss von Strassenhaeusern (farbige Markise)
-- [ ] **Tag 7 (04.01 morgens)**: Graffitis / Werbe-Tags auf grossen Waenden (procedurale Platzierung)
-- [ ] **Tag 7 (04.01 abends)**: Hauseingaenge markieren (dunkle Oeffnung mit Nummer) am Spieler-Zuhause
+Wenn ein Punkt in einem Lauf nicht komplett wird: Unterpunkte anhängen, nächster Lauf macht weiter. Die Reihenfolge innerhalb eines Bereichs ist Priorität – oben sichtbarste Verbesserung, unten Feinschliff.
 
-## Woche 2 - Strassen und Verkehr (05.01 - 11.01)
+**Grafik und Details haben Vorfahrt**. Python-Pipeline wird parallel ausgebaut, weil sie die Grafik direkt besser macht (Spritesheets, Noise-Texturen, Simplify, Höhendaten). Entwicklung beschleunigen: jeder Slot soll **real sichtbaren** Fortschritt pro Lauf liefern, keine halbfertigen Wireframes.
 
-- [x] **Tag 8 morgens**: Zebrastreifen an Kreuzungen (automatisch an highway-intersections) (2026-12-30 01:05, slot16, 793cd34)
-- [ ] **Tag 8 abends**: Verkehrszeichen (Stoppschilder, Vorfahrt-gewaehren)
-- [ ] **Tag 9 morgens**: Ampeln an grossen Kreuzungen, animiert (Rot-Gelb-Gruen)
-- [ ] **Tag 9 abends**: Parkende Autos entlang Strassenrand (statisch, 10% der Autos)
-- [x] **Tag 10 morgens**: Multi-Frame-Walk-Animation Spieler (4 Frames pro Richtung) (2026-12-30 04:15, slot19, 0a60ef6)
-- [ ] **Tag 10 abends**: Autos biegen an Kreuzungen (nicht nur umkehren)
-- [ ] **Tag 11 morgens**: Bushaltestellen aus OSM extrahieren, mit Wartehaus-Sprite
-- [ ] **Tag 11 abends**: Spieler kann in Bus einsteigen (naehe + F, faehrt mit)
-- [ ] **Tag 12 morgens**: Fahrradwege sichtbar (helle Linie an Strassenrand)
-- [ ] **Tag 12 abends**: Radfahrer-NPCs (schneller als Fussgaenger, auf Radwegen)
-- [ ] **Tag 13 morgens**: Strassennamen-Beschriftung (OSM-Name an laengeren Strassen)
-- [ ] **Tag 13 abends**: Hausnummern an Gebaeuden im Innenstadtbereich
-- [x] **Tag 14 morgens**: Bordstein-Textur verfeinern (helle Oberkante, dunkler Fuss) (2026-12-29 22:00, Strassen-3D v1, V1 Lichtbordstein)
-- [ ] **Tag 14 abends**: Gullys und Kanalisation-Deckel auf Strassen
+---
 
-## Woche 3 - Beleuchtung und Tag/Nacht (12.01 - 18.01)
+## Gebäude, Volumen, Details
 
-- [x] **Tag 15 morgens**: Tag/Nacht-Zyklus Grundgeruest (3 Min = 1 Tag, Ambient aendert sich) (2026-12-30 02:00, slot17, 3d89ae0)
-- [ ] **Tag 15 abends**: Fenster leuchten nachts unterschiedlich (zufallsgesteuert ein/aus)
-- [ ] **Tag 16 morgens**: Laternen leuchten nachts mit Lichtkegel um sich
-- [ ] **Tag 16 abends**: Autoscheinwerfer werfen Lichtkegel nachts
-- [ ] **Tag 17 morgens**: Mondlicht und Sternenhimmel (dunkel-blaue Nacht)
-- [ ] **Tag 17 abends**: Sonnenauf-/untergang (orange-rot-tint 2 Min lang)
-- [ ] **Tag 18 morgens**: Schattenwurf von Gebaeuden dreht sich mit Sonnenstand
-- [ ] **Tag 18 abends**: Spieler hat eigenen Schattenwurf
-- [ ] **Tag 19 morgens**: Neon-Schilder an Bars und Clubs (Flackern)
-- [ ] **Tag 19 abends**: Reflektionen in Pfuetzen nach Regen
-- [ ] **Tag 20 morgens**: Nebel am frühen Morgen und Abend (weisser Overlay)
-- [ ] **Tag 20 abends**: Blitze bei Gewitter (selten, lauter Flash)
-- [ ] **Tag 21 morgens**: Schneeflocken-Partikel (Winter-Overlay)
-- [ ] **Tag 21 abends**: Regen-Partikel mit Aufschlag auf Boden
+- [x] (2026-12-29 abends, c7ff8cf) Nordertor als 3D-Backsteintor mit Bogen und Spitzdach
+- [x] (2026-12-29 20:40, 3c18647) Johanniskirche mit Turm und Spitze
+- [x] (2026-12-29 22:05, b9ede1e) Rathaus Flensburg mit Giebelfassade, Uhr
+- [x] (2026-12-29 23:00, slot14, 19f14a2) Marienkirche Rendsburg als 3D-Backsteinbau
+- [x] (2026-12-30 00:05, slot15, 2859273) Hochbrücke Rendsburg als Stahlkonstruktion über den Kanal
+- [x] (2026-12-30 06:05, slot01, 860d8e9) Vier Dachtypen prozedural: Satteldach, Walmdach, Flachdach, Zeltdach
+- [x] (2026-12-30 05:10, slot20, e2af2a6) Schornsteine mit animiertem Rauch
+- [x] (2026-12-30 07:26, slot-am, a18ca93) Antennen, Sat-Schüsseln auf Dächern
+- [x] (2026-12-30 08:45, slot03) Giebelfassaden mit Fenster-Rahmen und Fensterläden
+- [x] (2026-12-30 10:00, slot04, b225e19) Balkone an Mehrfamilienhäusern
+- [ ] Ladeneingänge an Erdgeschoss von Straßenhäusern (farbige Markise mit Streifen + 5 Farbtönen)
+- [ ] Graffitis / Werbe-Tags auf großen Wänden (prozedurale Platzierung, 5+ Farben pro Tag)
+- [ ] Hauseingänge markieren (dunkle Öffnung mit Nummer, warmes Lichtglimmen) am Spieler-Zuhause
+- [ ] Mauerwerk-Fugen: einzelne Backsteinreihen sichtbar, **5 Farbvarianten pro Wand** (Highlight, Mid, Shadow, AO, verwitterter Fleck)
+- [ ] Dachziegel-Textur: kleine Schindelreihen statt flaches Dachrot, 4 Rottöne + Moosfleck
+- [ ] Fensterläden (offen/zu) prozedural, mit Scharnier-Schatten, 3 Holztöne
+- [ ] Blumenkästen vor Fenstern in Innenstadt-Häusern (bunte Pixel-Patches)
+- [ ] Regenrinnen an Hauskanten (silberner Pixel-Streifen mit Rost-Punkten)
+- [ ] Hausnummern an Gebäuden im Innenstadtbereich
+- [ ] Schilder über Ladeneingängen (Pixel-Logos für Bäcker, Kiosk, Döner, Apotheke)
+- [ ] Werbeschilder an Hausecken (Markenlogos als abstrahierte Pixel-Blocks, Neon-Varianten)
+- [ ] Specker-Steinchen in Betonflächen (Noise-Dots auf grauen Flächen, 4 Grautöne)
+- [ ] Verwitterte Fassaden in Hafen-Industriegebieten (dunkle Flecken, Rost-Streifen, abgeplatzter Putz)
+- [ ] Dachrinnen-Übergänge mit kleinen Rohrstücken (3D-Pixel-Detail an Hauskanten)
+- [ ] Erker, Zwerchhäuser und Mansarden prozedural auf größeren Häusern
+- [ ] Türgriffe als 1-Pixel-Highlight an Haustüren
+- [ ] Hausnummer-Schilder in zwei Stilen (klassisch weiß + modern schwarz)
 
-## Woche 4 - Vegetation, Wasser, Details (19.01 - 25.01)
+## Landmarks
 
-- [x] **Tag 22 morgens**: Fuenf Baumsorten (Eiche, Birke, Tanne, Linde, Buche) je nach OSM-Tag (2026-12-30 03:00, slot18, 546073f)
-- [ ] **Tag 22 abends**: Baumschatten dynamisch mit Sonne
-- [ ] **Tag 23 morgens**: Hecken an Gaerten (OSM barrier=hedge)
-- [ ] **Tag 23 abends**: Blumenbeete in Parks (bunte Pixel-Patches)
-- [ ] **Tag 24 morgens**: Wasserwellen-Animation (animierter Shader auf Water-Layer)
-- [ ] **Tag 24 abends**: Spiegelung von Gebaeuden auf Wasser (Reflektion)
-- [ ] **Tag 25 morgens**: Moewen uber dem Hafen (fliegende Partikel-Sprites)
-- [ ] **Tag 25 abends**: Fische springen aus Wasser (seltene Animation)
-- [ ] **Tag 26 morgens**: Kraene am Hafen von Flensburg
-- [ ] **Tag 26 abends**: Container-Terminals mit stapelbaren Containern
-- [ ] **Tag 27 morgens**: Schwebefaehre Rendsburg (animiert hin und her)
-- [ ] **Tag 27 abends**: Faehre Flensburg-Daenemark (gross, mit Autodeck)
-- [ ] **Tag 28 morgens**: Wochenmarkt-Staende an Marktplaetzen (an Wochenenden?)
-- [ ] **Tag 28 abends**: Alkoholbuden am Hafen, Fischbroetchen-Stand
+- [ ] Schwebefähre Rendsburg (animiert hin und her über Kanal)
+- [ ] Hafenspitze Flensburg mit Leuchtfeuer (rot-weißer Turm, Lichtstrahl nachts)
+- [ ] Westindienspeicher am Hafen (Backstein, 4 Rottöne, rostiges Stahldach)
+- [ ] Museumsberg mit Treppe hoch (Stufen prozedural, Geländer)
+- [ ] Deutsches Haus (Theater) mit Säulenfront
+- [ ] ZOB mit Bussteigen und Glasdach (transluzentes Dach)
+- [ ] Bahnhof Flensburg mit Gleisanlage (Schotter-Textur, Gleise mit Schwellen)
+- [ ] Bahnhof Rendsburg mit Schwebefähre-Abfahrt
+- [ ] Marienkirche Flensburg (Innenstadt) mit Spitzdach
+- [ ] Alter Friedhof mit Backstein-Umzäunung
+- [ ] Deutsches Grenzbüro (Harrislee)
+- [ ] Marktplatz Rendsburg mit Brunnen (Wasser-Partikel)
+- [ ] Spielplatz Volkspark in Flensburg (bunte Pixel-Spielgeräte)
 
-## Woche 5 - AAA-Grafik-Pipeline mit WebGL (26.01 - 01.02)
+## Straßen, Verkehr, Infrastruktur
 
-Referenzen: PlayCanvas (Townscaper-Browser), Quake-3-WebGL-Ports, Modern-Warfare-Browser-Tech-Demos, die.io-Games mit Shader-Nutzung, Unity-WebGL-Showcases.
+- [x] (2026-12-30 01:05, slot16, 793cd34) Zebrastreifen an Kreuzungen
+- [x] (2026-12-29 22:00, Straßen-3D v1) Bordstein-Textur verfeinern (helle Oberkante, dunkler Fuß)
+- [x] (2026-12-30 04:15, slot19, 0a60ef6) Multi-Frame-Walk-Animation Spieler (4 Frames pro Richtung)
+- [ ] Verkehrszeichen (Stoppschilder, Vorfahrt-gewähren) an Kreuzungen, rückseitig sichtbar
+- [ ] Ampeln an großen Kreuzungen, animiert (Rot-Gelb-Grün-Zyklus, Glow nachts)
+- [ ] Parkende Autos entlang Straßenrand (statisch, 10 % der Autos, 5 Lackfarben)
+- [ ] Autos biegen an Kreuzungen (nicht nur umkehren)
+- [ ] Bushaltestellen aus OSM extrahieren, mit Wartehaus-Sprite (Glas + Dach)
+- [ ] Spieler kann in Bus einsteigen (nähe + F, fährt mit)
+- [ ] Fahrradwege sichtbar (helle Linie am Straßenrand, rot eingefärbt in Kreuzungen)
+- [ ] Radfahrer-NPCs (schneller als Fußgänger, auf Radwegen)
+- [ ] Straßennamen-Beschriftung (OSM-Name an längeren Straßen)
+- [ ] Gullys und Kanalisation-Deckel auf Straßen (3 Grauton-Varianten, Rost-Flecken)
+- [ ] Mittelstreifen durchbrochen auf Hauptstraßen, durchgezogen auf Kreisverkehr
+- [ ] Pflasterstein-Textur für Fußgängerzonen (Noise-generiert via Python, 5 Grau-/Beigetöne)
+- [ ] Kreisverkehre mit Mittelinsel (begrünt) an großen Kreuzungen
+- [ ] Tankstellen (Shell-Gelb oder Aral-Blau) auf Ausfallstraßen
+- [ ] Parkplätze (OSM amenity=parking) mit Markierungslinien
+- [ ] Baustellen-Absperrungen (orange-rot gestreift) randomisiert auf 2 Straßen
+- [ ] Taxis (gelb, mit Dachschild) als eigene Auto-Variante
+- [ ] Polizeiautos (grün-silber) in seltenen Fällen (1 pro Stadt)
+- [ ] Autos leicht variieren (Hatchback, Kombi, Transporter, Cabrio offen)
+- [ ] Transporter mit Firmen-Logo auf Seite (DHL-Rot, UPS-Braun abstrahiert)
+- [ ] Straßenschilder (grün = Autobahn, blau = Ortsschild, gelb = Bus)
+- [ ] Zaun-Varianten: Jägerzaun, Maschendraht, Gussgitter (Pixel-Muster)
+- [ ] Papierkörbe und Mülltonnen am Straßenrand (grau/schwarz, gelber Deckel = Gelbe Tonne)
 
-- [ ] **Tag 29 slot1-04**: Phaser auf WebGL-Renderer zwingen, FX-Pipeline aktivieren
-- [ ] **Tag 29 slot2-06**: Custom-Pipeline Shader fuer Gebaeude (Fake-Normal-Map aus Pseudo-Hoehe)
-- [ ] **Tag 29 slot3-08**: Bloom-Post-FX aktiv (Dachkanten, Fenster, Laternen)
-- [ ] **Tag 29 slot4-10**: Partikelsystem fuer Schornstein-Rauch (Phaser 3 Particles)
-- [ ] **Tag 29 slot5-12**: Partikelsystem fuer Auspuffgase am Auto-Heck
-- [ ] **Tag 29 slot6-14**: Partikelsystem fuer Wasserspritzer bei Schiffen
-- [ ] **Tag 29 slot7-16**: Wind-Shader fuer Baumkronen (horizontales Wiggle)
-- [ ] **Tag 29 slot8-18**: Chromatic-Aberration-Post-FX bei Lichtkegeln nachts
-- [ ] **Tag 29 slot9-20**: Film-Grain-Post-FX (dezent, GTA-Trevor-Vibe)
-- [ ] **Tag 29 slot10-22**: Vignette-Post-FX
-- [ ] **Tag 29 slot11-00**: Spielername-Floating-Text ueber Spieler
-- [ ] **Tag 29 slot12-02**: Camera-Shake bei Explosionen oder Ampel zerstoeren
-- [ ] **Tag 29 slot13-04**: Depth-of-Field-Effekt an Raendern des Viewports
+## Beleuchtung, Tag/Nacht, Wetter
 
-- [ ] **Tag 30-35**: Fortgeschrittenes Shading
-  - Shadow-Maps fuer Gebaeude mit Sonnenstand
-  - Normal-Maps fuer Strassen (Pflastersteine)
-  - Water-Shader mit animierten Wellen
-  - Specular-Reflections auf Wasser
-  - Fenster-Reflections (Himmelsfarbe)
-  - Baum-Billboards mit Multi-Angle-Textures
-  - Instanced-Rendering fuer 1000+ Objekte
+- [x] (2026-12-30 02:00, slot17, 3d89ae0) Tag/Nacht-Zyklus Grundgerüst (3 Min = 1 Tag, Ambient ändert sich)
+- [ ] Fenster leuchten nachts unterschiedlich (zufallsgesteuert ein/aus pro Fenster, 2 Lichtwärme-Töne)
+- [ ] Laternen leuchten nachts mit Lichtkegel um sich (weicher Gradient, AO-Ring am Fuß)
+- [ ] Autoscheinwerfer werfen Lichtkegel nachts (zwei Strahlen, dreieckig)
+- [ ] Mondlicht und Sternenhimmel (dunkel-blaue Nacht, 3 Blautöne)
+- [ ] Sonnenauf-/untergang (orange-rot-tint 2 Min lang, warmer Himmel)
+- [ ] Schattenwurf von Gebäuden dreht sich mit Sonnenstand
+- [ ] Spieler hat eigenen Schattenwurf (hart, richtungsabhängig)
+- [ ] Neon-Schilder an Bars und Clubs (Flackern, Chromatic Aberration)
+- [ ] Reflektionen in Pfützen nach Regen (himmelblaue Spiegelung)
+- [ ] Nebel am frühen Morgen und Abend (weißer Overlay, Tiefen-Fade)
+- [ ] Blitze bei Gewitter (selten, lauter Flash, 1 Sekunde Taghimmel)
+- [ ] Schneeflocken-Partikel (Winter-Overlay)
+- [ ] Regen-Partikel mit Aufschlag auf Boden (kleine Kreise)
+- [ ] Rotes Blinklicht an Funktürmen und hohen Gebäuden (nachts)
+- [ ] Ampel-Reflektionen auf Straßen-Asphalt (nachts)
+- [ ] Rückleuchten rot bei fahrenden Autos nachts
+- [ ] Leuchtwerbung an Shopping-Centern
+- [ ] Baustellen-Baken mit gelbem Flackerlicht nachts
 
-## Woche 6 - Python-Pipeline-Ausbau (02.02 - 08.02)
+## Vegetation, Wasser, Hafen
 
-Pipeline liegt unter `pipeline/`. Erst `python pipeline/build.py` lokal ausfuehren, dann die erzeugten `data/*.json` committen, damit der Browser sie laedt.
+- [x] (2026-12-30 03:00, slot18, 546073f) Fünf Baumsorten je nach OSM-Tag
+- [ ] Baumschatten dynamisch mit Sonne
+- [ ] Hecken an Gärten (OSM barrier=hedge, 3 Grüntöne)
+- [ ] Blumenbeete in Parks (bunte Pixel-Patches, 6 Blütenfarben randomisiert)
+- [ ] Wasserwellen-Animation (animierter Shader auf Water-Layer, 5 Blautöne)
+- [ ] Spiegelung von Gebäuden auf Wasser (Reflektion)
+- [ ] Möwen über dem Hafen (fliegende Partikel-Sprites)
+- [ ] Fische springen aus Wasser (seltene Animation)
+- [ ] Kräne am Hafen von Flensburg (Pixel-Stahlgerüst, Gegengewicht, Haken)
+- [ ] Container-Terminals mit stapelbaren Containern (rot, blau, gelb, grau, grün)
+- [ ] Fähre Flensburg-Dänemark (groß, mit Autodeck)
+- [ ] Alkoholbuden am Hafen, Fischbrötchen-Stand
+- [ ] Gras-Textur mit 5 Grüntönen statt einer Farbe (Python-Noise, zusätzlich Löwenzahn-Pixel)
+- [ ] Wasseroberfläche mit leichten Schaumlinien am Ufer
+- [ ] Felsen und Steine am Hafen (dunkle Pixel-Cluster, 4 Grautöne)
+- [ ] Segelboote im Hafen (beige Rumpf + weißes Segel)
+- [ ] Motorboote im Kanal (klein, weiß, mit Spiegelbild)
+- [ ] Hafenpoller (kurze schwarze Zylinder) am Kai
+- [ ] Rettungsringe (rot-weiß) an Hafenkanten
+- [ ] Baumstumpf-Varianten für Winter (keine Blätter, braune Äste)
+- [ ] Wochenmarkt-Stände an Marktplätzen (Freitag/Samstag, bunte Markise)
 
-- [ ] Hoehendaten aus SH-Open-Data (DGM) in pipeline/build.py einbauen
-- [ ] Spritesheet-Generator (Pillow) fuer Fahrzeuge, NPCs, Props (pipeline/sprites.py)
-- [ ] Automatischer Landmark-Erkenner via Wikidata-Query
-- [ ] GeoJSON-Simplify fuer schnelleres Laden (shapely.simplify)
-- [ ] Vector-Tile-System: Welt in Chunks laden, nur sichtbare rendern
-- [ ] GTFS-Realtime-Proxy in Python (fuer NAH.SH-Busse Live)
-- [ ] Noise-Generator (Pillow + numpy) fuer GTA-2-artige Pflasterstein-Texturen
+## WebGL, Shader, Partikel, Post-FX
 
-## Woche 7 - Gameplay-Tiefe (09.02 - 15.02)
+- [ ] Phaser auf WebGL-Renderer zwingen, FX-Pipeline aktivieren
+- [ ] Custom-Pipeline-Shader für Gebäude (Fake-Normal-Map aus Pseudo-Höhe)
+- [ ] Bloom-Post-FX aktiv (Dachkanten, Fenster, Laternen)
+- [ ] Partikelsystem für Auspuffgase am Auto-Heck
+- [ ] Partikelsystem für Wasserspritzer bei Schiffen
+- [ ] Wind-Shader für Baumkronen (horizontales Wiggle)
+- [ ] Chromatic-Aberration-Post-FX bei Lichtkegeln nachts
+- [ ] Vignette-Post-FX (dezent)
+- [ ] Camera-Shake bei Explosionen oder Ampel zerstören
+- [ ] Shader für Wasserwellen (sin-Welle auf Vertex-Position)
+- [ ] Noise-Shader für Asphalt (körnige Textur statt flach)
+- [ ] Ambient-Occlusion-ish-Shader an Gebäudekanten (dunkler Rand)
+- [ ] Spielername-Floating-Text über Spieler
+- [ ] HUD-Overlays: Tacho bei Autofahren, Minimap-Kompass
+- [ ] Partikel-Sprite-Pool für Rauch, Funken, Blätter (10 000+ Partikel mit Instancing)
+- [ ] Palette-Shader der Grundtöne live verschiebt (Tag/Nacht/Winter) ohne Sprite-Swap
 
-- [ ] Inventar-System (F fuer Interact, Items aufsammeln)
+## Python-Pipeline (parallel zur Grafik, beschleunigt alles)
+
+Pipeline liegt unter `pipeline/`. `python pipeline/build.py` lokal, dann `data/*.json` committen. Ziel: weniger Last im Browser, mehr pre-computed Detail, mehr Grafik-Pracht ohne Runtime-Kosten.
+
+- [ ] Höhendaten aus SH-Open-Data (DGM1) einbauen, pro Gebäude ein z-Wert
+- [ ] Spritesheet-Generator (Pillow) für Fahrzeuge (10 Varianten, 4 Richtungen, 5 Lackfarben)
+- [ ] Spritesheet-Generator für NPCs (Fußgänger, Radfahrer, Polizist)
+- [ ] Noise-Generator (Pillow + numpy) für Pflasterstein- und Asphalt-Texturen (Perlin + Voronoi)
+- [ ] Noise-Generator für Gras- und Erdboden-Texturen (Perlin)
+- [ ] Wikidata-Query für Landmark-Erkennung (über Name-Tag hinaus)
+- [ ] GeoJSON-Simplify für Gebäude-Polygone (shapely.simplify) – schneller Load
+- [ ] Vector-Tile-System: Welt in Chunks, nur sichtbare aktiv
+- [ ] GTFS-Realtime-Proxy für NAH.SH-Busse (Live-Positionen im Spiel)
+- [ ] Textur-Atlas für alle Dachtypen (eine .png für alle Varianten + Palette-JSON)
+- [ ] Automatischer Dachtyp-Erkenner aus Grundriss-Geometrie
+- [ ] Automatische Erkennung von Industriegebäude vs. Wohnhaus (OSM landuse)
+- [ ] Baumbestand-Dichte aus OSM mit Pillow visualisiert als Dichte-Map
+- [ ] Laternen aus OSM highway=lamp als Punkt-Liste in data/*.json
+- [ ] Bushaltestellen (highway=bus_stop) separiert in data/*.json
+- [ ] Pre-computed-Shadow-Masks als PNG pro Gebäude-Richtung
+- [ ] Palette-Generator: nimmt Satellitenbild und extrahiert dominante Farben per k-means (**liefert 5-Farben-Palette pro Flächentyp**)
+- [ ] Facade-Variation-Generator: pro Gebäude eindeutige Fassaden-Textur (Backstein, Putz, Fachwerk) als 128×128-PNG
+- [ ] Dach-Variation-Generator: Dachziegel-Pattern als 64×64-PNG, 6 Varianten
+- [ ] Street-Furniture-Spritesheet: Bänke, Papierkörbe, Poller, Blumenkästen
+- [ ] Vehicle-Damage-Variations: dieselbe Autofarbe mit 3 Verschleißstufen
+
+## Fortgeschrittenes Shading (nur wenn Basis sitzt)
+
+- [ ] Shadow-Maps für Gebäude mit Sonnenstand
+- [ ] Normal-Maps für Straßen (Pflastersteine)
+- [ ] Water-Shader mit animierten Wellen + Specular
+- [ ] Fenster-Reflections (Himmelsfarbe spiegelt)
+- [ ] Baum-Billboards mit Multi-Angle-Textures
+- [ ] Instanced-Rendering für 1000+ Objekte
+- [ ] Light-Cookie-Textures für Laternen (Form des Lichtkegels)
+- [ ] Gloss-Effekt auf nassen Straßen nach Regen
+
+## Gameplay-Tiefe (nach Grafik)
+
+- [ ] Inventar-System (F für Interact, Items aufsammeln)
 - [ ] Fahrzeuge einsteigen und fahren
-- [ ] Wanted-Level 0-5 mit Polizei-NPCs
-- [ ] Missionen von Haendlern annehmen
-- [ ] Stealing-Mechanik fuer E-Scooter
-- [ ] Hunger und Erschoepfung
-- [ ] Mini-Karte unten links mit Zielmarker
+- [ ] Wanted-Level 0–5 mit Polizei-NPCs
+- [ ] Missionen von Händlern annehmen
+- [ ] Stealing-Mechanik für E-Scooter
+- [ ] Hunger und Erschöpfung
 - [ ] Taxi-Rufen via Handy
-- [ ] Kaufen in Laeden
+- [ ] Kaufen in Läden
+- [ ] Punkte-System für zerstörte Props
+- [ ] Verfolgungsjagd-Logik mit Polizei-Autos
+- [ ] Savegame via LocalStorage mit Versions-Fallback
 
-## Woche 8 - Content-Push + Multiplayer-Stub (16.02 - 22.02)
+## Content-Push
 
 - [ ] 50 statt 20 Landmarks pro Stadt
-- [ ] Unterschiedliche NPC-Stile (Punks, Rentner, Touristen)
-- [ ] Jahreszeiten-Zyklus (Winter = Schnee + kahle Baeume)
-- [ ] Veranstaltungen (Weihnachtsmarkt, Hafenfest)
+- [ ] Unterschiedliche NPC-Stile (Punks, Rentner, Touristen, Studenten)
+- [ ] Jahreszeiten-Zyklus (Winter = Schnee + kahle Bäume)
+- [ ] Veranstaltungen (Weihnachtsmarkt in Flensburg, Hafenfest im Sommer)
+- [ ] Specific-Lokal-Flair: Flensburger Rum-Fass irgendwo versteckt, Kieker Tierpark
 - [ ] WebRTC-Multiplayer-Stub (2 Spieler)
-- [ ] Chat-Bubble ueber Spieler
-- [ ] Savegame via LocalStorage mit Versions-Fallback
+- [ ] Chat-Bubble über Spieler
 
 ## Backlog-Prinzip
 
-- Jeder der 13 Tasks pro Tag nimmt den OBERSTEN offenen `- [ ]`-Punkt seiner Agenda-Zone.
-- Zonen (slot1-13) sind Grafik-, Infrastruktur-, Pipeline-Baustellen die parallel laufen koennen.
-- Nach Erledigung: `[x] (yyyy-mm-dd HH:MM, git-sha)` eintragen.
-- Falls ein Item in einem Lauf nicht komplett wird, Unteritems anhaengen.
+- Jeder Slot (13 Tag + 7 Nacht) nimmt den OBERSTEN offenen `- [ ]` des passenden Bereichs oder generell oben.
+- Nach Erledigung: `- [x] (<yyyy-mm-dd HH:MM>, slotXX, <sha>)` eintragen.
+- Falls nicht komplett, Unteritems anhängen.
 - Code-Cleanup und Refactoring ist VERBOTEN. Nur sichtbare oder spielbare Verbesserung.
-- Phaser 3 bleibt der Renderer, aber WebGL-Pipelines sind erlaubt.
-- Python-Pipeline-Verbesserungen (Woche 6) sind erlaubt wenn sie zu besserer Browser-Grafik fuehren.
-- Zielvision: GTA-3-Niveau im Browser, Flensburg und Rendsburg so detailliert erkennbar wie moeglich.
+- Phaser 3 bleibt der Renderer, WebGL-Pipelines sind erlaubt.
+- Python-Pipeline-Verbesserungen sind gleichwertig zu Grafik – sie ermöglichen bessere Grafik offline.
+- **Jeder Commit ohne Co-Author-Zeile, ohne Claude-Attribution.**
+- **Jede Fläche mindestens 5 Farbnuancen (Highlight, Mid, Shadow, AO, Variation) – sonst zurück zur Palette.**
+- Zielvision: GTA-3-Niveau im Browser, Flensburg und Rendsburg so detailliert erkennbar wie möglich.
