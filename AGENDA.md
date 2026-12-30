@@ -35,7 +35,7 @@ Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeite
 - [x] **Tag 4 (01.01 abends)**: Schornsteine mit animiertem Rauch (3 Partikel pro Sekunde) (2026-12-30 05:10, slot20, e2af2a6)
 - [x] **Tag 5 (02.01 morgens)**: Antennen, Sat-Schuesseln auf Daechern (2026-12-30 07:26, slot-am, a18ca93)
 - [x] **Tag 5 (02.01 abends)**: Giebelfassaden mit Fenster-Rahmen und Fensterlaeden (2026-12-30 08:45, slot03)
-- [ ] **Tag 6 (03.01 morgens)**: Balkone an Mehrfamilienhaeusern (automatisch anhand building:levels)
+- [x] **Tag 6 (03.01 morgens)**: Balkone an Mehrfamilienhaeusern (automatisch anhand building:levels) (2026-12-30 10:00, slot04)
 - [ ] **Tag 6 (03.01 abends)**: Ladeneingaenge an Erdgeschoss von Strassenhaeusern (farbige Markise)
 - [ ] **Tag 7 (04.01 morgens)**: Graffitis / Werbe-Tags auf grossen Waenden (procedurale Platzierung)
 - [ ] **Tag 7 (04.01 abends)**: Hauseingaenge markieren (dunkle Oeffnung mit Nummer) am Spieler-Zuhause

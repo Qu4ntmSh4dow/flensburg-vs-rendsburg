@@ -1313,6 +1313,31 @@
                 const dx3d = SUN_OFFSET_X * vh;
                 const dy3d = SUN_OFFSET_Y * vh;
 
+                // Tag 6 morgens: Balkone fuer Mehrfamilienhaeuser.
+                // Heuristik: ab 3 Geschossen, aber Nichtwohn-Typen ausschliessen
+                // (Fabrik, Industrie, Kirche, Garage). OSM building=apartments/
+                // residential/house erzwingt Balkone, auch wenn Tag fehlt.
+                const btag = (w.tags.building || '').toLowerCase();
+                const nonResidential = (
+                    btag === 'industrial' || btag === 'warehouse' ||
+                    btag === 'church'     || btag === 'cathedral' ||
+                    btag === 'chapel'     || btag === 'garage'    ||
+                    btag === 'garages'    || btag === 'shed'      ||
+                    btag === 'retail'     || btag === 'commercial' ||
+                    btag === 'supermarket'|| btag === 'hospital'  ||
+                    btag === 'school'     || btag === 'university' ||
+                    btag === 'train_station' || btag === 'hangar'
+                );
+                const residentialTag = (
+                    btag === 'apartments' || btag === 'residential' ||
+                    btag === 'house'      || btag === 'terrace'     ||
+                    btag === 'dormitory'
+                );
+                const hasBalconies = levels >= 3 && !nonResidential &&
+                                     (residentialTag || !btag || levels >= 4);
+                // Phasenversatz pro Haus, damit nicht alle an denselben Slots sitzen.
+                const balconyPhase = idx & 1;
+
                 // Farbvariation
                 const baseColor = pal.building;
                 const wallColor = this.varyColor(baseColor, (idx * 31) % 50 - 25);
@@ -1426,6 +1451,108 @@
                                 if (lit) {
                                     win.fillStyle(0xfff4c0, 0.9);
                                     win.fillRect(wx - 0.3, wy - 0.6, 0.9, 0.7);
+                                }
+
+                                // Tag 6 morgens: Balkone an Mehrfamilienhaeusern.
+                                // Nicht im Erdgeschoss (f === floors-1, denn f=0 ist
+                                // oberstes Stockwerk in dieser Zaehlrichtung), jedes
+                                // zweite Fenster pro Haus-Phase, und nur wenn genug
+                                // Slot-Breite vorhanden ist.
+                                const isGround = (f === floors - 1);
+                                const balconyHere = (
+                                    hasBalconies &&
+                                    !isGround &&
+                                    slotWidth >= 4.5 &&
+                                    ((xi + balconyPhase) % 2 === 0)
+                                );
+                                if (balconyHere) {
+                                    // Outward-Normale der Wand (Suedost, Richtung Kamera)
+                                    const nxU = edy / wallLen;
+                                    const nyU = -edx / wallLen;
+                                    const slabHalfW = Math.min(1.75, slotWidth * 0.42);
+                                    const slabDepth = 1.6;
+                                    const baseY = wy + 1.55;      // knapp unter Fensterbank
+                                    const baseX = wx;
+                                    // Slab-Top-Quad (Pseudo-3D-Protrusion in Outward-Richtung)
+                                    const bx0 = baseX - slabHalfW;
+                                    const by0 = baseY;
+                                    const bx1 = baseX + slabHalfW;
+                                    const by1 = baseY;
+                                    const bx2 = bx1 + nxU * slabDepth;
+                                    const by2 = by1 + nyU * slabDepth;
+                                    const bx3 = bx0 + nxU * slabDepth;
+                                    const by3 = by0 + nyU * slabDepth;
+                                    // Wand-Schatten unter dem Balkon (GTA-2 hart)
+                                    this.buildingLayer.fillStyle(0x000000, 0.42);
+                                    this.buildingLayer.fillRect(
+                                        baseX - slabHalfW - 0.3,
+                                        baseY + 0.5,
+                                        slabHalfW * 2 + 0.6,
+                                        0.7
+                                    );
+                                    // Slab-Oberseite (heller Beton/Putz-Ton)
+                                    const slabTopCol   = this.varyColor(sillColor, 12);
+                                    const slabShadeCol = this.varyColor(sillColor, -28);
+                                    const slabEdgeCol  = this.varyColor(sillColor, -48);
+                                    win.fillStyle(slabTopCol, 1);
+                                    win.beginPath();
+                                    win.moveTo(bx0, by0);
+                                    win.lineTo(bx1, by1);
+                                    win.lineTo(bx2, by2);
+                                    win.lineTo(bx3, by3);
+                                    win.closePath();
+                                    win.fillPath();
+                                    // Vorderkante der Slab (dunkles Band aussen)
+                                    win.fillStyle(slabEdgeCol, 1);
+                                    win.fillRect(bx3 - 0.15, by3, slabHalfW * 2 + 0.3, 0.45);
+                                    // Slab-Unterseite deutet Dicke an
+                                    win.fillStyle(slabShadeCol, 1);
+                                    win.fillRect(bx3 - 0.15, by3 + 0.45, slabHalfW * 2 + 0.3, 0.3);
+                                    // Gelaender-Stangen (4 vertikal) auf der Aussenkante
+                                    const railCol   = this.varyColor(frameColor, 24);
+                                    const railTopCol = this.varyColor(frameColor, -18);
+                                    const railH = 1.3;
+                                    for (let r = 0; r < 4; r++) {
+                                        const rt = r / 3;
+                                        const rx = bx3 + (bx2 - bx3) * rt;
+                                        const ry = by3 + (by2 - by3) * rt;
+                                        win.fillStyle(railCol, 1);
+                                        win.fillRect(rx - 0.18, ry - railH, 0.36, railH);
+                                    }
+                                    // Top-Rail quer ueber die Stangen
+                                    win.fillStyle(railTopCol, 1);
+                                    win.fillRect(bx3 - 0.15, by3 - railH, (bx2 - bx3) + 0.3, 0.38);
+                                    // Mittlere Querstange (dekorativ)
+                                    win.fillStyle(this.varyColor(railCol, -25), 0.9);
+                                    win.fillRect(bx3 - 0.1, by3 - railH * 0.55, (bx2 - bx3) + 0.2, 0.22);
+                                    // Deterministisch: Blumenkasten oder Stuhl
+                                    const propPick = (f * 7 + xi * 13 + idx * 29) % 11;
+                                    if (propPick < 3) {
+                                        // Blumenkasten (gruener Kasten mit roten Pixeln)
+                                        const boxX = bx3 + (bx2 - bx3) * 0.5 - 0.6;
+                                        const boxY = by3 + (by2 - by3) * 0.5 - railH + 0.25;
+                                        win.fillStyle(0x3a6a1a, 1);
+                                        win.fillRect(boxX, boxY, 1.2, 0.55);
+                                        win.fillStyle(0xc02020, 1);
+                                        win.fillRect(boxX + 0.15, boxY - 0.25, 0.3, 0.35);
+                                        win.fillStyle(0xf0a020, 1);
+                                        win.fillRect(boxX + 0.7, boxY - 0.2, 0.3, 0.3);
+                                    } else if (propPick < 5) {
+                                        // Stuhl (kleiner heller Punkt mit Lehne)
+                                        const chX = bx3 + (bx2 - bx3) * 0.6;
+                                        const chY = by3 + (by2 - by3) * 0.6 - 0.1;
+                                        win.fillStyle(0x8a5a3a, 1);
+                                        win.fillRect(chX - 0.35, chY - 0.4, 0.7, 0.4);
+                                        win.fillRect(chX - 0.35, chY - 0.95, 0.25, 0.6);
+                                    } else if (propPick === 5) {
+                                        // Haengende Waescheleine (2-3 helle Pixel)
+                                        const lnY = by3 + (by2 - by3) * 0.5 - railH + 0.4;
+                                        const lnX = bx3 + (bx2 - bx3) * 0.3;
+                                        win.fillStyle(0xf0e8c0, 1);
+                                        win.fillRect(lnX,       lnY, 0.4, 0.3);
+                                        win.fillStyle(0x3060b0, 1);
+                                        win.fillRect(lnX + 0.6, lnY, 0.4, 0.4);
+                                    }
                                 }
                             }
                         }
