@@ -36,21 +36,27 @@ try {
         if ([string]::IsNullOrEmpty($urlPath)) { $urlPath = 'index.html' }
         $file = Join-Path $root $urlPath
 
-        if ((Test-Path $file -PathType Leaf) -and ($file.StartsWith($root))) {
-            $ext = [System.IO.Path]::GetExtension($file).ToLower()
-            $mime = if ($mimeTypes.ContainsKey($ext)) { $mimeTypes[$ext] } else { 'application/octet-stream' }
-            $bytes = [System.IO.File]::ReadAllBytes($file)
-            $res.ContentType = $mime
-            $res.ContentLength64 = $bytes.Length
-            $res.OutputStream.Write($bytes, 0, $bytes.Length)
-            Write-Host "200 $urlPath"
-        } else {
-            $res.StatusCode = 404
-            $msg = [System.Text.Encoding]::UTF8.GetBytes("404 Not Found: $urlPath")
-            $res.OutputStream.Write($msg, 0, $msg.Length)
-            Write-Host "404 $urlPath"
+        try {
+            if ((Test-Path $file -PathType Leaf) -and ($file.StartsWith($root))) {
+                $ext = [System.IO.Path]::GetExtension($file).ToLower()
+                $mime = if ($mimeTypes.ContainsKey($ext)) { $mimeTypes[$ext] } else { 'application/octet-stream' }
+                $bytes = [System.IO.File]::ReadAllBytes($file)
+                $res.ContentType = $mime
+                $res.ContentLength64 = $bytes.Length
+                $res.OutputStream.Write($bytes, 0, $bytes.Length)
+                Write-Host "200 $urlPath"
+            } else {
+                $res.StatusCode = 404
+                $msg = [System.Text.Encoding]::UTF8.GetBytes("404 Not Found: $urlPath")
+                $res.ContentLength64 = $msg.Length
+                $res.OutputStream.Write($msg, 0, $msg.Length)
+                Write-Host "404 $urlPath"
+            }
+        } catch {
+            Write-Host "ERR $urlPath : $($_.Exception.Message)"
+        } finally {
+            try { $res.Close() } catch {}
         }
-        $res.Close()
     }
 } finally {
     $listener.Stop()
