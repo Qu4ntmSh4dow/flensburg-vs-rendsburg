@@ -66,7 +66,7 @@ JETZT WICHTIG (Nacht-Prio):
 - [x] **Vorfahrt- und Pfeil-Schilder** auf Pfosten (10x18, gelbes Diamant bzw. blauer Kreis mit weissem Pfeil), `scatterStreetProps` verteilt sie an Hauptstrassen-Enden bis 40/Stadt. (2026-12-30, makeVorfahrtSchildSprite + makePfeilSchildSprite)
 - [x] **Kleine Baken** rot-weiss 6x16, 2er-Reihen auf schmalen Buergersteigen bis 60/Stadt. (2026-12-30, makeKleineBakeSprite)
 - [x] **Buergersteig-Plattenmuster** sichtbar: alle 12 px eine 1-px-Fuge quer zur Gehrichtung (Rautenmuster oder Running-Bond). Variations-Pixel in grasVar als Moos in den Fugen, 5 % Dichte. (Palette `sidewalkSlab` Hi 0xaca498 / Mid 0x9a9488 / Sh 0x807a70 / AO 0x4e4a40 / Var 0x8a8678 / Moss 0x3a5a2a; `drawSidewalkSlabs` zeichnet Querfugen alle 12 px, Running-Bond +6 px auf SE, aeussere AO-Randfuge, NW-Hi-Oberkante, Moos in 5 %, Var-Pixel in 12 %.)
-- [ ] **Hausnummern-Schilder** (6x4 Pixel schwarz mit weisser 1-2-stelliger Zahl) an jedem 2. Haus direkt rechts neben der Haustuer.
+- [x] **Hausnummern-Schilder** (6x4 Pixel schwarz mit weisser 1-2-stelliger Zahl) an jedem 2. Haus direkt rechts neben der Haustuer. (5-Nuancen Alu-Rahmen 0x2a2820 / Hi 0xf0ecd8 / Emaille 0x080808 / Ziffer 0xf8f4e8 / Patina 0x2a3828, Schild 1.0x0.72 Welt-Einheiten, 3x5-Mikrofont per DIGIT_PATTERNS. Ersetzt auch leeres Shop-Platzhalter-Rechteck.)
 - [ ] **Markisen in 3 Varianten** (ocker/weinrot/gruen gestreift) ueber Ladeneingaengen an Fussgaengerzone Grosse Strasse und am Suedermarkt, 16x5 Pixel mit 5 Nuancen.
 - [ ] **Treppengiebel mit Zinnen** an Altbau-Fassaden (wie Pennergame-Polizei-Dach): 3-Stufen-Rampe aus Backstein pro Giebelseite, dunkle Fugen.
 - [ ] **Kupferrinnen** an jeder Dachtraufe (1 px gruene Patina 0x3a7050 + 1 px heller Kupfer 0x5e9478).

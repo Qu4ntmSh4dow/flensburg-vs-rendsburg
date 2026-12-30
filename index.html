@@ -5129,6 +5129,31 @@
                                     }
                                 }
 
+                                // Hausnummer-Schild: 6x4 Welt-Pixel schwarzes
+                                // Emaille-Schild mit weisser 1-2-stelliger
+                                // Zahl, direkt rechts bzw. links neben der
+                                // Haustuer am Erdgeschoss-Fenster. An jedem
+                                // 2. Haus (idx-Paritaet), nur an genau einem
+                                // Slot pro Haus (xi == idx mod windowsX).
+                                // AGENDA Zeile 69.
+                                if (
+                                    isGround && !isGroundShop &&
+                                    (idx & 1) === 0 &&
+                                    xi === (idx % Math.max(1, windowsX)) &&
+                                    slotWidth >= 4.8
+                                ) {
+                                    const houseNr = ((idx * 7 + xi * 3 + 11) % 97) + 1;
+                                    // Seite deterministisch: idx-Bit3 waehlt
+                                    // links oder rechts neben dem Fenster.
+                                    const plateSide = ((idx >> 3) & 1) === 0 ? 1 : -1;
+                                    // knapp aussen am Fensterrahmen auf
+                                    // Fenster-Mitte-unten, +ux/+uy folgt der
+                                    // Wand-Tangente (perspektivisch korrekt).
+                                    const plateX = wx + plateSide * (1.55 + ux * 0.3);
+                                    const plateY = wy + 0.45 + plateSide * uy * 0.3;
+                                    this.drawHouseNumberPlate(win, plateX, plateY, houseNr);
+                                }
+
                                 // Tag 6 morgens: Balkone an Mehrfamilienhaeusern.
                                 // Nicht im Erdgeschoss (f === floors-1, denn f=0 ist
                                 // oberstes Stockwerk in dieser Zaehlrichtung), jedes
@@ -5350,14 +5375,16 @@
                                     win.fillStyle(supportCol, 1);
                                     win.fillRect(awnX + 0.12, awnY - 0.26, 0.22, 0.6);
                                     win.fillRect(awnX + awnW - 0.34, awnY - 0.26, 0.22, 0.6);
-                                    // Mini-Schild seitlich an der Wand (Hausnummer-Stil)
+                                    // Hausnummer-Schild seitlich an der Wand
+                                    // (echte Ziffer statt leeres Platzhalter-
+                                    // Rechteck). AGENDA Zeile 69.
                                     if ((idx & 4) === 0) {
-                                        const sidePlate = this.varyColor(wc, 48);
-                                        const sideX = doorOnLeft ? sfX + sfW + 0.15 : sfX - 0.65;
-                                        win.fillStyle(this.varyColor(wc, -50), 1);
-                                        win.fillRect(sideX - 0.05, sfY + 0.25, 0.55, 0.55);
-                                        win.fillStyle(sidePlate, 1);
-                                        win.fillRect(sideX, sfY + 0.3, 0.45, 0.45);
+                                        const shopNr = ((idx * 11 + 7) % 97) + 1;
+                                        const sideCx = doorOnLeft
+                                            ? sfX + sfW + 0.65
+                                            : sfX - 0.65;
+                                        const sideCy = sfY + 0.55;
+                                        this.drawHouseNumberPlate(win, sideCx, sideCy, shopNr);
                                     }
                                 }
                             }
