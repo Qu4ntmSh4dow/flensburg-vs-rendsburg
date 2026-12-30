@@ -1338,6 +1338,33 @@
                 // Phasenversatz pro Haus, damit nicht alle an denselben Slots sitzen.
                 const balconyPhase = idx & 1;
 
+                // Shopflag: Retail/Commercial/Supermarket-Tags erzwingen
+                // Ladeneingang im Erdgeschoss. Zusaetzlich deterministische
+                // Stichprobe an sonstigen Wohnhaeusern (~14%), damit auch
+                // untagged-Strassenhaeuser gelegentlich einen Laden bekommen.
+                const shopfrontTags = (
+                    btag === 'retail' || btag === 'commercial' ||
+                    btag === 'supermarket' || btag === 'kiosk' ||
+                    btag === 'shop'
+                );
+                const isShop = shopfrontTags || (
+                    !nonResidential && (idx % 7) === 3 &&
+                    levels >= 2 && bw > 10 && bh > 10
+                );
+                // Markisen-Paletten: pro Haus ein fester Mid-Ton (a) + Streifen
+                // (b). Kombiniert mit Highlight, Shadow, AO und Hem-Shade = 5
+                // Nuancen pro Flaeche, GTA-2-gesaettigt.
+                const awningPalette = [
+                    { a: 0xc83030, b: 0xf0d8c0 }, // Rot + Creme
+                    { a: 0x2a8a4a, b: 0xf0e8a0 }, // Giftgruen + Senf
+                    { a: 0x3060b0, b: 0xf0f0e0 }, // Sattblau + Weiss
+                    { a: 0xf0a020, b: 0x3a1a08 }, // Orange + Dunkel
+                    { a: 0x8a2a6a, b: 0xf0c0d0 }, // Lila + Rosa
+                    { a: 0x1a6a8a, b: 0xf0a020 }, // Tuerkis + Orange
+                    { a: 0x0a6050, b: 0xf0f0c0 }  // Petrol + Vanille
+                ];
+                const awning = awningPalette[idx % awningPalette.length];
+
                 // Farbvariation
                 const baseColor = pal.building;
                 const wallColor = this.varyColor(baseColor, (idx * 31) % 50 - 25);
@@ -1414,10 +1441,12 @@
                                 const wx = bx + dx3d * (1 - fy);
                                 const wy = by + dy3d * (1 - fy);
                                 const lit = ((xi * 7 + f * 3 + idx * 11) % 5 === 0);
+                                const isGround = (f === floors - 1);
+                                const isGroundShop = isGround && isShop && slotWidth >= 5;
                                 // Fensterlaeden (links & rechts). Nur wenn
                                 // genug horizontaler Slot. Erst zeichnen,
                                 // damit Rahmen+Glas darueber klebt.
-                                if (withShutters) {
+                                if (withShutters && !isGroundShop) {
                                     const sOffL = 1.5;
                                     const sOffR = 0.9;
                                     win.fillStyle(shutterColor, 1);
@@ -1432,25 +1461,29 @@
                                     win.fillRect(wx - sOffL - ux * 0.2 + 0.25, wy - 0.2, 0.4, 0.4);
                                     win.fillRect(wx + sOffR + ux * 0.2 + 0.25, wy - 0.2, 0.4, 0.4);
                                 }
-                                // Fensterrahmen (dunkler Rahmen um die Scheibe)
-                                win.fillStyle(frameColor, 1);
-                                win.fillRect(wx - 1.0, wy - 1.15, 2.3, 2.5);
-                                // Glas (lit = warm gelb, sonst kaltes Dunkelblau)
-                                win.fillStyle(lit ? glassLit : glassDark, 1);
-                                win.fillRect(wx - 0.7, wy - 0.85, 1.7, 1.9);
-                                // Sprossen: vertikal + horizontal (Kreuzsprosse)
-                                win.fillStyle(frameColor, 0.9);
-                                win.fillRect(wx - 0.05, wy - 0.85, 0.2, 1.9);
-                                win.fillRect(wx - 0.7, wy + 0.0, 1.7, 0.22);
-                                // Fensterbank (sill) unten, heller Sandstein
-                                win.fillStyle(sillColor, 1);
-                                win.fillRect(wx - 1.2, wy + 1.35, 2.6, 0.45);
-                                win.fillStyle(this.varyColor(sillColor, -25), 1);
-                                win.fillRect(wx - 1.2, wy + 1.75, 2.6, 0.2);
-                                // Lit-Scheibe: zusaetzlicher innerer Glow-Dot
-                                if (lit) {
-                                    win.fillStyle(0xfff4c0, 0.9);
-                                    win.fillRect(wx - 0.3, wy - 0.6, 0.9, 0.7);
+                                // Fensterrahmen (dunkler Rahmen um die Scheibe) -
+                                // im Erdgeschoss-Shop entfaellt das Normalfenster,
+                                // weil darueber ein Schaufenster + Markise liegt.
+                                if (!isGroundShop) {
+                                    win.fillStyle(frameColor, 1);
+                                    win.fillRect(wx - 1.0, wy - 1.15, 2.3, 2.5);
+                                    // Glas (lit = warm gelb, sonst kaltes Dunkelblau)
+                                    win.fillStyle(lit ? glassLit : glassDark, 1);
+                                    win.fillRect(wx - 0.7, wy - 0.85, 1.7, 1.9);
+                                    // Sprossen: vertikal + horizontal (Kreuzsprosse)
+                                    win.fillStyle(frameColor, 0.9);
+                                    win.fillRect(wx - 0.05, wy - 0.85, 0.2, 1.9);
+                                    win.fillRect(wx - 0.7, wy + 0.0, 1.7, 0.22);
+                                    // Fensterbank (sill) unten, heller Sandstein
+                                    win.fillStyle(sillColor, 1);
+                                    win.fillRect(wx - 1.2, wy + 1.35, 2.6, 0.45);
+                                    win.fillStyle(this.varyColor(sillColor, -25), 1);
+                                    win.fillRect(wx - 1.2, wy + 1.75, 2.6, 0.2);
+                                    // Lit-Scheibe: zusaetzlicher innerer Glow-Dot
+                                    if (lit) {
+                                        win.fillStyle(0xfff4c0, 0.9);
+                                        win.fillRect(wx - 0.3, wy - 0.6, 0.9, 0.7);
+                                    }
                                 }
 
                                 // Tag 6 morgens: Balkone an Mehrfamilienhaeusern.
@@ -1458,7 +1491,6 @@
                                 // oberstes Stockwerk in dieser Zaehlrichtung), jedes
                                 // zweite Fenster pro Haus-Phase, und nur wenn genug
                                 // Slot-Breite vorhanden ist.
-                                const isGround = (f === floors - 1);
                                 const balconyHere = (
                                     hasBalconies &&
                                     !isGround &&
@@ -1552,6 +1584,137 @@
                                         win.fillRect(lnX,       lnY, 0.4, 0.3);
                                         win.fillStyle(0x3060b0, 1);
                                         win.fillRect(lnX + 0.6, lnY, 0.4, 0.4);
+                                    }
+                                }
+
+                                // Ladeneingang im Erdgeschoss: Schaufenster +
+                                // Tuer + Schild + gestreifte Markise mit 5
+                                // Farbnuancen (Highlight, Mid, Shadow, AO,
+                                // Hem-Variation + Streifen-Akzent). Ueberdeckt
+                                // das Normalfenster an dieser Slot-Position.
+                                if (isGroundShop) {
+                                    const sfW = Math.min(3.8, slotWidth * 0.86);
+                                    const sfH = 2.4;
+                                    const sfX = wx - sfW * 0.5;
+                                    const sfY = wy - 0.9;
+                                    const shopFrame = this.varyColor(wc, -62);
+                                    const shopGlass = 0x183040;
+                                    const shopGlassLit = 0x4a6a8a;
+                                    // Rahmen + Schaufenster-Glas (dunkel, mit Reflex)
+                                    win.fillStyle(shopFrame, 1);
+                                    win.fillRect(sfX - 0.2, sfY - 0.2, sfW + 0.4, sfH + 0.4);
+                                    win.fillStyle(shopGlass, 1);
+                                    win.fillRect(sfX, sfY, sfW, sfH);
+                                    win.fillStyle(shopGlassLit, 0.55);
+                                    win.fillRect(sfX + 0.15, sfY + 0.15, sfW * 0.55, 0.35);
+                                    win.fillStyle(shopGlassLit, 0.3);
+                                    win.fillRect(sfX + sfW * 0.62, sfY + 0.55, 0.25, sfH - 1.0);
+                                    // Warmes Innenlicht fuer belebte Shops
+                                    if (lit) {
+                                        win.fillStyle(0xf0c070, 0.35);
+                                        win.fillRect(sfX + 0.25, sfY + sfH * 0.45, sfW - 0.5, sfH * 0.4);
+                                    }
+                                    // Tuer: dunkles Panel am Rand (Seite per idx)
+                                    const doorOnLeft = (idx & 2) === 0;
+                                    const doorW = Math.min(1.1, sfW * 0.3);
+                                    const doorX = doorOnLeft ? sfX + 0.1 : sfX + sfW - 0.1 - doorW;
+                                    win.fillStyle(0x0a1a28, 1);
+                                    win.fillRect(doorX, sfY + 0.2, doorW, sfH - 0.3);
+                                    // Mullion (Trennsprosse Glas/Tuer)
+                                    win.fillStyle(shopFrame, 1);
+                                    win.fillRect(doorOnLeft ? doorX + doorW : doorX - 0.15, sfY + 0.1, 0.15, sfH - 0.2);
+                                    // Tuergriff: goldener Highlight-Punkt
+                                    win.fillStyle(0xf0c040, 1);
+                                    const handleX = doorOnLeft ? doorX + doorW - 0.3 : doorX + 0.15;
+                                    win.fillRect(handleX, sfY + sfH * 0.55, 0.18, 0.3);
+                                    // Schild-Band ueber Glas (dunkles Brett mit "Lettern")
+                                    const signY = sfY - 0.85;
+                                    win.fillStyle(shopFrame, 1);
+                                    win.fillRect(sfX - 0.2, signY, sfW + 0.4, 0.7);
+                                    win.fillStyle(this.varyColor(shopFrame, 22), 1);
+                                    win.fillRect(sfX - 0.2, signY, sfW + 0.4, 0.14);
+                                    // Lettern als Pixelblocks (4 Buchstaben-Stellen)
+                                    const signLetterCol = ((idx * 13) & 1) ? 0xf0f0c0 : 0xf0d060;
+                                    for (let letter = 0; letter < 4; letter++) {
+                                        const lx = sfX + 0.4 + letter * (sfW - 0.8) / 4;
+                                        win.fillStyle(signLetterCol, 1);
+                                        win.fillRect(lx, signY + 0.22, 0.35, 0.36);
+                                        win.fillStyle(this.varyColor(signLetterCol, -40), 1);
+                                        win.fillRect(lx, signY + 0.5, 0.35, 0.1);
+                                    }
+                                    // Markise: 5 Nuancen = Highlight (oben), Mid (a),
+                                    // Shadow (dunkel-a), AO (sehr dunkel), Hem-Variation
+                                    // + Streifen-Akzent (b).
+                                    const awnW = sfW + 0.6;
+                                    const awnX = sfX - 0.3;
+                                    const awnH = 0.95;
+                                    const awnY = signY - awnH - 0.15;
+                                    const awnMid    = awning.a;
+                                    const awnLight  = this.varyColor(awning.a, 38);
+                                    const awnShade  = this.varyColor(awning.a, -42);
+                                    const awnEdgeAO = this.varyColor(awning.a, -68);
+                                    const awnStripe = awning.b;
+                                    const awnStripeShade = this.varyColor(awning.b, -32);
+                                    // Schlagschatten der Markise auf Schild (AO)
+                                    win.fillStyle(0x000000, 0.5);
+                                    win.fillRect(awnX + 0.2, signY, awnW - 0.4, 0.28);
+                                    // Rueckwand (Shadow-Ton als Basis unter Streifen)
+                                    win.fillStyle(awnShade, 1);
+                                    win.fillRect(awnX, awnY, awnW, awnH);
+                                    // Vertikale Streifen: Mid (a) und Streifen (b)
+                                    const stripeCount = 6;
+                                    const stripeW = awnW / stripeCount;
+                                    for (let s = 0; s < stripeCount; s++) {
+                                        const sx = awnX + s * stripeW;
+                                        const even = (s % 2 === 0);
+                                        const cBase = even ? awnMid : awnStripe;
+                                        win.fillStyle(cBase, 1);
+                                        win.fillRect(sx, awnY, stripeW, awnH);
+                                        // Top-Highlight pro Streifen (Sonnenkante)
+                                        win.fillStyle(this.varyColor(cBase, 28), 1);
+                                        win.fillRect(sx, awnY, stripeW, 0.2);
+                                        // Falte rechts: weiche Schatten-Saeule
+                                        win.fillStyle(even ? awnShade : awnStripeShade, 0.55);
+                                        win.fillRect(sx + stripeW - 0.12, awnY + 0.1, 0.12, awnH - 0.25);
+                                    }
+                                    // Top-Ridge (durchlaufende Highlight-Kante)
+                                    win.fillStyle(awnLight, 1);
+                                    win.fillRect(awnX, awnY - 0.14, awnW, 0.22);
+                                    // AO-Linie entlang Oberkante (knackige GTA-2-Kante)
+                                    win.fillStyle(awnEdgeAO, 1);
+                                    win.fillRect(awnX, awnY - 0.24, awnW, 0.1);
+                                    // Zackensaum unten: 6 Dreiecke, abwechselnd
+                                    // Mid/Streifen, jeweils mit Hem-Shade (5. Nuance).
+                                    const hemCount = 6;
+                                    const hemW = awnW / hemCount;
+                                    for (let h = 0; h < hemCount; h++) {
+                                        const hx = awnX + h * hemW;
+                                        const even = (h % 2 === 0);
+                                        const hCol = even ? awnMid : awnStripe;
+                                        win.fillStyle(this.varyColor(hCol, -20), 1);
+                                        win.beginPath();
+                                        win.moveTo(hx, awnY + awnH);
+                                        win.lineTo(hx + hemW, awnY + awnH);
+                                        win.lineTo(hx + hemW * 0.5, awnY + awnH + 0.55);
+                                        win.closePath();
+                                        win.fillPath();
+                                        // Hem-Highlight: 1-Pixel-Kante oben am Dreieck
+                                        win.fillStyle(this.varyColor(hCol, 18), 1);
+                                        win.fillRect(hx, awnY + awnH - 0.06, hemW, 0.1);
+                                    }
+                                    // Haltestangen (dunkle Stuetzen zur Wand)
+                                    const supportCol = this.varyColor(wc, -58);
+                                    win.fillStyle(supportCol, 1);
+                                    win.fillRect(awnX + 0.12, awnY - 0.26, 0.22, 0.6);
+                                    win.fillRect(awnX + awnW - 0.34, awnY - 0.26, 0.22, 0.6);
+                                    // Mini-Schild seitlich an der Wand (Hausnummer-Stil)
+                                    if ((idx & 4) === 0) {
+                                        const sidePlate = this.varyColor(wc, 48);
+                                        const sideX = doorOnLeft ? sfX + sfW + 0.15 : sfX - 0.65;
+                                        win.fillStyle(this.varyColor(wc, -50), 1);
+                                        win.fillRect(sideX - 0.05, sfY + 0.25, 0.55, 0.55);
+                                        win.fillStyle(sidePlate, 1);
+                                        win.fillRect(sideX, sfY + 0.3, 0.45, 0.45);
                                     }
                                 }
                             }

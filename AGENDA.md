@@ -43,7 +43,7 @@ Wenn ein Punkt in einem Lauf nicht komplett wird: Unterpunkte anhängen, nächst
 - [x] (2026-12-30 07:26, slot-am, a18ca93) Antennen, Sat-Schüsseln auf Dächern
 - [x] (2026-12-30 08:45, slot03) Giebelfassaden mit Fenster-Rahmen und Fensterläden
 - [x] (2026-12-30 10:00, slot04, b225e19) Balkone an Mehrfamilienhäusern
-- [ ] Ladeneingänge an Erdgeschoss von Straßenhäusern (farbige Markise mit Streifen + 5 Farbtönen)
+- [x] (2026-12-30 11:20, slot05) Ladeneingänge an Erdgeschoss von Straßenhäusern (farbige Markise mit Streifen + 5 Farbtönen)
 - [ ] Graffitis / Werbe-Tags auf großen Wänden (prozedurale Platzierung, 5+ Farben pro Tag)
 - [ ] Hauseingänge markieren (dunkle Öffnung mit Nummer, warmes Lichtglimmen) am Spieler-Zuhause
 - [ ] Mauerwerk-Fugen: einzelne Backsteinreihen sichtbar, **5 Farbvarianten pro Wand** (Highlight, Mid, Shadow, AO, verwitterter Fleck)
