@@ -617,7 +617,13 @@
             ampelHousing: { hi: 0x4c4c50, mid: 0x2a2a2d, sh: 0x18181a, ao: 0x080808, var: 0x3a3a3e },
             gullyIron:    { hi: 0x5c5848, mid: 0x3e3a30, sh: 0x28251e, ao: 0x14120c, var: 0x7a3a18 },
             bikelaneRed:  { hi: 0xc4612e, mid: 0x9a4820, sh: 0x5e2a10, ao: 0x2c1206, var: 0xa84828 },
-            curbFoot:     { hi: 0xa89880, mid: 0x1e1a14, sh: 0x060604, ao: 0x020101, var: 0x3a3028 }
+            curbFoot:     { hi: 0xa89880, mid: 0x1e1a14, sh: 0x060604, ao: 0x020101, var: 0x3a3028 },
+            // Pennergame-Granitplatten fuer den Buergersteig-Streifen.
+            // Pflicht-5-Nuancen Hi/Mid/Sh/AO/Var + Moos-Fugenton.
+            // Mid 0x9a9488 = bisheriger Grundton. Hi +15 %, Sh -15 %, AO -50 %.
+            // Var 0x8a8678 ist eine Spur kuehler (Hue leicht blau). Moos 0x3a5a2a
+            // kommt nur in ca. 5 % der Fugen (deterministisch, siehe drawSidewalkSlabs).
+            sidewalkSlab: { hi: 0xaca498, mid: 0x9a9488, sh: 0x807a70, ao: 0x4e4a40, var: 0x8a8678, moss: 0x3a5a2a }
         };
 
         // Fahrzeug-Lackfarben: 5 Pflicht-Nuancen pro Lack (Highlight-Dach,
@@ -4065,12 +4071,12 @@
                     // Dunkle Bordstein-Grundkante (Fuss)
                     this.roadLayer.lineStyle(sidewalkWidth + 2, 0x1a1612, 1);
                     this.strokePolyline(this.roadLayer, pts);
-                    // Helle Platten-Flaeche (Pennergame-Granitplatten-Grau)
+                    // Helle Platten-Flaeche (Pennergame-Granitplatten-Grau Mid)
                     this.roadLayer.lineStyle(sidewalkWidth, 0x9a9488, 1);
                     this.strokePolyline(this.roadLayer, pts);
-                    // Variations-Streifen: dunklere Platten-Fugen laengs
-                    this.roadLayer.lineStyle(1, 0x55523e, 0.55);
-                    this.strokePolyline(this.roadLayer, pts);
+                    // Platten-Querfugen alle 12 px, Running-Bond, Moos-Pixel
+                    // in 5 % der Fugen (deterministisch per LCG aus Koordinaten).
+                    this.drawSidewalkSlabs(this.roadLayer, pts, sidewalkWidth, width);
                 }
 
                 // V1: Bordstein mit Lichtrichtung (hell auf NW-Seite, dunkel auf SE-Seite).
@@ -9256,6 +9262,81 @@
                 gfx.beginPath();
                 gfx.moveTo(p1.x + darkNx * aoShift, p1.y + darkNy * aoShift);
                 gfx.lineTo(p2.x + darkNx * aoShift, p2.y + darkNy * aoShift);
+                gfx.strokePath();
+            }
+        }
+
+        // Pennergame-Buergersteig: 1-px Querfugen alle 12 px (Running-Bond
+        // links / rechts um 6 px versetzt), aeussere AO-Randfuge zum Gras,
+        // Hi-Oberkante auf NW-Seite und 5 % Moos-Pixel in den Fugen.
+        // sidewalkWidth ist die Gesamt-Streifenbreite (incl. Fahrbahn), die
+        // Platten liegen seitlich zwischen roadWidth/2 und sidewalkWidth/2.
+        drawSidewalkSlabs(gfx, pts, sidewalkWidth, roadWidth) {
+            const SLAB = BootScene.STREET_PALETTES.sidewalkSlab;
+            const halfSW   = sidewalkWidth / 2;
+            const halfRoad = roadWidth / 2;
+            const SLAB_LEN = 12;
+            for (let i = 1; i < pts.length; i++) {
+                const p1 = pts[i-1];
+                const p2 = pts[i];
+                const dx = p2.x - p1.x;
+                const dy = p2.y - p1.y;
+                const len = Math.hypot(dx, dy);
+                if (len < 0.1) continue;
+                const ux = dx / len, uy = dy / len;
+                const nx = -uy, ny = ux;
+                // NW-Seite (Sonnenseite) hat nx+ny < 0, Versatz dort 0 px,
+                // auf der SE-Seite 6 px -> Running-Bond zwischen den Platten
+                const nwSign = (nx + ny) < 0 ? 1 : -1;
+                const nSteps = Math.ceil(len / SLAB_LEN) + 1;
+                for (let s = 0; s < nSteps; s++) {
+                    for (const side of [-1, 1]) {
+                        const shift = (side === nwSign) ? 0 : 6;
+                        const t = s * SLAB_LEN + shift;
+                        if (t < 0 || t > len) continue;
+                        const cx = p1.x + ux * t;
+                        const cy = p1.y + uy * t;
+                        const sx = nx * side, sy = ny * side;
+                        // 1-px Shadow-Fuge zwischen zwei Platten
+                        gfx.lineStyle(1, SLAB.sh, 0.75);
+                        gfx.beginPath();
+                        gfx.moveTo(cx + sx * (halfRoad + 0.5), cy + sy * (halfRoad + 0.5));
+                        gfx.lineTo(cx + sx * (halfSW - 0.5),   cy + sy * (halfSW - 0.5));
+                        gfx.strokePath();
+                        // Moos-Pixel: deterministischer Hash aus Welt-Koordinaten.
+                        // 2654435761 = Knuth, modulo 100 -> 5 % Treffer -> 2-px Patch.
+                        const seedX = Math.floor(cx * 73.137);
+                        const seedY = Math.floor(cy * 131.57);
+                        const r = ((seedX ^ (seedY * 2654435761)) >>> 0) % 100;
+                        if (r < 5) {
+                            const mt = (halfRoad + halfSW) * 0.5;
+                            gfx.fillStyle(SLAB.moss, 0.9);
+                            gfx.fillRect(cx + sx * mt - 0.8, cy + sy * mt - 0.8, 1.6, 1.6);
+                        }
+                        // Platte: Variations-Punkt (Var-Nuance) in ~12 % der Platten
+                        if (r >= 70 && r < 82) {
+                            const vt = halfRoad + (halfSW - halfRoad) * (0.25 + (r % 5) * 0.12);
+                            gfx.fillStyle(SLAB.var, 0.6);
+                            gfx.fillRect(cx + sx * vt - 0.5, cy + sy * vt - 0.5, 1, 1);
+                        }
+                    }
+                }
+                // Aeussere AO-Randfuge zum Gras (duenne 1-px Linie)
+                gfx.lineStyle(1, SLAB.ao, 0.7);
+                for (const side of [-1, 1]) {
+                    const sx = nx * side, sy = ny * side;
+                    gfx.beginPath();
+                    gfx.moveTo(p1.x + sx * halfSW, p1.y + sy * halfSW);
+                    gfx.lineTo(p2.x + sx * halfSW, p2.y + sy * halfSW);
+                    gfx.strokePath();
+                }
+                // Hi-Oberkante: 1-px heller Streifen knapp innerhalb der NW-
+                // Plattenkante (Sonnen-Reflex entlang der oberen Platten-Reihe)
+                const sx = nx * nwSign, sy = ny * nwSign;
+                gfx.lineStyle(1, SLAB.hi, 0.65);
+                gfx.beginPath();
+                gfx.moveTo(p1.x + sx * (halfSW - 0.5), p1.y + sy * (halfSW - 0.5));
+                gfx.lineTo(p2.x + sx * (halfSW - 0.5), p2.y + sy * (halfSW - 0.5));
                 gfx.strokePath();
             }
         }
