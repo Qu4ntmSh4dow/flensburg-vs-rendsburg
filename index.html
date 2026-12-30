@@ -554,6 +554,8 @@
             this.makeChestnutSprite();
             this.makeBenchSprite();
             this.makeEinkaufswagenSprite();
+            this.makeTrashBagSprite();
+            this.makeNewspaperSprite();
             // Nahtlose 64x64-Noise-Kacheln fuer Asphalt/Pflaster/Gras
             // aus den Paletten unter data/textures/*_palette.json.
             // Entspricht pipeline/textures.py (Perlin + Voronoi + 5 Pflicht-Nuancen).
@@ -612,6 +614,9 @@
             if (this.makeRockcafeSprite)      this.makeRockcafeSprite();
             if (this.makeBahnhofSprite)       this.makeBahnhofSprite();
             if (this.makeGleisSprite)         this.makeGleisSprite();
+            if (this.makeRegioZugSprite)      this.makeRegioZugSprite();
+            if (this.makeBahnsteigSprite)     this.makeBahnsteigSprite();
+            if (this.makeVorplatzSprite)      this.makeVorplatzSprite();
 
             // 256x256-Noise-Varianten aus pipeline/textures.py: Perlin +
             // Voronoi + Pflicht-5-Nuancen (Hi/Mid/Sh/AO/Var) + gelbe
@@ -2702,67 +2707,309 @@
         }
 
         makeBahnhofSprite() {
-            // Grosses Backstein-Bahnhofsgebaeude, 80x56.
-            // Dreiteilig: Hauptbau mit Giebel + Uhr + 2 Seitenfluegel.
-            // 5 Backsteintoene Hi/Mid/Sh/AO/Var (Fugen).
-            const W = 80, H = 56;
+            // Bahnhof Flensburg: 90x60 Backstein-Komplex mit zentralem Uhrturm,
+            // 2 Seitenfluegeln, 3 Rundbogen-Portalen, Giebeluhr, Kupfer-FLENSBURG-Schriftzug.
+            // 5 Backsteintoene Hi/Mid/Sh/AO/Var (plus Fugen und Kupfer-Akzent).
+            const W = 90, H = 60;
             const g = this.make.graphics({ x:0, y:0, add:false });
-            g.fillStyle(0x000000, 0.45); g.fillEllipse(W/2, H-1, W-6, 4);
-            // Side-Walls
-            const hi=0xc65040, mid=0x8c4428, sh=0x6a2018, ao=0x3a0e08, mort=0x2a140a;
-            // Linker Fluegel 20x H-18
-            g.fillStyle(mid, 1); g.fillRect(0, 18, 20, H-18);
-            g.fillStyle(hi, 1); g.fillRect(0, 18, 2, H-18);
-            g.fillStyle(sh, 1); g.fillRect(17, 18, 3, H-18);
-            // Rechter Fluegel
-            g.fillStyle(mid, 1); g.fillRect(W-20, 18, 20, H-18);
-            g.fillStyle(hi, 1); g.fillRect(W-20, 18, 2, H-18);
-            g.fillStyle(sh, 1); g.fillRect(W-3, 18, 3, H-18);
-            // Hauptbau Mitte (hoeher, 40x H)
-            g.fillStyle(mid, 1); g.fillRect(20, 2, 40, H-2);
-            g.fillStyle(hi, 1); g.fillRect(20, 2, 2, H-2);
-            g.fillStyle(sh, 1); g.fillRect(57, 2, 3, H-2);
-            // Dachschraeg-Giebel
+            // Boden-AO-Ellipse unter dem gesamten Gebaeude
+            g.fillStyle(0x000000, 0.5); g.fillEllipse(W/2, H-1, W-6, 4);
+            // Backstein-Palette (Flensburg warm)
+            const hi=0xc65040, mid=0x8c4428, sh=0x6a2018, ao=0x3a0e08, varr=0x7a382a, mort=0x2a140a;
+            // Kupfer-Palette fuer Dachkante und Schriftzug
+            const cuHi=0x7eb49a, cuMid=0x5e9478, cuSh=0x244c38, cuGold=0xd8a830;
+            // Sandstein fuer Keilsteine ueber Portalen
+            const stoneHi=0xe8d0a0, stoneMid=0xc0a070, stoneSh=0x806040;
+
+            // === SEITENFLUEGEL LINKS (0..22, y=22..H) ===
+            g.fillStyle(mid, 1); g.fillRect(0, 22, 22, H-22);
+            g.fillStyle(hi, 1); g.fillRect(0, 22, 2, H-22);                // Westkante Licht
+            g.fillStyle(sh, 1); g.fillRect(19, 22, 3, H-22);               // Ostkante Schatten
+            g.fillStyle(sh, 1); g.fillRect(0, 22, 22, 2);                  // Dachansatz-Schatten
+            g.fillStyle(hi, 1); g.fillRect(0, 21, 22, 1);                  // 1-Pixel-Hi am Dach-Rand
+            // Flachdach-Kupferkante linker Fluegel
+            g.fillStyle(cuHi, 1); g.fillRect(0, 20, 22, 1);
+            g.fillStyle(cuSh, 1); g.fillRect(0, 19, 22, 1);
+
+            // === SEITENFLUEGEL RECHTS (W-22..W) ===
+            g.fillStyle(mid, 1); g.fillRect(W-22, 22, 22, H-22);
+            g.fillStyle(hi, 1); g.fillRect(W-22, 22, 2, H-22);
+            g.fillStyle(sh, 1); g.fillRect(W-3, 22, 3, H-22);
+            g.fillStyle(sh, 1); g.fillRect(W-22, 22, 22, 2);
+            g.fillStyle(hi, 1); g.fillRect(W-22, 21, 22, 1);
+            g.fillStyle(cuHi, 1); g.fillRect(W-22, 20, 22, 1);
+            g.fillStyle(cuSh, 1); g.fillRect(W-22, 19, 22, 1);
+
+            // === MITTELBAU (22..W-22 = 46 breit, y=10..H) ===
+            g.fillStyle(mid, 1); g.fillRect(22, 10, W-44, H-10);
+            g.fillStyle(hi, 1); g.fillRect(22, 10, 2, H-10);
+            g.fillStyle(sh, 1); g.fillRect(W-24, 10, 2, H-10);
+
+            // Dachschraeg-Giebel am Mittelbau (Stufen, je 3 Pixel)
             g.fillStyle(sh, 1);
-            for (let i = 0; i < 6; i++) {
-                g.fillRect(20+i*3, 0, 3, 2);
-                g.fillRect(W-20-i*3-3, 0, 3, 2);
+            for (let i = 0; i < 7; i++) {
+                g.fillRect(22+i*3, 9-i, 3, 2);
+                g.fillRect(W-22-i*3-3, 9-i, 3, 2);
             }
-            // Mauerwerk-Fugen alle 3px horizontal
-            g.fillStyle(mort, 0.65);
-            for (let y = 20; y < H-3; y += 3) g.fillRect(0, y, W, 1);
-            // AO Fuss
-            g.fillStyle(ao, 1); g.fillRect(0, H-3, W, 3);
-            // Grosses Rundbogen-Portal mittig
-            g.fillStyle(0x0a0604, 1); g.fillRect(36, H-24, 8, 22);
-            g.fillStyle(0xffd080, 0.9); g.fillRect(37, H-23, 6, 2);
-            g.fillStyle(sh, 1); g.fillRect(34, H-24, 12, 2);  // Bogen-Sturz
-            g.fillStyle(hi, 1); g.fillRect(34, H-25, 12, 1);
-            // Grosse Uhr Giebel (Kreis mit Zeigern)
-            g.fillStyle(0xf0ebd8, 1); g.fillCircle(40, 10, 5);
-            g.fillStyle(0x080808, 1); g.fillCircle(40, 10, 4);
-            g.fillStyle(0xf0ebd8, 1); g.fillRect(40, 7, 1, 3); g.fillRect(40, 10, 3, 1);
-            g.fillStyle(0xe82020, 1); g.fillRect(40, 10, 1, 1);
-            // Sprossen-Fenster (3 Reihen, 10 Fenster) mit warmem Innenlicht
-            for (let fy = 20; fy < H-8; fy += 10) {
-                for (let fx = 4; fx < W-4; fx += 8) {
-                    if (fx > 32 && fx < 50) continue; // Mitte frei fuer Portal
-                    g.fillStyle(0x060402, 1); g.fillRect(fx, fy, 5, 7);
-                    g.fillStyle(0xffd060, 1); g.fillRect(fx+1, fy+1, 3, 5);
-                    g.fillStyle(sh, 1);
-                    g.fillRect(fx+2, fy, 1, 7); g.fillRect(fx, fy+3, 5, 1);
+            g.fillStyle(hi, 1); g.fillRect(22, 8, W-44, 1);
+
+            // === MITTELTURM (36..54 = 18 breit, y=0..H) ===
+            const tx0=36, tx1=54, tw=tx1-tx0;
+            g.fillStyle(mid, 1); g.fillRect(tx0, 0, tw, H);
+            g.fillStyle(hi, 1); g.fillRect(tx0, 0, 2, H);                   // West-Hi-Kante
+            g.fillStyle(sh, 1); g.fillRect(tx1-2, 0, 2, H);                 // Ost-Sh-Kante
+            // Turmdach (Pyramide, 7 Stufen Kupferziegel)
+            for (let i = 0; i < 7; i++) {
+                const pw = tw - i*2;
+                const px = tx0 + i;
+                g.fillStyle(i < 2 ? cuHi : (i < 5 ? cuMid : cuSh), 1);
+                g.fillRect(px, -7+i, pw, 1);
+            }
+            // Turm-Dachrinnen-Kupferkante
+            g.fillStyle(cuHi, 1); g.fillRect(tx0-1, 0, tw+2, 1);
+            g.fillStyle(cuSh, 1); g.fillRect(tx0-1, 1, tw+2, 1);
+            // Turmspitze (Fahnenstange + Wetterfahne)
+            g.fillStyle(0x1a1a1a, 1); g.fillRect(tx0+tw/2, -11, 1, 4);
+            g.fillStyle(cuGold, 1); g.fillRect(tx0+tw/2-2, -10, 4, 1);
+            g.fillStyle(cuGold, 1); g.fillRect(tx0+tw/2+1, -11, 2, 2);     // Kugel
+
+            // === MAUERWERK-FUGEN alle 3px horizontal, versetzt alle 6px vertikal ===
+            g.fillStyle(mort, 0.70);
+            for (let y = 24; y < H-3; y += 3) {
+                g.fillRect(0, y, W, 1);
+            }
+            // Vertikale Stein-Fugen 1-Pixel alle 6 Pixel, versetzt pro Reihe
+            g.fillStyle(mort, 0.45);
+            for (let y = 24; y < H-3; y += 3) {
+                const offset = ((y/3) % 2) * 3;
+                for (let x = offset; x < W; x += 6) {
+                    if (x >= tx0-1 && x <= tx1+1) continue;  // Turm freilassen (eigene Fugen)
+                    g.fillRect(x, y-2, 1, 2);
                 }
             }
-            // Variations-Pixel: Moos / Rost
-            g.fillStyle(0x3a5820, 1); g.fillRect(5, 18, 1, 1); g.fillRect(W-6, 18, 1, 1);
-            g.fillStyle(0xa84828, 1); g.fillRect(2, H-8, 1, 1); g.fillRect(W-3, H-6, 1, 1);
-            // "BAHNHOF"-Schriftzug
-            g.fillStyle(0xf0ebd8, 1);
-            const letters = [[23,17,2],[27,17,2],[31,17,2],[35,17,2],[39,17,2],[43,17,2],[47,17,2]];
-            letters.forEach(([x,y,w]) => g.fillRect(x, y, w, 2));
-            g.fillStyle(sh, 1);
-            letters.forEach(([x,y,w]) => g.fillRect(x, y+2, w, 1));
+            // Mittelturm-Fugen separat (dichter wirkende Backstein-Oberflaeche)
+            g.fillStyle(mort, 0.65);
+            for (let y = 4; y < H-3; y += 3) {
+                g.fillRect(tx0, y, tw, 1);
+            }
+            g.fillStyle(mort, 0.40);
+            for (let y = 4; y < H-3; y += 3) {
+                const offset = ((y/3) % 2) * 3;
+                g.fillRect(tx0+offset, y-2, 1, 2);
+                g.fillRect(tx0+offset+6, y-2, 1, 2);
+                g.fillRect(tx0+offset+12, y-2, 1, 2);
+            }
+            // Backstein-Variations-Pixel (zufaellige helle/dunkle Steine)
+            g.fillStyle(varr, 0.7);
+            const varPixels = [[5,28],[11,34],[7,42],[14,38],[18,50],[75,30],[82,40],[78,48],[70,34],[86,52],[40,20],[48,28],[42,40],[50,52]];
+            varPixels.forEach(([x,y]) => g.fillRect(x, y, 2, 1));
+
+            // AO-Fuss am gesamten Gebaeude (2-Pixel-Dreck-Kante)
+            g.fillStyle(ao, 1); g.fillRect(0, H-2, W, 2);
+            // 1-Pixel-Highlight ueber AO (Bordsteinoberkante)
+            g.fillStyle(0x4a2010, 1); g.fillRect(0, H-3, W, 1);
+
+            // === 3 RUNDBOGEN-PORTALE (mittig im Mittelbau, 3 Durchgaenge) ===
+            // Bogen 1 (links): x=26..34, Bogen 2 (mitte, am Turm): x=40..50, Bogen 3 (rechts): x=56..64
+            const portals = [[26,34], [40,50], [56,64]];
+            portals.forEach(([x0, x1], idx) => {
+                const pw = x1-x0;
+                // Portal-Oeffnung (dunkel)
+                g.fillStyle(0x0a0604, 1); g.fillRect(x0, H-26, pw, 24);
+                // Innenlicht warm
+                g.fillStyle(0xffd080, 0.85); g.fillRect(x0+1, H-25, pw-2, 3);
+                // Boden-Reflex
+                g.fillStyle(0x7a4818, 0.5); g.fillRect(x0, H-4, pw, 2);
+                // Rundbogen-Sturz (3 Pixel hoch, abgerundet)
+                g.fillStyle(sh, 1); g.fillRect(x0-1, H-28, pw+2, 2);
+                g.fillStyle(hi, 1); g.fillRect(x0-1, H-29, pw+2, 1);
+                // Sandstein-Keilstein (zentriert ueber dem Bogen, 3 Pixel breit)
+                g.fillStyle(stoneMid, 1); g.fillRect(x0+pw/2-1, H-32, 3, 4);
+                g.fillStyle(stoneHi, 1); g.fillRect(x0+pw/2-1, H-32, 3, 1);
+                g.fillStyle(stoneSh, 1); g.fillRect(x0+pw/2-1, H-29, 3, 1);
+                // Tuerflaechen-Segmente
+                g.fillStyle(sh, 0.6); g.fillRect(x0+pw/2, H-24, 1, 20);  // Mittel-Falz
+            });
+
+            // === FENSTER (Sprossenkreuz) ===
+            // Seitenfluegel links: 2 Reihen a 2 Fenster
+            const drawWindow = (fx, fy, fw, fh) => {
+                // Rahmen 1 Pixel schwarz
+                g.fillStyle(0x080604, 1); g.fillRect(fx, fy, fw, fh);
+                // Rahmen Sandstein
+                g.fillStyle(stoneMid, 1); g.fillRect(fx-1, fy-1, fw+2, 1);
+                g.fillStyle(stoneHi, 1); g.fillRect(fx-1, fy-2, fw+2, 1);
+                g.fillStyle(stoneSh, 1); g.fillRect(fx-1, fy+fh, fw+2, 1);
+                // Scheibe warm beleuchtet
+                g.fillStyle(0xffd060, 1); g.fillRect(fx+1, fy+1, fw-2, fh-2);
+                // Sprossen-Kreuz (1 Pixel)
+                g.fillStyle(0x4a3010, 1);
+                g.fillRect(fx+Math.floor(fw/2), fy, 1, fh);
+                g.fillRect(fx, fy+Math.floor(fh/2), fw, 1);
+                // Fenster-Highlight (Reflexion)
+                g.fillStyle(0xfff0a8, 1); g.fillRect(fx+1, fy+1, 1, 1);
+            };
+            // Linker Fluegel: 2x2 Fenster
+            [28, 42].forEach(fy => {
+                [5, 13].forEach(fx => drawWindow(fx, fy, 5, 7));
+            });
+            // Rechter Fluegel
+            [28, 42].forEach(fy => {
+                [W-10, W-18].forEach(fx => drawWindow(fx, fy, 5, 7));
+            });
+            // Mittelbau-Fenster seitlich des mittleren Portals (klein, 1 Reihe oben)
+            drawWindow(25, 18, 4, 5);
+            drawWindow(W-29, 18, 4, 5);
+            // Turm-Fenster (oben, hoch): schmal 3x7
+            g.fillStyle(0x080604, 1); g.fillRect(tx0+3, 14, 3, 8); g.fillRect(tx0+10, 14, 3, 8);
+            g.fillStyle(0xffd060, 1); g.fillRect(tx0+4, 15, 1, 6); g.fillRect(tx0+11, 15, 1, 6);
+            g.fillStyle(stoneHi, 1); g.fillRect(tx0+3, 13, 3, 1); g.fillRect(tx0+10, 13, 3, 1);
+
+            // === GROSSE GIEBELUHR am Mittelturm (12x12 Zifferblatt) ===
+            const clx=tx0+tw/2, cly=7;
+            g.fillStyle(0x2a1a0a, 1); g.fillCircle(clx, cly, 7);        // Rahmen Bronze dunkel
+            g.fillStyle(0xf0ebd8, 1); g.fillCircle(clx, cly, 6);        // Zifferblatt hell
+            g.fillStyle(cuGold, 1);                                       // Goldene 12-3-6-9 Stundenmarker
+            g.fillRect(clx-0, cly-5, 1, 1);  g.fillRect(clx+4, cly-0, 1, 1);
+            g.fillRect(clx-0, cly+4, 1, 1);  g.fillRect(clx-5, cly-0, 1, 1);
+            g.fillStyle(0x080808, 1);
+            g.fillRect(clx, cly-4, 1, 4);    // Minutenzeiger nach 12
+            g.fillRect(clx, cly, 3, 1);      // Stundenzeiger auf 3
+            g.fillStyle(cuGold, 1); g.fillRect(clx, cly, 1, 1);  // Zentraler Zeiger-Punkt
+
+            // === "FLENSBURG"-SCHRIFTZUG in Kupfer (9 Buchstaben, je 2 Pixel breit) ===
+            // Positioniert im Mittelbau-Giebel y=12, zentriert um x=45
+            // 9 Buchstaben a 2 Pixel + 1 Pixel Abstand = 26 Pixel, von x=32..58
+            g.fillStyle(cuGold, 1);
+            const flensburg = [32, 35, 38, 41, 44, 47, 50, 53, 56]; // F L E N S B U R G
+            flensburg.forEach(lx => g.fillRect(lx, 12, 2, 3));
+            // Shadow
+            g.fillStyle(cuSh, 1);
+            flensburg.forEach(lx => g.fillRect(lx, 15, 2, 1));
+            // Buchstaben-Form (rudimentaer: F horizontal, L vertikal...)
+            // F: vertikal links
+            g.fillStyle(cuHi, 1); g.fillRect(32, 12, 2, 1); g.fillRect(32, 13, 1, 2);
+            // L: unten rechts fehlt
+            g.fillStyle(cuSh, 1); g.fillRect(36, 12, 1, 2);
+            // G: Oeffnung rechts
+            g.fillStyle(cuSh, 1); g.fillRect(57, 12, 1, 1);
+
+            // === DACH-SCHINDEL-REIHEN alle 2 Pixel am Seitenfluegel-Flachdach ===
+            // (hier als dunkle 1-Pixel-Linien im Kupfer-Streifen)
+            g.fillStyle(cuSh, 0.6);
+            for (let x = 2; x < 20; x += 2) g.fillRect(x, 20, 1, 1);
+            for (let x = W-20; x < W-2; x += 2) g.fillRect(x, 20, 1, 1);
+
+            // === MOOS + ROST (Variation-Pixel) ===
+            g.fillStyle(0x3a5820, 1);
+            g.fillRect(2, 24, 1, 1); g.fillRect(W-3, 24, 1, 1);
+            g.fillRect(5, H-5, 1, 1); g.fillRect(W-6, H-5, 1, 1);
+            g.fillRect(tx0+1, 20, 1, 1);
+            g.fillStyle(0xa84828, 1);
+            g.fillRect(2, H-8, 1, 1); g.fillRect(W-3, H-6, 1, 1);
+            g.fillRect(tx0, H-10, 1, 1);
+
             g.generateTexture('bahnhof', W, H);
+            g.destroy();
+        }
+
+        makeRegioZugSprite() {
+            // Regio-Zug-Waggon rot-weiss 20x10, 4 kommen nebeneinander fuer einen 80-px-Zug.
+            // DB-Regio-Rot 0xc01020 Hi 0xe02838 Sh 0x801018 AO 0x400810 + weisses Fensterband.
+            const W = 20, H = 10;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            // Bodenschatten
+            g.fillStyle(0x000000, 0.45); g.fillEllipse(W/2, H-1, W-2, 2);
+            // Korpus rot
+            g.fillStyle(0xc01020, 1); g.fillRect(0, 1, W, H-2);
+            g.fillStyle(0xe02838, 1); g.fillRect(0, 1, W, 1);        // Hi Oberkante
+            g.fillStyle(0x801018, 1); g.fillRect(0, H-3, W, 1);      // Sh Unterkante
+            g.fillStyle(0x400810, 1); g.fillRect(0, H-2, W, 1);      // AO
+            // Weisses Fensterband (Mitte, 3 Pixel hoch)
+            g.fillStyle(0xf0ede8, 1); g.fillRect(1, 3, W-2, 3);
+            g.fillStyle(0xd0ccc4, 1); g.fillRect(1, 5, W-2, 1);
+            // 4 Fenster (dunkel, 3x2 mit 1-Pixel-Rahmen)
+            g.fillStyle(0x203040, 1);
+            for (let i = 0; i < 4; i++) {
+                g.fillRect(2+i*5, 4, 3, 2);
+            }
+            // Fenster-Hi (Reflex oben)
+            g.fillStyle(0x80a0c0, 0.7);
+            for (let i = 0; i < 4; i++) g.fillRect(2+i*5, 4, 3, 1);
+            // Tuer-Falz (Waggon-Grenzen)
+            g.fillStyle(0x600810, 1);
+            g.fillRect(0, 1, 1, H-3); g.fillRect(W-1, 1, 1, H-3);
+            // Dach-Hi (Kupferglanz)
+            g.fillStyle(0xe02838, 1); g.fillRect(0, 0, W, 1);
+            // Raeder (2 Draehgestelle, je 2 Raeder)
+            g.fillStyle(0x080808, 1);
+            g.fillRect(3, H-2, 2, 2); g.fillRect(7, H-2, 2, 2);
+            g.fillRect(11, H-2, 2, 2); g.fillRect(15, H-2, 2, 2);
+            g.fillStyle(0x4a4a4a, 1);
+            g.fillRect(3, H-2, 2, 1); g.fillRect(7, H-2, 2, 1);
+            g.fillRect(11, H-2, 2, 1); g.fillRect(15, H-2, 2, 1);
+            g.generateTexture('regiozug_waggon', W, H);
+            g.destroy();
+        }
+
+        makeBahnsteigSprite() {
+            // Bahnsteig-Tile 24x8: grauer Beton mit gelber Sicherheitslinie am Rand und Fliesenmuster.
+            const W = 24, H = 8;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            // Beton-Palette (Pflicht-5-Nuancen)
+            const hi=0xb0a89a, mid=0x9a9488, sh=0x7a7568, ao=0x4a4638, varr=0x8a8470;
+            g.fillStyle(mid, 1); g.fillRect(0, 0, W, H);
+            g.fillStyle(hi, 1); g.fillRect(0, 0, W, 1);               // Oberkante Licht
+            g.fillStyle(sh, 1); g.fillRect(0, H-2, W, 1);
+            g.fillStyle(ao, 1); g.fillRect(0, H-1, W, 1);             // AO Boden
+            // Pflaster-Fliesen 4x4 mit 1-Pixel-Fuge
+            g.fillStyle(sh, 0.5);
+            for (let x = 4; x < W; x += 4) g.fillRect(x, 1, 1, H-3);
+            g.fillStyle(sh, 0.5);
+            g.fillRect(0, 3, W, 1);
+            // Gelbe Sicherheitslinie 1-Pixel am Gleisrand (unten, vor AO)
+            g.fillStyle(0xd8c030, 1); g.fillRect(0, H-3, W, 1);
+            g.fillStyle(0xf0e048, 1); g.fillRect(0, H-3, W, 1);
+            // Variation-Pixel (5. Nuance)
+            g.fillStyle(varr, 0.7);
+            g.fillRect(3, 2, 1, 1); g.fillRect(9, 4, 1, 1); g.fillRect(15, 2, 1, 1); g.fillRect(21, 5, 1, 1);
+            g.generateTexture('bahnsteig', W, H);
+            g.destroy();
+        }
+
+        makeVorplatzSprite() {
+            // Bahnhofs-Vorplatz 32x24 Pflasterstein mit Taxi-Markierung.
+            const W = 32, H = 24;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            const hi=0x9a9488, mid=0x807a70, sh=0x5c564c, ao=0x3a3630, varr=0x8a8478;
+            g.fillStyle(mid, 1); g.fillRect(0, 0, W, H);
+            // Pflasterstein-Raster 4x4 mit 1-Pixel-Fuge
+            g.fillStyle(sh, 0.6);
+            for (let x = 0; x < W; x += 4) g.fillRect(x, 0, 1, H);
+            for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1);
+            // Highlight einzelner Steine
+            g.fillStyle(hi, 0.55);
+            for (let x = 1; x < W; x += 4) for (let y = 1; y < H; y += 4) {
+                if ((x+y) % 7 === 0) g.fillRect(x, y, 3, 1);
+            }
+            // Variation-Pixel
+            g.fillStyle(varr, 0.8);
+            for (let i = 0; i < 24; i++) {
+                const vx = (i * 13) % W, vy = (i * 7) % H;
+                g.fillRect(vx, vy, 1, 1);
+            }
+            // Taxi-Standplatz-Markierung (gelbe Umrandung links)
+            g.fillStyle(0xd8c030, 1);
+            g.fillRect(2, 4, 10, 1); g.fillRect(2, 14, 10, 1);
+            g.fillRect(2, 4, 1, 11); g.fillRect(11, 4, 1, 11);
+            // TAXI-Text
+            g.fillStyle(0xd8c030, 1);
+            g.fillRect(4, 8, 1, 3); g.fillRect(4, 8, 3, 1);           // T
+            g.fillRect(8, 8, 1, 3); g.fillRect(10, 8, 1, 3); g.fillRect(8, 8, 3, 1); g.fillRect(8, 10, 3, 1); // A-Approx
+            // AO-Rand
+            g.fillStyle(ao, 0.7);
+            g.fillRect(0, H-1, W, 1); g.fillRect(0, 0, 1, H);
+            g.generateTexture('bahnhof_vorplatz', W, H);
             g.destroy();
         }
 
@@ -3210,6 +3457,52 @@
             // Griff hinten (oben), heller Guss
             g.fillStyle(0x6a6a6e, 1); g.fillRect(3, 0, 8, 1);
             g.generateTexture('einkaufswagen', 14, 12);
+            g.destroy();
+        }
+
+        // Pennergame-Muelltuete: schwarze Plastiktuete am Bordstein, 8x10 Pixel,
+        // zugeknotet oben mit Griffen, bauchig unten, Reflexpixel + Schatten.
+        // Streuen: als Boden-Trash entlang Fussgaengerzonen (Rote Strasse).
+        makeTrashBagSprite() {
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            // Bodenschatten
+            g.fillStyle(0x000000, 0.5); g.fillEllipse(4, 9, 8, 2);
+            // Beutel-Korpus (schwarz mit Mid und Hi)
+            g.fillStyle(0x080808, 1); g.fillRect(1, 4, 6, 5);
+            g.fillStyle(0x1a1a1a, 1); g.fillRect(1, 5, 6, 3);
+            g.fillStyle(0x2a2a2a, 1); g.fillRect(1, 5, 2, 1); // Hi links oben
+            g.fillStyle(0x2a2a2a, 1); g.fillRect(2, 6, 1, 1);
+            // Knoten + Griffe oben
+            g.fillStyle(0x080808, 1); g.fillRect(3, 2, 2, 2);
+            g.fillStyle(0x1a1a1a, 1); g.fillRect(2, 1, 1, 2); // Griff links
+            g.fillStyle(0x1a1a1a, 1); g.fillRect(5, 1, 1, 2); // Griff rechts
+            // Reflex-Pixel (Plastik-Glanz)
+            g.fillStyle(0x4a4a4a, 0.85); g.fillRect(2, 7, 1, 1);
+            g.fillStyle(0x4a4a4a, 0.55); g.fillRect(5, 6, 1, 1);
+            // Unterer Fuss-Schatten (dunkel)
+            g.fillStyle(0x000000, 1); g.fillRect(1, 8, 6, 1);
+            g.generateTexture('trash_bag', 8, 10);
+            g.destroy();
+        }
+
+        // Pennergame-Zeitung: zerknuellte Tageszeitung auf dem Pflaster, 7x5.
+        // Gelbliches Papier mit schwarzen Zeilen-Pixeln, Faltenschatten.
+        makeNewspaperSprite() {
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            // Schatten
+            g.fillStyle(0x000000, 0.35); g.fillEllipse(3, 4, 7, 1);
+            // Papier-Basis (vergilbt)
+            g.fillStyle(0xd8c898, 1); g.fillRect(0, 1, 7, 3);
+            g.fillStyle(0xe8d8a8, 1); g.fillRect(1, 1, 5, 1); // Hi oben
+            g.fillStyle(0xa89868, 1); g.fillRect(0, 3, 7, 1); // Sh unten
+            // Falte (dunkel)
+            g.fillStyle(0x786838, 1); g.fillRect(3, 1, 1, 3);
+            // Text-Zeilen (dunkle Pixel)
+            g.fillStyle(0x1a1a0a, 1);
+            g.fillRect(1, 2, 2, 1); g.fillRect(4, 2, 2, 1);
+            // Ueberschrift-Pixel
+            g.fillStyle(0x3a3a2a, 1); g.fillRect(1, 1, 2, 1);
+            g.generateTexture('newspaper', 7, 5);
             g.destroy();
         }
 
@@ -9282,11 +9575,47 @@
                 return (seed & 0xffffffff) / 0x100000000;
             };
             let countLit = 0, countSchilder = 0, countBaken = 0;
+            let countBags = 0, countPapers = 0;
             const maxLit = 24, maxSchilder = 40, maxBaken = 60;
+            const maxBags = 70, maxPapers = 50;
             const okPt = (p) => p && typeof p.x === 'number' && typeof p.y === 'number';
             this.drivableRoads.forEach(r => {
                 if (!r || !Array.isArray(r.pts) || r.pts.length < 2) return;
                 const n = r.pts.length;
+                // Pennergame-Muelltueten + verwehte Zeitungen auf dem Buergersteig
+                if (countBags < maxBags && rand() < 0.3 && this.textures.exists('trash_bag')) {
+                    const idx = Math.min(n - 2, Math.max(0, Math.floor(rand() * (n - 1))));
+                    const a = r.pts[idx], b = r.pts[idx + 1];
+                    if (okPt(a) && okPt(b)) {
+                        const t = rand();
+                        const mx = a.x + (b.x - a.x) * t, my = a.y + (b.y - a.y) * t;
+                        const dx = b.x - a.x, dy = b.y - a.y;
+                        const len = Math.hypot(dx, dy) || 1;
+                        const flip = rand() < 0.5 ? 1 : -1;
+                        const off = ((r.width || 6) / 2 + 3) * flip;
+                        const px = -dy / len * off, py = dx / len * off;
+                        const tb = this.add.image(mx + px, my + py, 'trash_bag');
+                        tb.setDepth(43); tb.setOrigin(0.5, 0.95);
+                        this.decorLayer.add(tb); countBags++;
+                    }
+                }
+                if (countPapers < maxPapers && rand() < 0.42 && this.textures.exists('newspaper')) {
+                    const idx = Math.min(n - 2, Math.max(0, Math.floor(rand() * (n - 1))));
+                    const a = r.pts[idx], b = r.pts[idx + 1];
+                    if (okPt(a) && okPt(b)) {
+                        const t = rand();
+                        const mx = a.x + (b.x - a.x) * t, my = a.y + (b.y - a.y) * t;
+                        const dx = b.x - a.x, dy = b.y - a.y;
+                        const len = Math.hypot(dx, dy) || 1;
+                        const flip = rand() < 0.5 ? 1 : -1;
+                        const off = ((r.width || 6) / 2 + 2) * flip;
+                        const px = -dy / len * off, py = dx / len * off;
+                        const np = this.add.image(mx + px, my + py, 'newspaper');
+                        np.setDepth(12); np.setOrigin(0.5, 0.5);
+                        np.setRotation((rand() - 0.5) * 2.2);
+                        this.decorLayer.add(np); countPapers++;
+                    }
+                }
                 // Nebenstrassen: Litfasssaeule auf Buergersteig alle paar Segmente
                 if (r.width <= 7 && countLit < maxLit && rand() < 0.35) {
                     const idx = Math.min(n - 2, Math.max(0, Math.floor(rand() * (n - 1))));
