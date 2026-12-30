@@ -129,8 +129,10 @@
     const WORLD_SCALE = 220000;
     const PLAYER_SPEED = 420;   // direkt spürbar, aber nicht teleportig
     const PLAYER_SPRINT = 780;
-    const PLAYER_SCALE = 0.7;
-    const CAMERA_ZOOM = 2.6;
+    const PLAYER_SCALE = 1.1;
+    // Pennergame-Nahzoom: ein Haus fuellt gut ein Drittel der Hoehe,
+    // Buergersteig und Strasse sind beide erkennbar.
+    const CAMERA_ZOOM = 5.0;
     const MARKT_LAT = 54.7795;
     const MARKT_LON = 9.4261;
     // Snappy Response: Input muss sofort spürbar sein, aber nicht ruckelig
@@ -3616,6 +3618,23 @@
                 this.roadLayer.moveTo(pts[0].x + shadowShiftX, pts[0].y + shadowShiftY);
                 pts.slice(1).forEach(p => this.roadLayer.lineTo(p.x + shadowShiftX, p.y + shadowShiftY));
                 this.roadLayer.strokePath();
+
+                // PENNERGAME-BUERGERSTEIG: breiter heller Plattenstreifen links und rechts
+                // der Fahrbahn. Wird ab width >= 5 gezeichnet (Fahrstrassen) damit
+                // Gehwege wie im Pennergame-Screenshot sichtbar sind. Doppelte Breite
+                // der Fahrbahn = Buergersteig links+rechts gleich dick wie Spur.
+                if (isDrivable && width >= 5) {
+                    const sidewalkWidth = width + 10;
+                    // Dunkle Bordstein-Grundkante (Fuss)
+                    this.roadLayer.lineStyle(sidewalkWidth + 2, 0x1a1612, 1);
+                    this.strokePolyline(this.roadLayer, pts);
+                    // Helle Platten-Flaeche (Pennergame-Granitplatten-Grau)
+                    this.roadLayer.lineStyle(sidewalkWidth, 0x9a9488, 1);
+                    this.strokePolyline(this.roadLayer, pts);
+                    // Variations-Streifen: dunklere Platten-Fugen laengs
+                    this.roadLayer.lineStyle(1, 0x55523e, 0.55);
+                    this.strokePolyline(this.roadLayer, pts);
+                }
 
                 // V1: Bordstein mit Lichtrichtung (hell auf NW-Seite, dunkel auf SE-Seite).
                 // Zuerst eine duenne Grundlinie, damit Kurven keine Luecken zeigen.

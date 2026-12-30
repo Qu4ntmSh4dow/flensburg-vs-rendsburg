@@ -39,7 +39,39 @@ Wenn's wie **Pennergame in Flensburg** aussieht, richtig. Wenn's wie Google Maps
 
 Alles hier verÃ¤ndert das Spielbild binnen weniger Builds und ist handwerklich klein geschnitten.
 
-### Hafen, Clubs, Franchise, Bahnhof (jetzt oberste PrioritÃ¤t)
+### Pennergame-Qualitaet 1 zu 1 kopieren (HOECHSTE PRIORITAET)
+
+Referenzbild liegt vor: Pennergame-2-Screenshot mit POLIZEI-Backsteingebaeude,
+FRESSBURGER-Imbiss, Litfasssaeule, Verkehrsschildern, Buergersteig-Platten.
+CAMERA_ZOOM steht bereits auf 5.0, PLAYER_SCALE 1.1, Buergersteig-Streifen in
+0x9a9488 neben jeder Fahrbahn >=5. Jeder einzelne Punkt hier soll ein Pennergame-
+Detail ins Game bringen. Immer 5 Pflicht-Nuancen pro Flaeche.
+
+- [ ] **Gebaeude-3D wie POLIZEI-Haus im Pennergame-Screenshot**: 3 Stockwerke mit sichtbarer Westwand links (Schatten), hohe schmale Sprossen-Fenster mit weissem Rahmen, Dach aus dunklen Schindeln mit Kupferpatina-Streifen, Keilsteine ueber dem Eingang. Mindestens 5 Nuancen Backstein Hi/Mid/Sh/AO/Var + Dach + Fenster + Keilstein. Teste an mindestens 3 Haeusern in Flensburg-Innenstadt.
+- [ ] **Litfasssaeule** als Pixel-Sprite 14x24: runde Saeule mit Werbeplakat-Patchwork (3 bunte Poster), Pilz-Deckel grau mit Schatten, 5 Nuancen Beton. Platziere je 1 pro Nordermarkt, Suedermarkt, Altstaedter Markt, am Bahnhof.
+- [ ] **Vorfahrtsschild gelb-weiss rautenfoermig** auf Pfosten (8x14), plus **Pfeil-Schild blau mit weissen Pfeilen** (10x12). Beide als Sprites in BootScene, plus `drawTrafficSigns(city)` die sie an jedem drivable-Highway-Knotenpunkt mit >=2 Wegen verteilt.
+- [ ] **Buergersteig-Plattenmuster** sichtbar: alle 12 px eine 1-px-Fuge quer zur Gehrichtung (Rautenmuster oder Running-Bond). Variations-Pixel in grasVar als Moos in den Fugen, 5 % Dichte.
+- [ ] **Hausnummern-Schilder** (6x4 Pixel schwarz mit weisser 1-2-stelliger Zahl) an jedem 2. Haus direkt rechts neben der Haustuer.
+- [ ] **Markisen in 3 Varianten** (ocker/weinrot/gruen gestreift) ueber Ladeneingaengen an Fussgaengerzone Grosse Strasse und am Suedermarkt, 16x5 Pixel mit 5 Nuancen.
+- [ ] **Treppengiebel mit Zinnen** an Altbau-Fassaden (wie Pennergame-Polizei-Dach): 3-Stufen-Rampe aus Backstein pro Giebelseite, dunkle Fugen.
+- [ ] **Kupferrinnen** an jeder Dachtraufe (1 px gruene Patina 0x3a7050 + 1 px heller Kupfer 0x5e9478).
+- [ ] **Blumenkaesten** an 15 % der Fenster (3 x 1 Pixel-Patches rot/pink/gelb, Grundton gruen).
+- [ ] **Schmiedeeiserne Laternen hoeher und schmaler** (20 px Pfost + 6x6 Bogen + Globe, aktuell zu gedrungen).
+- [ ] **Auto-Silhouetten echter**: Motorhaube versetzt (abgerundet), Windschutzscheibe trapezfoermig schraeg, Dach schmaler als Karosserie, Kofferraum kuerzer als Motor. 22x13 statt 28x18. 5 Lackvarianten je 5 Nuancen. Rueckleuchten rot-glow nachts.
+- [ ] **Bahnhof Flensburg** (54.7812/9.4361): grosses 90x60-Backsteingebaeude mit Mittelturm + 2 Seitenfluegeln + Giebeluhr + 3 Rundbogen-Portalen + "FLENSBURG"-Schriftzug in Kupfer + grossem Vorplatz mit Taxi-Standplatz, 2 Bahnsteige noerdlich mit je 2 Gleisen + 1 stehender rot-weisser Regio-Zug (4 Waggons a 20x10).
+- [ ] **Bahnhof Rendsburg** (54.2988/9.6652): kleineres 60x40-Gebaeude in Rendsburg-Backstein-Ocker, Bahnsteig mit einem Gleis, Schwebefaehren-Symbol auf dem Giebel.
+- [ ] **Pennergame-Palette-Vergleich** alle Fassaden-Grundtoene: Flensburg-Rot gedeckter (0x8c4428 statt 0x9c4428), Ocker gedeckter, Dreckgrau tiefer. Direkt gegen das Pennergame-Referenzbild gelegt und verschoben wo zu bunt.
+- [ ] **Bordsteinkante schwarz unten** (2 Pixel) zwischen Buergersteig und Asphalt, damit der Hoehensprung klar ist (aktuell fehlt der Schwarzton am Fuss).
+- [ ] **Kanaldeckel-Platzierung sichtbarer**: aktuell 90-135 px Abstand - auf 60 px verdichten und zufaelliger seitwaerts versetzen damit sie im Bild oefter auftauchen.
+- [ ] **Drahtmaschengitter-Zaun** vor Baustellen zusaetzlich zum Bauzaun (dunne 1 px vertikale Striche alle 2 px), als `makeMaschendrahtSprite()` 24x16.
+- [ ] **Schraeg-Spundwand am Hafen** (Wellblech-Streifen) ersetzt die aktuelle Pauschal-Kaikante, als eigenes Sprite 32x12 mit Rost-Variation.
+- [ ] **Pennergame-Buergersteig-Werbung** am Boden: 4x4-Pixel-Werbe-Kreide-Pfeile Richtung Clubs ("DOCK 50 ->"), verblasst mit alpha 0.55.
+- [ ] **Loecher und Risse im Asphalt** stochastisch alle ca. 80 px, 3-6 Pixel grosse dunkle Blobs mit heller Umrandung.
+- [ ] **Zigarettenstummel/Kippen** auf Buergersteig 5 % Dichte (1-2 px braun-orange Pixel).
+- [ ] **Hundehaufen** als braune 3x3-Pixel-Blobs auf Gehwegen (seltene Variation, Pennergame-Humor).
+- [ ] **Scherben-Sprites** (2 Pixel Glass, blaugruen+weiss Hi) vor Clubs auf dem Buergersteig (3 Pfadlaengen).
+
+### Hafen, Clubs, Franchise, Bahnhof (bleibt hohe PrioritÃ¤t)
 
 Spawn liegt am Hafen Schiffbruecke (startPos 54.7896/9.4335). POI-System in
 index.html rendert city.pois als Fassaden + feiernde NPCs; Baustelle
