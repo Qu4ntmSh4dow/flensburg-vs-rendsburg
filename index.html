@@ -229,12 +229,48 @@
             { name: 'Johanniskirche', lat: 54.7805, lon: 9.4394 },
             { name: 'Deutsches Haus', lat: 54.7792, lon: 9.4383 },
             { name: 'ZOB', lat: 54.7818, lon: 9.4395 },
+            { name: 'Bahnhof', lat: 54.7812, lon: 9.4361 },
             { name: 'Citypark', lat: 54.7703, lon: 9.4310 },
             { name: 'Exe / Friesischer Berg', lat: 54.7811, lon: 9.4271 },
             { name: 'Duburg-Nord', lat: 54.8020, lon: 9.4350 }
         ],
-        startPos: { lat: 54.7850, lon: 9.4340 },  // Innenstadt
-        teleportPos: { lat: 54.7898, lon: 9.4355 } // Hafen
+        // Points of Interest: Clubs, Imbisse, McDonald's, Tipico, Rockcafe.
+        // Koordinaten aus research/hafen_clubs_bahnhof_recherche_2026-12-30.md
+        // (Dec 2026). Jeder POI bekommt eine eigene Fassade + Nachtleben-NPCs.
+        pois: [
+            // Schiffbruecke-Clubs (Westseite, zwischen Nordertor und Hafenspitze)
+            { name: 'DOCK 50',       kind: 'club',     lat: 54.7902, lon: 9.4336, color: 0xff2fa4 },
+            { name: 'Study Lounge',  kind: 'club',     lat: 54.7885, lon: 9.4325, color: 0x2fc4ff },
+            { name: 'Volksbad',      kind: 'kultur',   lat: 54.7908, lon: 9.4342, color: 0xe85028 },
+            { name: 'Klaehblatt',    kind: 'pub',      lat: 54.7886, lon: 9.4327, color: 0x3eb062 },
+            { name: 'Hafen Pub',     kind: 'pub',      lat: 54.7884, lon: 9.4323, color: 0xd09c40 },
+            { name: 'Hafenkueche',   kind: 'bar',      lat: 54.7898, lon: 9.4332, color: 0xffd060 },
+            // Norderhofenden
+            { name: 'Tanzlokal Sasa', kind: 'club',    lat: 54.7880, lon: 9.4350, color: 0xff6adb },
+            { name: 'McMelson Pub',  kind: 'pub',      lat: 54.7876, lon: 9.4355, color: 0xc03018 },
+            // Hafenspitze
+            { name: "Gosch",         kind: 'bar',      lat: 54.7960, lon: 9.4388, color: 0xf4f0e0 },
+            // Papas Imbiss am Hafen (Schiffbruecke, Fischbude)
+            { name: 'Papas Imbiss',  kind: 'fischbude',lat: 54.7895, lon: 9.4328, color: 0x3080e0 },
+            // Grosse Strasse / Fussgaengerzone
+            { name: 'Rock Cafe',     kind: 'rockcafe', lat: 54.7846, lon: 9.4362, color: 0xd02030 },
+            { name: 'Tipico',        kind: 'tipico',   lat: 54.7842, lon: 9.4362, color: 0x003a7a },
+            // McDonald's - zwei echte Standorte Flensburg
+            { name: "McDonald's",    kind: 'mcdonalds',lat: 54.7845, lon: 9.4358, color: 0xffcc00 },
+            { name: "McDonald's Nord", kind: 'mcdonalds', lat: 54.7978, lon: 9.4335, color: 0xffcc00 },
+            // Bahnhof + Baustelle Hafenpromenade Ostseite (Schiffbruecke Block I-IV)
+            { name: 'Bahnhof',       kind: 'bahnhof',  lat: 54.7812, lon: 9.4361, color: 0x9a4828 }
+        ],
+        // Abgebrochener Promenadenabschnitt Schiffbruecke Ostseite, Blocks I-IV,
+        // zwischen Neuer Strasse (nord) und Schifffahrtsmuseum (sued), ~140m.
+        // Rad- und Fussweg laut Stadt Flensburg bis mind. 26.03.2027 gesperrt.
+        demolition: {
+            name: 'Abriss Schiffbruecke Ost',
+            north: { lat: 54.7902, lon: 9.4350 },
+            south: { lat: 54.7888, lon: 9.4348 }
+        },
+        startPos: { lat: 54.7896, lon: 9.4335 },  // Hafen Schiffbruecke-Promenade
+        teleportPos: { lat: 54.7965, lon: 9.4390 } // Hafenspitze (Portal zum Kanalhafen)
     };
 
     // Rendsburg - erweitert von Hochbruecke bis Schleuse
@@ -311,10 +347,31 @@
             { name: 'Marienkirche', lat: 54.3053, lon: 9.6650 },
             { name: 'Altstaedter Markt', lat: 54.3058, lon: 9.6635 },
             { name: 'Kanalhafen', lat: 54.3008, lon: 9.6610 },
-            { name: 'Hochbruecke', lat: 54.3100, lon: 9.6650 }
+            { name: 'Hochbruecke', lat: 54.3100, lon: 9.6650 },
+            { name: 'Bahnhof', lat: 54.2988, lon: 9.6652 }
         ],
-        startPos: { lat: 54.3053, lon: 9.6650 },
-        teleportPos: { lat: 54.3008, lon: 9.6610 }
+        pois: [
+            // Kanal / Hafen
+            { name: 'Bar NOK',             kind: 'bar',       lat: 54.3073, lon: 9.6610, color: 0xffcc66 },
+            { name: 'Brueckenterrassen',   kind: 'bar',       lat: 54.3005, lon: 9.6600, color: 0xd09c40 },
+            { name: "Gundlach's Strandbar", kind: 'geschlossen', lat: 54.3045, lon: 9.6635, color: 0x6a4020 },
+            // Altstadt
+            { name: 'Datscha',             kind: 'pub',       lat: 54.3060, lon: 9.6648, color: 0x3eb062 },
+            { name: 'Charleston',          kind: 'pub',       lat: 54.3055, lon: 9.6650, color: 0xc03018 },
+            { name: 'FEEZ Darts',          kind: 'bar',       lat: 54.3048, lon: 9.6665, color: 0xffd040 },
+            { name: 'Black Lounge',        kind: 'bar',       lat: 54.3062, lon: 9.6640, color: 0x1a1a24 },
+            // Clubs im Stadtgebiet
+            { name: 'Cheyenne-Club',       kind: 'club',      lat: 54.3017, lon: 9.6710, color: 0xff2fa4 },
+            { name: 'T-Stube',             kind: 'club',      lat: 54.3085, lon: 9.6705, color: 0x8a2a8a },
+            // McDonald's Rendsburg
+            { name: "McDonald's",          kind: 'mcdonalds', lat: 54.3023, lon: 9.6568, color: 0xffcc00 },
+            // Bahnhof
+            { name: 'Bahnhof',             kind: 'bahnhof',   lat: 54.2988, lon: 9.6652, color: 0x9a4828 }
+        ],
+        // Keine grosse Promenaden-Baustelle in Rendsburg, aber die Strandbar
+        // am Obereiderhafen schliesst zum 31.12.2026 - im Game als "Geschlossen"-Fassade.
+        startPos: { lat: 54.3008, lon: 9.6610 },  // Kanalhafen
+        teleportPos: { lat: 54.3100, lon: 9.6650 } // Hochbruecke (Portal zur Foerde)
     };
 
     // Global Game State
@@ -444,6 +501,19 @@
             if (this.makeRettungsringSprite) this.makeRettungsringSprite();
             // Vegetations-Mikro-Props: Loewenzahn, Pusteblume, Kleeblatt auf Gras
             if (this.makeLoewenzahnSprite)  this.makeLoewenzahnSprite();
+            // POI-Fassaden (Clubs, Imbisse, Franchise-Ketten, Bahnhof)
+            // + Baustellen-Props fuer die abgebrochene Schiffbruecke-Promenade.
+            if (this.makeAllClubFacades)      this.makeAllClubFacades();
+            if (this.makePartyNpcSprite)      this.makePartyNpcSprite();
+            if (this.makeBauzaunSprite)       this.makeBauzaunSprite();
+            if (this.makeSchuttSprite)        this.makeSchuttSprite();
+            if (this.makeBaustellenbakeSprite) this.makeBaustellenbakeSprite();
+            if (this.makeFischbudeSprite)     this.makeFischbudeSprite();
+            if (this.makeMcDonaldsSprite)     this.makeMcDonaldsSprite();
+            if (this.makeTipicoSprite)        this.makeTipicoSprite();
+            if (this.makeRockcafeSprite)      this.makeRockcafeSprite();
+            if (this.makeBahnhofSprite)       this.makeBahnhofSprite();
+            if (this.makeGleisSprite)         this.makeGleisSprite();
         }
 
         // Kleine Helfer fuer die Noise-Kacheln. Die Paletten mit den 5
@@ -1235,6 +1305,445 @@
                 g.generateTexture('kleeblatt', 3, 3);
                 g.destroy();
             }
+        }
+
+        // ============================================================
+        //  POI-SPRITES (Clubs, Imbisse, McDonald's, Tipico, Rockcafe,
+        //  Bahnhof + Baustelle Hafenpromenade). Jedes Pixel-Sprite
+        //  erhaelt mindestens 5 Farbnuancen (Hi/Mid/Sh/AO/Variation).
+        //  Wird aus der POIS-Liste pro Stadt (siehe FLENSBURG.pois,
+        //  RENDSBURG.pois) von drawPOIs() platziert.
+        // ============================================================
+        makeClubFacadeSprite(key, neonColor) {
+            // Generische 2-stoeckige Kneipen-/Club-Fassade 34x40 Pixel.
+            // Dunkle Ziegelwand (5 Grautoene), Neon-Schild quer ueber
+            // den Giebel (neonColor Hi/Mid/Sh), dunkle Doppeltuer mit
+            // gelb-warmem Licht, 2 Erdgeschoss-Fenster mit Lichtsaum.
+            const W = 34, H = 40;
+            const wallHi  = 0x3a3634, wallMid = 0x26241f, wallSh  = 0x17150f,
+                  wallAO  = 0x080605, wallVar = 0x4a3a2a;
+            const neonHi  = Phaser.Display.Color.ValueToColor(neonColor)
+                                .lighten(45).color;
+            const neonSh  = Phaser.Display.Color.ValueToColor(neonColor)
+                                .darken(50).color;
+            const neonAO  = Phaser.Display.Color.ValueToColor(neonColor)
+                                .darken(72).color;
+            const neonVar = Phaser.Display.Color.ValueToColor(neonColor)
+                                .lighten(15).color;
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            // Bodenschatten
+            g.fillStyle(0x000000, 0.42); g.fillEllipse(W/2, H-1, W-4, 3);
+            // Grundkorpus
+            g.fillStyle(wallMid, 1); g.fillRect(0, 10, W, H-10);
+            // Side-Wall-Hi (links hell)
+            g.fillStyle(wallHi, 1); g.fillRect(0, 10, 2, H-10);
+            // Shadow-Wand (rechts dunkel)
+            g.fillStyle(wallSh, 1); g.fillRect(W-3, 10, 3, H-10);
+            // AO-Fuss-Linie
+            g.fillStyle(wallAO, 1); g.fillRect(0, H-3, W, 3);
+            // Mauerwerk-Fugen alle 3px horizontal, versetzt alle 6px
+            g.fillStyle(wallAO, 0.55);
+            for (let y = 13; y < H-3; y += 3) g.fillRect(0, y, W, 1);
+            // Variations-Pixel (Dreck, abgeplatzter Putz)
+            g.fillStyle(wallVar, 0.6);
+            g.fillRect(4, 18, 2, 1); g.fillRect(W-8, 22, 3, 1);
+            g.fillRect(10, 30, 2, 1); g.fillRect(W-6, 34, 1, 1);
+            // Dach-Sturzbalken
+            g.fillStyle(wallSh, 1); g.fillRect(0, 10, W, 2);
+            // Neon-Schild quer ueber den Giebel (grosse bunte Leuchttafel)
+            g.fillStyle(neonAO, 1); g.fillRect(1, 1, W-2, 8);
+            g.fillStyle(neonSh, 1); g.fillRect(2, 2, W-4, 6);
+            g.fillStyle(neonColor, 1); g.fillRect(3, 3, W-6, 4);
+            g.fillStyle(neonHi, 1); g.fillRect(4, 3, W-8, 1);
+            // Neon-Flackerpunkte als Variation
+            g.fillStyle(neonVar, 1);
+            g.fillRect(5, 5, 1, 1); g.fillRect(W-7, 5, 1, 1);
+            g.fillRect(W/2|0, 4, 2, 1);
+            // Tuer dunkel mit warmem Spalt
+            g.fillStyle(0x080604, 1); g.fillRect(W/2-3, H-14, 6, 11);
+            g.fillStyle(0xffd080, 0.9); g.fillRect(W/2-2, H-13, 4, 2);
+            g.fillStyle(wallAO, 1); g.fillRect(W/2-3, H-14, 6, 1);
+            // Fenster 2 links + 2 rechts, warmes Innenlicht
+            g.fillStyle(0x060402, 1);
+            g.fillRect(4, 16, 6, 7); g.fillRect(W-10, 16, 6, 7);
+            g.fillStyle(0xffd060, 1);
+            g.fillRect(5, 17, 4, 5); g.fillRect(W-9, 17, 4, 5);
+            // Sprossenkreuz
+            g.fillStyle(wallSh, 1);
+            g.fillRect(6, 17, 1, 5); g.fillRect(4, 19, 6, 1);
+            g.fillRect(W-8, 17, 1, 5); g.fillRect(W-10, 19, 6, 1);
+            // Markise-Streifen ocker als Pennergame-Akzent
+            g.fillStyle(0xd09c40, 1); g.fillRect(3, H-16, W-6, 2);
+            g.fillStyle(0x8a2010, 1);
+            for (let x = 4; x < W-4; x += 4) g.fillRect(x, H-16, 2, 2);
+            g.generateTexture(key, W, H);
+            g.destroy();
+        }
+
+        makeAllClubFacades() {
+            // Fuer jede POI-Fassadenfarbe eine Textur. Spart Preload-Code
+            // und sorgt fuer Konsistenz zwischen Flensburg und Rendsburg.
+            const cols = [
+                ['club_pink',    0xff2fa4], ['club_cyan',  0x2fc4ff],
+                ['club_red',     0xe85028], ['club_green', 0x3eb062],
+                ['club_gold',    0xd09c40], ['club_yellow',0xffd060],
+                ['club_magenta', 0xff6adb], ['club_wine',  0xc03018],
+                ['club_white',   0xf4f0e0], ['club_blue',  0x3080e0],
+                ['club_purple',  0x8a2a8a], ['club_dark',  0x1a1a24],
+                ['club_closed',  0x6a4020]
+            ];
+            cols.forEach(([k, c]) => this.makeClubFacadeSprite(k, c));
+        }
+
+        makePartyNpcSprite() {
+            // 3 tanzende Pennergame-Chibi-NPCs, 2 Frames je (A/B).
+            // 14x18 Pixel, warme Erd-Palette, Flasche in Hand, Mantel mit
+            // Hi/Mid/Sh/AO/Variation. Reihenfolge: party_npc_a0..b2.
+            const skin = 0xe8b088, skinSh = 0xa06a40;
+            const outfits = [
+                // Jackett: Hi, Mid, Sh, AO, Var; Pants: Mid, Sh; Muetze: Mid
+                { jh:0x8a4a28, jm:0x5a2e18, js:0x3a1a0f, ja:0x1a0906, jv:0x9c6a30,
+                  pm:0x2a1a1a, ps:0x100a0a, cap:0x2a2010 },
+                { jh:0x3a6a9a, jm:0x1e4078, js:0x0f2450, ja:0x06142c, jv:0x5090bc,
+                  pm:0x14202a, ps:0x080c10, cap:0xd02828 },
+                { jh:0x7a2a7a, jm:0x4a104a, js:0x30082e, ja:0x18041a, jv:0xa548a8,
+                  pm:0x201028, ps:0x0a060e, cap:0x4a2a4a }
+            ];
+            outfits.forEach((o, idx) => {
+                for (let f = 0; f < 2; f++) {
+                    const g = this.make.graphics({ x:0, y:0, add:false });
+                    // Bodenschatten
+                    g.fillStyle(0x000000, 0.42); g.fillEllipse(7, 17, 11, 3);
+                    // Beine (Tanz: f=0 links vor, f=1 rechts vor)
+                    const lx = f===0 ? 4 : 5, rx = f===0 ? 8 : 7;
+                    g.fillStyle(o.pm, 1); g.fillRect(lx, 12, 2, 5); g.fillRect(rx, 12, 2, 5);
+                    g.fillStyle(o.ps, 1); g.fillRect(lx, 16, 2, 1); g.fillRect(rx, 16, 2, 1);
+                    // Mantel/Jacket
+                    g.fillStyle(o.jm, 1); g.fillRect(3, 7, 8, 6);
+                    g.fillStyle(o.jh, 1); g.fillRect(3, 7, 8, 1); g.fillRect(3, 7, 1, 6);
+                    g.fillStyle(o.js, 1); g.fillRect(10, 7, 1, 6); g.fillRect(3, 12, 8, 1);
+                    g.fillStyle(o.ja, 1); g.fillRect(3, 13, 8, 1);
+                    g.fillStyle(o.jv, 0.7); g.fillRect(5, 9, 1, 1); g.fillRect(8, 11, 1, 1);
+                    // Arme (tanzend, f wechselt Richtung)
+                    const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
+                    g.fillStyle(o.jm, 1);
+                    g.fillRect(1, 7+armL, 2, 4); g.fillRect(11, 7+armR, 2, 4);
+                    g.fillStyle(skin, 1); g.fillRect(1, 11+armL, 2, 1); g.fillRect(11, 11+armR, 2, 1);
+                    // Kopf
+                    g.fillStyle(skin, 1); g.fillRect(4, 2, 6, 5);
+                    g.fillStyle(skinSh, 1); g.fillRect(9, 2, 1, 5); g.fillRect(4, 6, 6, 1);
+                    // Muetze
+                    g.fillStyle(o.cap, 1); g.fillRect(3, 1, 8, 2); g.fillRect(4, 0, 6, 1);
+                    g.fillStyle(0xffffff, 0.35); g.fillRect(4, 1, 2, 1);
+                    // Augen
+                    g.fillStyle(0x000000, 1); g.fillRect(5, 4, 1, 1); g.fillRect(8, 4, 1, 1);
+                    // Flasche in rechter Hand
+                    g.fillStyle(0x2a1814, 1); g.fillRect(11, 11+armR, 2, 3);
+                    g.fillStyle(0xe8b840, 1); g.fillRect(11, 12+armR, 2, 1);
+                    g.generateTexture('party_npc_' + idx + '_' + f, 14, 18);
+                    g.destroy();
+                }
+            });
+        }
+
+        makeBauzaunSprite() {
+            // Bauzaun rot-weiss gestreift, 24x14 (Bake-Segment).
+            // 5 Nuancen: Hi weiss 0xf0ebd8, Mid rot 0xc82820, Sh dunkelrot 0x8a1414,
+            // AO Pfosten 0x1a0a06, Var gelb-Warnung 0xffcc00.
+            const W = 24, H = 14;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            g.fillStyle(0x000000, 0.42); g.fillEllipse(W/2, H-1, W-4, 2);
+            // Pfosten (Fuss) schwarz
+            g.fillStyle(0x1a0a06, 1); g.fillRect(2, 2, 2, H-2); g.fillRect(W-4, 2, 2, H-2);
+            // Fuss-Platten (2x1 rot)
+            g.fillStyle(0xc82820, 1); g.fillRect(0, H-2, 6, 2); g.fillRect(W-6, H-2, 6, 2);
+            g.fillStyle(0x8a1414, 1); g.fillRect(0, H-1, 6, 1); g.fillRect(W-6, H-1, 6, 1);
+            // Querlatten (Gitter), weiss + rot im Wechsel
+            for (let i = 0; i < 5; i++) {
+                const yy = 3 + i*2;
+                g.fillStyle((i%2===0) ? 0xf0ebd8 : 0xc82820, 1);
+                g.fillRect(4, yy, W-8, 1);
+            }
+            // Warn-Kreuz gelb auf Pfostenspitze
+            g.fillStyle(0xffcc00, 1); g.fillRect(2, 0, 2, 2); g.fillRect(W-4, 0, 2, 2);
+            g.fillStyle(0x1a0a06, 1); g.fillRect(2, 0, 1, 1); g.fillRect(W-3, 0, 1, 1);
+            g.generateTexture('bauzaun', W, H);
+            g.destroy();
+        }
+
+        makeSchuttSprite() {
+            // Schutt-Haufen (Betonbrocken + Armierungseisen), 18x12.
+            // Pflicht-5-Nuancen: Hi 0x9a9690 Mid 0x6a665e Sh 0x3e3a34 AO 0x1c1a16 Var 0xa84828 (Rost).
+            const W = 18, H = 12;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            g.fillStyle(0x000000, 0.45); g.fillEllipse(W/2, H-1, W-2, 3);
+            // Grundhaufen
+            g.fillStyle(0x6a665e, 1);
+            g.fillRect(2, 6, W-4, 5); g.fillRect(4, 4, W-8, 2);
+            g.fillStyle(0x9a9690, 1);
+            g.fillRect(2, 6, W-4, 1); g.fillRect(4, 4, W-8, 1);
+            g.fillStyle(0x3e3a34, 1);
+            g.fillRect(2, 10, W-4, 1); g.fillRect(3, 8, 1, 2); g.fillRect(W-4, 8, 1, 2);
+            g.fillStyle(0x1c1a16, 1); g.fillRect(2, 11, W-4, 1);
+            // Einzelbrocken drauf
+            g.fillStyle(0x9a9690, 1); g.fillRect(5, 3, 3, 1); g.fillRect(10, 2, 2, 1);
+            g.fillStyle(0x6a665e, 1); g.fillRect(5, 4, 3, 1); g.fillRect(10, 3, 2, 1);
+            // Armierungseisen rostig
+            g.fillStyle(0xa84828, 1);
+            g.fillRect(3, 5, 4, 1); g.fillRect(12, 6, 3, 1);
+            g.fillStyle(0x6a2010, 1);
+            g.fillRect(3, 5, 1, 1); g.fillRect(14, 6, 1, 1);
+            // Variations-Pixel (Staub hell)
+            g.fillStyle(0xd0ccc0, 0.6);
+            g.fillRect(6, 5, 1, 1); g.fillRect(11, 7, 1, 1); g.fillRect(14, 9, 1, 1);
+            g.generateTexture('schutt', W, H);
+            g.destroy();
+        }
+
+        makeBaustellenbakeSprite() {
+            // Rot-weisse Bake 6x14 (Leitkegel).
+            const W = 6, H = 14;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            g.fillStyle(0x000000, 0.4); g.fillEllipse(W/2, H-1, W-1, 2);
+            // Fuss schwarz
+            g.fillStyle(0x1a0a06, 1); g.fillRect(0, H-3, W, 3);
+            // Kegel rot-weiss
+            for (let i = 0; i < 4; i++) {
+                const yy = i*2 + 2;
+                g.fillStyle((i%2===0) ? 0xc82820 : 0xf0ebd8, 1);
+                g.fillRect(1 + (i===0?1:0), yy, W-2 - (i===0?2:0), 2);
+            }
+            // Spitze
+            g.fillStyle(0xc82820, 1); g.fillRect(2, 1, 2, 1);
+            // Reflektor Hi
+            g.fillStyle(0xffffff, 0.8); g.fillRect(2, 3, 1, 1);
+            g.generateTexture('bake', W, H);
+            g.destroy();
+        }
+
+        makeFischbudeSprite() {
+            // Papas Imbiss - blaue Holzbude am Hafen, 36x30.
+            // 5 Nuancen blau: Hi 0x58a0e0 Mid 0x3080e0 Sh 0x1a4a8a AO 0x0a2050 Var 0x90c8f0.
+            const W = 36, H = 30;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            g.fillStyle(0x000000, 0.42); g.fillEllipse(W/2, H-1, W-4, 3);
+            // Korpus blau
+            g.fillStyle(0x3080e0, 1); g.fillRect(0, 8, W, H-8);
+            g.fillStyle(0x58a0e0, 1); g.fillRect(0, 8, 2, H-8);
+            g.fillStyle(0x1a4a8a, 1); g.fillRect(W-3, 8, 3, H-8);
+            g.fillStyle(0x0a2050, 1); g.fillRect(0, H-3, W, 3);
+            // Holzlatten senkrecht 3px
+            g.fillStyle(0x1a4a8a, 0.5);
+            for (let x = 3; x < W-3; x += 3) g.fillRect(x, 10, 1, H-13);
+            // Schild "FISCH" gelb
+            g.fillStyle(0x8a3020, 1); g.fillRect(0, 2, W, 6);
+            g.fillStyle(0xffd040, 1); g.fillRect(1, 3, W-2, 4);
+            g.fillStyle(0x6a2010, 1); g.fillRect(2, 3, 1, 4); g.fillRect(W-3, 3, 1, 4);
+            // "P A P A S" als dunkle Pixel (Logo-Simulation)
+            g.fillStyle(0x3a1810, 1);
+            const letters = [[4,4],[9,4],[14,4],[19,4],[24,4],[29,4]];
+            letters.forEach(([lx, ly]) => { g.fillRect(lx, ly, 3, 2); });
+            // Theke / Verkaufsfenster offen
+            g.fillStyle(0x080808, 1); g.fillRect(4, 14, W-8, 8);
+            g.fillStyle(0xffd080, 0.9); g.fillRect(5, 15, W-10, 2);  // Innenlicht
+            g.fillStyle(0xe85028, 1); g.fillRect(4, 14, W-8, 1);  // Markise rot ueber Theke
+            // Angel / Fisch-Pixel als Detail
+            g.fillStyle(0x58a0e0, 1); g.fillRect(14, 19, 2, 1); g.fillRect(17, 19, 2, 1);
+            g.fillStyle(0xf0ebd8, 1); g.fillRect(14, 19, 1, 1);
+            // Variation: Rost am Dachrand
+            g.fillStyle(0xa84828, 1); g.fillRect(2, 8, 1, 1); g.fillRect(W-3, 8, 1, 1);
+            g.generateTexture('fischbude', W, H);
+            g.destroy();
+        }
+
+        makeMcDonaldsSprite() {
+            // Rotes Flachdach-Restaurant mit grossem gelbem M, 40x32.
+            // Pflicht-5-Nuancen: Hi 0xe85028 Mid 0xc02018 Sh 0x8a1410 AO 0x4a0604 Var 0xffcc00 (M).
+            const W = 40, H = 32;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            g.fillStyle(0x000000, 0.42); g.fillEllipse(W/2, H-1, W-4, 3);
+            // Korpus rot
+            g.fillStyle(0xc02018, 1); g.fillRect(0, 10, W, H-10);
+            g.fillStyle(0xe85028, 1); g.fillRect(0, 10, 2, H-10);
+            g.fillStyle(0x8a1410, 1); g.fillRect(W-3, 10, 3, H-10);
+            g.fillStyle(0x4a0604, 1); g.fillRect(0, H-3, W, 3);
+            // Dachband weiss
+            g.fillStyle(0xf0ebd8, 1); g.fillRect(0, 10, W, 2);
+            g.fillStyle(0x6a6660, 1); g.fillRect(0, 12, W, 1);
+            // Grosses gelbes M mittig
+            g.fillStyle(0xffcc00, 1);
+            // M aus 3 Saeulen + 2 Diagonalen (10 px hoch)
+            g.fillRect(W/2-9, 0, 3, 10);                   // linke Saeule
+            g.fillRect(W/2+6, 0, 3, 10);                   // rechte Saeule
+            g.fillRect(W/2-6, 2, 2, 3);                    // linke Diagonale oben
+            g.fillRect(W/2-4, 4, 2, 3);                    // linke Diagonale mitte
+            g.fillRect(W/2-2, 6, 4, 2);                    // M-Spitze
+            g.fillRect(W/2+2, 4, 2, 3);                    // rechte Diagonale mitte
+            g.fillRect(W/2+4, 2, 2, 3);                    // rechte Diagonale oben
+            g.fillStyle(0xffe860, 1);
+            g.fillRect(W/2-9, 0, 3, 1); g.fillRect(W/2+6, 0, 3, 1); // Hi-Linie oben
+            g.fillStyle(0x8a6a00, 1);
+            g.fillRect(W/2-9, 9, 3, 1); g.fillRect(W/2+6, 9, 3, 1); // Shadow unten
+            // Fenster vorne (grosse Glasfront)
+            g.fillStyle(0x12222a, 1); g.fillRect(4, 14, W-8, 10);
+            g.fillStyle(0xffd080, 1); g.fillRect(5, 15, W-10, 2);  // Innenlicht gelb
+            g.fillStyle(0x8ac0ff, 0.4); g.fillRect(5, 17, W-10, 6); // Glas
+            // Sprossen weiss
+            g.fillStyle(0xf0ebd8, 1);
+            for (let x = 8; x < W-4; x += 6) g.fillRect(x, 14, 1, 10);
+            // Tuer
+            g.fillStyle(0x060402, 1); g.fillRect(W/2-3, H-7, 6, 7);
+            g.fillStyle(0xffd080, 0.9); g.fillRect(W/2-2, H-6, 4, 2);
+            g.generateTexture('mcdonalds', W, H);
+            g.destroy();
+        }
+
+        makeTipicoSprite() {
+            // Tipico Wettbuero 26x30 - schwarzblaue Fassade, rotes Logo, Fernseher-Flackern.
+            const W = 26, H = 30;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            g.fillStyle(0x000000, 0.42); g.fillEllipse(W/2, H-1, W-4, 3);
+            // Korpus dunkelblau
+            g.fillStyle(0x003a7a, 1); g.fillRect(0, 10, W, H-10);
+            g.fillStyle(0x0858a8, 1); g.fillRect(0, 10, 2, H-10);
+            g.fillStyle(0x001828, 1); g.fillRect(W-3, 10, 3, H-10);
+            g.fillStyle(0x000810, 1); g.fillRect(0, H-3, W, 3);
+            // Schild quer "tipico" rot-schwarz
+            g.fillStyle(0x080808, 1); g.fillRect(0, 2, W, 8);
+            g.fillStyle(0xe80820, 1); g.fillRect(0, 2, W, 2);
+            g.fillStyle(0xffffff, 1);
+            // "t i p i c o" als Pixel-Buchstaben
+            for (let i = 0; i < 6; i++) g.fillRect(2 + i*4, 5, 2, 3);
+            g.fillStyle(0x8a0810, 1); g.fillRect(0, 4, W, 1); // Shadow
+            // Fenster mit Fernseher-Flackern
+            g.fillStyle(0x060402, 1); g.fillRect(3, 14, W-6, 10);
+            g.fillStyle(0x3080e0, 1); g.fillRect(4, 15, 7, 4);  // TV 1
+            g.fillStyle(0x30e050, 1); g.fillRect(12, 15, 7, 4); // TV 2
+            g.fillStyle(0xffd040, 1); g.fillRect(4, 20, 7, 3);  // TV 3 (Live-Quote gelb)
+            g.fillStyle(0xe82020, 1); g.fillRect(12, 20, 7, 3); // TV 4 (Rot = Verlust)
+            // Tuer
+            g.fillStyle(0x080808, 1); g.fillRect(W/2-3, H-7, 6, 7);
+            g.fillStyle(0xffd080, 0.6); g.fillRect(W/2-2, H-6, 4, 2);
+            g.generateTexture('tipico', W, H);
+            g.destroy();
+        }
+
+        makeRockcafeSprite() {
+            // Rock Cafe Flensburg - Rote Fassade, schwarze Gitarren-Silhouette, 28x32.
+            const W = 28, H = 32;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            g.fillStyle(0x000000, 0.42); g.fillEllipse(W/2, H-1, W-4, 3);
+            // Korpus tiefrot
+            g.fillStyle(0xa01818, 1); g.fillRect(0, 10, W, H-10);
+            g.fillStyle(0xd02030, 1); g.fillRect(0, 10, 2, H-10);
+            g.fillStyle(0x6a0a10, 1); g.fillRect(W-3, 10, 3, H-10);
+            g.fillStyle(0x380404, 1); g.fillRect(0, H-3, W, 3);
+            // Schild "ROCK CAFE" schwarz mit weisser Schrift
+            g.fillStyle(0x080808, 1); g.fillRect(0, 2, W, 8);
+            g.fillStyle(0xf0ebd8, 1);
+            // "ROCK" gross
+            for (let i = 0; i < 4; i++) g.fillRect(3 + i*3, 4, 2, 4);
+            // Gitarren-Silhouette rechts
+            g.fillStyle(0x080808, 1);
+            g.fillRect(16, 14, 2, 10); g.fillRect(14, 18, 6, 4);
+            g.fillStyle(0xffd040, 1); g.fillRect(15, 20, 4, 1); // Saite
+            // Fenster rot-schwarz mit Neon-Streifen pink
+            g.fillStyle(0x060402, 1); g.fillRect(3, 14, 10, 10);
+            g.fillStyle(0xff2fa4, 0.9); g.fillRect(4, 15, 8, 1); g.fillRect(4, 22, 8, 1);
+            g.fillStyle(0xffd040, 0.8); g.fillRect(4, 18, 8, 2);
+            // Tuer schwarz
+            g.fillStyle(0x060402, 1); g.fillRect(W/2-2, H-7, 5, 7);
+            g.fillStyle(0xd02030, 1); g.fillRect(W/2-2, H-7, 5, 1);
+            g.generateTexture('rockcafe', W, H);
+            g.destroy();
+        }
+
+        makeBahnhofSprite() {
+            // Grosses Backstein-Bahnhofsgebaeude, 80x56.
+            // Dreiteilig: Hauptbau mit Giebel + Uhr + 2 Seitenfluegel.
+            // 5 Backsteintoene Hi/Mid/Sh/AO/Var (Fugen).
+            const W = 80, H = 56;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            g.fillStyle(0x000000, 0.45); g.fillEllipse(W/2, H-1, W-6, 4);
+            // Side-Walls
+            const hi=0xc65040, mid=0x8c4428, sh=0x6a2018, ao=0x3a0e08, mort=0x2a140a;
+            // Linker Fluegel 20x H-18
+            g.fillStyle(mid, 1); g.fillRect(0, 18, 20, H-18);
+            g.fillStyle(hi, 1); g.fillRect(0, 18, 2, H-18);
+            g.fillStyle(sh, 1); g.fillRect(17, 18, 3, H-18);
+            // Rechter Fluegel
+            g.fillStyle(mid, 1); g.fillRect(W-20, 18, 20, H-18);
+            g.fillStyle(hi, 1); g.fillRect(W-20, 18, 2, H-18);
+            g.fillStyle(sh, 1); g.fillRect(W-3, 18, 3, H-18);
+            // Hauptbau Mitte (hoeher, 40x H)
+            g.fillStyle(mid, 1); g.fillRect(20, 2, 40, H-2);
+            g.fillStyle(hi, 1); g.fillRect(20, 2, 2, H-2);
+            g.fillStyle(sh, 1); g.fillRect(57, 2, 3, H-2);
+            // Dachschraeg-Giebel
+            g.fillStyle(sh, 1);
+            for (let i = 0; i < 6; i++) {
+                g.fillRect(20+i*3, 0, 3, 2);
+                g.fillRect(W-20-i*3-3, 0, 3, 2);
+            }
+            // Mauerwerk-Fugen alle 3px horizontal
+            g.fillStyle(mort, 0.65);
+            for (let y = 20; y < H-3; y += 3) g.fillRect(0, y, W, 1);
+            // AO Fuss
+            g.fillStyle(ao, 1); g.fillRect(0, H-3, W, 3);
+            // Grosses Rundbogen-Portal mittig
+            g.fillStyle(0x0a0604, 1); g.fillRect(36, H-24, 8, 22);
+            g.fillStyle(0xffd080, 0.9); g.fillRect(37, H-23, 6, 2);
+            g.fillStyle(sh, 1); g.fillRect(34, H-24, 12, 2);  // Bogen-Sturz
+            g.fillStyle(hi, 1); g.fillRect(34, H-25, 12, 1);
+            // Grosse Uhr Giebel (Kreis mit Zeigern)
+            g.fillStyle(0xf0ebd8, 1); g.fillCircle(40, 10, 5);
+            g.fillStyle(0x080808, 1); g.fillCircle(40, 10, 4);
+            g.fillStyle(0xf0ebd8, 1); g.fillRect(40, 7, 1, 3); g.fillRect(40, 10, 3, 1);
+            g.fillStyle(0xe82020, 1); g.fillRect(40, 10, 1, 1);
+            // Sprossen-Fenster (3 Reihen, 10 Fenster) mit warmem Innenlicht
+            for (let fy = 20; fy < H-8; fy += 10) {
+                for (let fx = 4; fx < W-4; fx += 8) {
+                    if (fx > 32 && fx < 50) continue; // Mitte frei fuer Portal
+                    g.fillStyle(0x060402, 1); g.fillRect(fx, fy, 5, 7);
+                    g.fillStyle(0xffd060, 1); g.fillRect(fx+1, fy+1, 3, 5);
+                    g.fillStyle(sh, 1);
+                    g.fillRect(fx+2, fy, 1, 7); g.fillRect(fx, fy+3, 5, 1);
+                }
+            }
+            // Variations-Pixel: Moos / Rost
+            g.fillStyle(0x3a5820, 1); g.fillRect(5, 18, 1, 1); g.fillRect(W-6, 18, 1, 1);
+            g.fillStyle(0xa84828, 1); g.fillRect(2, H-8, 1, 1); g.fillRect(W-3, H-6, 1, 1);
+            // "BAHNHOF"-Schriftzug
+            g.fillStyle(0xf0ebd8, 1);
+            const letters = [[23,17,2],[27,17,2],[31,17,2],[35,17,2],[39,17,2],[43,17,2],[47,17,2]];
+            letters.forEach(([x,y,w]) => g.fillRect(x, y, w, 2));
+            g.fillStyle(sh, 1);
+            letters.forEach(([x,y,w]) => g.fillRect(x, y+2, w, 1));
+            g.generateTexture('bahnhof', W, H);
+            g.destroy();
+        }
+
+        makeGleisSprite() {
+            // Schienen-Tile 32x8 (Schwellen aus Holz, 2 Stahlschienen, Schotter).
+            const W = 32, H = 8;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            // Schotter grau
+            g.fillStyle(0x3e3a34, 1); g.fillRect(0, 0, W, H);
+            g.fillStyle(0x5a564c, 0.55);
+            for (let i = 0; i < 20; i++) {
+                const rx = (i * 7) % W, ry = (i * 3) % H;
+                g.fillRect(rx, ry, 1, 1);
+            }
+            // Schwellen
+            g.fillStyle(0x3a1e0c, 1);
+            for (let sx = 0; sx < W; sx += 6) g.fillRect(sx, 1, 4, 6);
+            g.fillStyle(0x6a3a1a, 1);
+            for (let sx = 0; sx < W; sx += 6) g.fillRect(sx, 1, 4, 1);
+            // Schienen
+            g.fillStyle(0xbcbcc0, 1); g.fillRect(0, 2, W, 1); g.fillRect(0, 5, W, 1);
+            g.fillStyle(0x8a8a8e, 1); g.fillRect(0, 3, W, 1); g.fillRect(0, 6, W, 1);
+            g.generateTexture('gleis', W, H);
+            g.destroy();
         }
 
         // Muelltonne 12x14 Pixel, 2 Varianten (Restmuell grau + Biotonne gruen).
@@ -3984,6 +4493,12 @@
             // (Kraene, Container, Poller + Rettungsringe) an Hafen-Landmarks,
             // dazu Loewenzahn/Pusteblume/Kleeblatt in Park-Bounds streuen.
             this.scatterHarborProps(city);
+
+            // Baustelle Hafenpromenade Schiffbruecke Ostseite (nur Flensburg)
+            // + alle POIs (Clubs, Imbisse, McDonald's, Tipico, Rockcafe,
+            // Bahnhof) mit feiernden NPCs vor Clubs/Pubs/Bars.
+            this.drawDemolishedPromenade(city);
+            this.drawPOIs(city);
         }
 
         renderLighting() {
@@ -6893,6 +7408,166 @@
             }
         }
 
+        // ============================================================
+        //  POI-RENDERING: Clubs, Imbisse, Franchise, Bahnhof + Baustelle
+        //  Hafenpromenade (Schiffbruecke Ostseite, Sturmflut 2023).
+        //  Liest city.pois und platziert pro Eintrag die passende Fassade
+        //  plus 2-5 feiernde NPCs davor. Depth-Reihenfolge: Boden -> POI
+        //  (90) -> NPCs (95) -> Spieler (100).
+        // ============================================================
+        drawPOIs(city) {
+            if (!city || !Array.isArray(city.pois)) return;
+            const poiColorKey = (c) => {
+                const map = {
+                    0xff2fa4: 'club_pink',  0x2fc4ff: 'club_cyan',
+                    0xe85028: 'club_red',   0x3eb062: 'club_green',
+                    0xd09c40: 'club_gold',  0xffd060: 'club_yellow',
+                    0xff6adb: 'club_magenta', 0xc03018: 'club_wine',
+                    0xf4f0e0: 'club_white', 0x3080e0: 'club_blue',
+                    0x8a2a8a: 'club_purple', 0x1a1a24: 'club_dark',
+                    0x6a4020: 'club_closed', 0xffcc00: 'club_yellow',
+                    0xffcc66: 'club_gold',  0x003a7a: 'club_blue',
+                    0xd02030: 'club_red',   0x9a4828: 'club_wine'
+                };
+                return map[c] || 'club_gold';
+            };
+            city.pois.forEach((poi, idx) => {
+                const p = latLonToXY(poi.lat, poi.lon, city);
+                let key;
+                switch (poi.kind) {
+                    case 'fischbude':  key = 'fischbude'; break;
+                    case 'mcdonalds':  key = 'mcdonalds'; break;
+                    case 'tipico':     key = 'tipico';    break;
+                    case 'rockcafe':   key = 'rockcafe';  break;
+                    case 'bahnhof':    key = 'bahnhof';   break;
+                    case 'geschlossen':key = 'club_closed'; break;
+                    default:           key = poiColorKey(poi.color);
+                }
+                if (!this.textures.exists(key)) return;
+                const img = this.add.image(p.x, p.y, key);
+                img.setDepth(poi.kind === 'bahnhof' ? 95 : 90);
+                img.setOrigin(0.5, 0.95);
+                this.decorLayer.add(img);
+                // Namens-Schild ueber der Fassade
+                const yOff = (poi.kind === 'bahnhof') ? 58
+                          : (poi.kind === 'fischbude' ? 32
+                          : (poi.kind === 'mcdonalds' || poi.kind === 'rockcafe' ? 34 : 42));
+                this.add.text(p.x, p.y - yOff, poi.name, {
+                    fontSize: '9px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
+                    fontStyle: 'bold', stroke: '#000000', strokeThickness: 2
+                }).setOrigin(0.5).setDepth(96);
+
+                // Baustellen-Bahnhof: Gleise horizontal hinter dem Gebaeude
+                if (poi.kind === 'bahnhof' && this.textures.exists('gleis')) {
+                    // 2 parallele Gleis-Reihen suedlich (Bahnsteig-Seite)
+                    for (let g = 0; g < 2; g++) {
+                        for (let gx = -4; gx <= 4; gx++) {
+                            const r = this.add.image(p.x + gx * 32, p.y + 10 + g * 14, 'gleis');
+                            r.setDepth(1);
+                            this.decorLayer.add(r);
+                        }
+                    }
+                }
+
+                // Nachtleben-NPCs vor Clubs/Pubs/Bars (nicht vor geschlossener Bar,
+                // McDonald's, Bahnhof, Fischbude). 2-4 NPCs im Halbkreis vor der
+                // Tuer, Tanz-Animation ueber Tween alternierend.
+                const isNightlife = ['club','pub','bar','kultur'].includes(poi.kind);
+                if (!isNightlife) return;
+                if (!this.textures.exists('party_npc_0_0')) return;
+                const npcCount = 2 + ((idx + Math.floor(poi.lat * 1e5)) % 3); // 2..4
+                for (let n = 0; n < npcCount; n++) {
+                    const ang = Math.PI/2 + (n - (npcCount-1)/2) * 0.35;
+                    const r = 14 + (n % 2) * 4;
+                    const nx = p.x + Math.cos(ang) * r;
+                    const ny = p.y - 2 + Math.sin(ang) * r * 0.4;
+                    const outfit = (idx + n) % 3;
+                    const npc = this.add.sprite(nx, ny, 'party_npc_' + outfit + '_0');
+                    npc.setDepth(95);
+                    npc.setOrigin(0.5, 0.95);
+                    this.decorLayer.add(npc);
+                    // Tanz: Frames A/B abwechseln alle 320-520 ms
+                    this.tweens.add({
+                        targets: npc,
+                        duration: 420 + ((idx + n) * 37) % 180,
+                        yoyo: true, repeat: -1, ease: 'Sine.InOut',
+                        y: ny - 1.5,
+                        onYoyo: () => npc.setTexture('party_npc_' + outfit + '_1'),
+                        onRepeat: () => npc.setTexture('party_npc_' + outfit + '_0')
+                    });
+                }
+            });
+        }
+
+        // Zeichnet den abgebrochenen Promenaden-Abschnitt Schiffbruecke-Ost
+        // (Blocks I-IV, ca. 140 m, Rueckbau seit Sept 2026, Sturmflut 2023).
+        // Bauzaun entlang Nord-Sued-Linie zwischen demolition.north und .south
+        // plus Schutt-Haufen, Baustellen-Baken und 2 gestapelte Stahltraeger.
+        drawDemolishedPromenade(city) {
+            if (!city || !city.demolition) return;
+            const d = city.demolition;
+            const n = latLonToXY(d.north.lat, d.north.lon, city);
+            const s = latLonToXY(d.south.lat, d.south.lon, city);
+            const dx = s.x - n.x, dy = s.y - n.y;
+            const len = Math.hypot(dx, dy);
+            const steps = Math.max(6, Math.floor(len / 24));
+            const ux = dx / len, uy = dy / len;      // Richtungsvektor Zaun
+            const px = -uy, py = ux;                  // senkrecht (Innenseite Baustelle)
+            // Bauzaun-Segmente
+            if (this.textures.exists('bauzaun')) {
+                for (let i = 0; i <= steps; i++) {
+                    const t = i / steps;
+                    const x = n.x + dx * t;
+                    const y = n.y + dy * t;
+                    const z = this.add.image(x, y, 'bauzaun');
+                    z.setDepth(50);
+                    z.setOrigin(0.5, 0.95);
+                    z.setRotation(Math.atan2(uy, ux));
+                    this.decorLayer.add(z);
+                }
+            }
+            // Baken vorgelagert (jeder 2. Zaunpunkt bekommt eine Bake 10px wasserseits)
+            if (this.textures.exists('bake')) {
+                for (let i = 0; i <= steps; i += 2) {
+                    const t = i / steps;
+                    const x = n.x + dx * t + px * 10;
+                    const y = n.y + dy * t + py * 10;
+                    const b = this.add.image(x, y, 'bake');
+                    b.setDepth(49);
+                    b.setOrigin(0.5, 0.95);
+                    this.decorLayer.add(b);
+                }
+            }
+            // Schutt-Haufen hinter dem Zaun (landseits), 4-6 Haufen
+            if (this.textures.exists('schutt')) {
+                const piles = 5;
+                for (let i = 0; i < piles; i++) {
+                    const t = (i + 0.5) / piles;
+                    const off = -14 - (i % 3) * 6;  // landseits
+                    const x = n.x + dx * t - px * off;
+                    const y = n.y + dy * t - py * off;
+                    const h = this.add.image(x, y, 'schutt');
+                    h.setDepth(48);
+                    h.setOrigin(0.5, 0.95);
+                    this.decorLayer.add(h);
+                }
+            }
+            // Baustellenschild gross mittig: "SPERRUNG BIS 03/2027"
+            const mx = n.x + dx * 0.5 - px * 24;
+            const my = n.y + dy * 0.5 - py * 24;
+            const plate = this.add.rectangle(mx, my, 110, 26, 0xffcc00, 1)
+                .setStrokeStyle(2, 0x1a0a06, 1).setDepth(60);
+            this.decorLayer.add(plate);
+            const t1 = this.add.text(mx, my - 6, 'SCHIFFBRUECKE OST', {
+                fontSize: '8px', color: '#1a0a06', fontFamily: 'Arial Black, Arial',
+                fontStyle: 'bold'
+            }).setOrigin(0.5).setDepth(61);
+            const t2 = this.add.text(mx, my + 4, 'Sperrung bis 26.03.2027', {
+                fontSize: '7px', color: '#1a0a06', fontFamily: 'Arial'
+            }).setOrigin(0.5).setDepth(61);
+            this.decorLayer.add(t1); this.decorLayer.add(t2);
+        }
+
         spawnJahrmarktIfOpen(city) {
             // Flensburger Volksfest (Jahrmarkt) auf der Exe:
             // Platz ist immer da, Buden und Fahrgeschaefte nur Fr/Sa/So.
@@ -6911,6 +7586,36 @@
             // Trampelpfade als zwei kreuzende duenne Rechtecke (Sandbraun)
             this.add.rectangle(center.x, center.y, 184, 6, 0x6a5540, 0.8).setDepth(6);
             this.add.rectangle(center.x, center.y, 6, 124, 0x6a5540, 0.8).setDepth(6);
+
+            // Graswelligkeit: einzelne Pixel-Variationen ueber die ganze Flaeche
+            // (deterministisches LCG, damit das Muster stabil bleibt).
+            // 1 Variation-Pixel alle ~8x8 Pixel = ca. 350 Punkte auf 200x140 Rasen.
+            {
+                let s = 0x2a1f0e;
+                const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+                const grasHi  = pal.grasHi  || 0x6d8a38;
+                const grasVar = pal.grasVar || 0x766228;
+                const grasMid = pal.grasMid || 0x4a5a24;
+                const grasSh  = pal.grasSh  || 0x30401a;
+                for (let i = 0; i < 340; i++) {
+                    const gx = center.x - 95 + rnd() * 190;
+                    const gy = center.y - 65 + rnd() * 130;
+                    // Trampelpfad-Kreuz aussparen (6 px breit)
+                    if (Math.abs(gy - center.y) < 3 && Math.abs(gx - center.x) < 92) continue;
+                    if (Math.abs(gx - center.x) < 3 && Math.abs(gy - center.y) < 62) continue;
+                    const r = rnd();
+                    const col = r < 0.35 ? grasHi : r < 0.65 ? grasVar : r < 0.85 ? grasMid : grasSh;
+                    this.add.rectangle(gx, gy, 1, 1, col, 0.9).setDepth(5);
+                }
+                // Ein paar laengere Grasbueschel (2x1 Pixel) als Highlights
+                for (let i = 0; i < 40; i++) {
+                    const gx = center.x - 92 + rnd() * 184;
+                    const gy = center.y - 62 + rnd() * 124;
+                    if (Math.abs(gy - center.y) < 4 && Math.abs(gx - center.x) < 92) continue;
+                    if (Math.abs(gx - center.x) < 4 && Math.abs(gy - center.y) < 62) continue;
+                    this.add.rectangle(gx, gy, 2, 1, grasHi, 0.95).setDepth(5);
+                }
+            }
 
             // Kastanien-Allee ringsum: 12 Baeume, nicht exakt gleichmaessig
             const kastanien = [
@@ -6953,9 +7658,13 @@
                     crate.setDepth(13);
                     if (this.decorLayer) this.decorLayer.add(crate);
                 }
-                // Drei Einzelflaschen danebengekippt
+                // Haufen von 8 Pilsener-Flaschen rund um den Kasten
                 if (this.textures.exists('pfand_bottle')) {
-                    const posi = [[-13, 2], [-10, 5], [13, -1]];
+                    const posi = [
+                        [-13,  2], [-10,  5], [-15, -2],
+                        [ 13, -1], [ 11,  4], [ 15,  2],
+                        [ -3,  7], [  4,  7]
+                    ];
                     posi.forEach(([dx, dy]) => {
                         const bo = this.add.image(sx + dx, sy + dy, 'pfand_bottle');
                         bo.setDepth(13);

@@ -39,6 +39,53 @@ Wenn's wie **Pennergame in Flensburg** aussieht, richtig. Wenn's wie Google Maps
 
 Alles hier verÃ¤ndert das Spielbild binnen weniger Builds und ist handwerklich klein geschnitten.
 
+### Hafen, Clubs, Franchise, Bahnhof (jetzt oberste PrioritÃ¤t)
+
+Spawn liegt am Hafen Schiffbruecke (startPos 54.7896/9.4335). POI-System in
+index.html rendert city.pois als Fassaden + feiernde NPCs; Baustelle
+Schiffbruecke-Ost mit Bauzaun/Schutt/Baken + Schild "Sperrung bis 26.03.2027".
+Recherche steht in research/hafen_clubs_bahnhof_recherche_2026-12-30.md.
+Die naechsten Punkte sollen aus den Platzhalter-Fassaden erkennbare,
+kuenstlerisch unterschiedliche Orte machen.
+
+- [x] **Spawn an den Hafen** (Schiffbruecke-Promenade statt Innenstadt), Teleporter zur Hafenspitze verschoben
+- [x] **Abgebrochene Promenade Schiffbruecke-Ost** mit Bauzaun, Schutt, Baken und Schild (echte Baustelle Block I-IV, Sturmflut 2023)
+- [x] **POI-System mit 15 Clubs/Bars/Pubs in Flensburg** (DOCK 50, Study Lounge, Volksbad, Klaehblatt, Hafen Pub, Hafenkueche, Tanzlokal Sasa, McMelson, Gosch, Papas Imbiss, Rock Cafe, Tipico, 2x McDonald's, Bahnhof) plus 11 in Rendsburg (Bar NOK, Brueckenterrassen, Gundlach's Strandbar als 'geschlossen', Datscha, Charleston, FEEZ, Black Lounge, Cheyenne, T-Stube, McDonald's, Bahnhof)
+- [x] **Feiernde NPCs vor Clubs** mit Tanz-Animation (3 Chibi-Varianten, 2 Frames, Flasche in Hand)
+- [ ] **DOCK 50 Schiffbruecke 50**: Fassade individualisieren - 3 Stockwerke statt 2, grosses "DOCK 50"-Neonschild mit Zahlen als Pixel-Letter, 2 Bouncer-NPCs in schwarzer Jacke vor der Tuer, Schlange von 4-6 wartenden Gaesten links der Tuer. Pink Pulse auf Neon jede 1.8 s.
+- [ ] **Volksbad Schiffbruecke 67**: Soziokulturelles Zentrum mit Backstein-Fassade, grossem Flag-Poster seitlich (Antifa-Bunt), Lastenrad davor, Veranstaltungsplakat als Kreidetafel am Eingang.
+- [ ] **Study Lounge Schiffbruecke 8-9**: Lounge-Charakter - violettes Ambientlicht durch grosse Panoramascheibe, Studierende mit Kapuzenpulli stehen rauchend davor (2 NPCs).
+- [ ] **Tanzlokal Sasa Norderhofenden 2**: Nostalgie-Disco der aelteren Semester - Bogen-Eingang, gold-rotes Schild, 2-3 NPCs im Mantel 60+, Walzer-Schritt (Tanz-Tween horizontal statt vertikal).
+- [ ] **Klaehblatt Irish Pub Schiffbruecke 11**: dunkelgruener Anstrich, "Floor One"-Nebeneingang, Gitarrist-NPC mit Akustikgitarre vor der Tuer (statt tanzen), rauchige Lichter orange.
+- [ ] **McMelson Old English Pub Norderhofenden 10**: Fachwerk-ocker, dunkle Holzbalken, zwei Pint-Glaeser als Schild-Icon, 3 Rauchende NPCs.
+- [ ] **Gosch Hafenspitze**: weisse Reet-Dach-Bude mit Terrasse Richtung Foerde, 4-5 NPCs mit Fischbroetchen in der Hand (eigenes 'fischbroetchen_npc'-Frame).
+- [ ] **Papas Imbiss**: 3 NPCs in der Schlange + 1 am Fenster, Pommesgabel-Icon im Schaufenster, Dampf-Partikel aus dem Dach steigt auf.
+- [ ] **Rock Cafe Grosse Str. 36 (korrigierte Adresse, war 54.7846)**: Bruecke-Element zur Fussgaengerzone, Gitarren-Signatur an der Fassade gross, 2 Rocker-NPCs (Lederjacke, lange Haare) mit Flasche in der Hand.
+- [ ] **Tipico-Fassade mit laufenden Quoten**: 4 Fernseher mit per Tween wechselnden Quotenfarben (gelb/rot/gruen), Kettenraucher-NPC davor mit Kapuze.
+- [ ] **McDonald's Grosse Str. 69 Flensburg**: zweistoeckig mit McCafe-Giebel, Drive-In-Pfeil, 2 Teenager-NPCs auf der Bank vorm Eingang, Pappbecher-Prop auf dem Boden.
+- [ ] **McDonald's Flensburg-Nord (Schleswiger Str., Flensburg-Galerie)**: Drive-In-Variante mit Bestellterminal-Sprite, Parkplatz mit 3 parkenden Autos.
+- [ ] **Bahnhof Flensburg** (54.7812/9.4361): Platzhalter-Fassade durch detailliertes Sprite ersetzen - 3 echte Rundbogen-Portale, Giebeluhr groesser, "FLENSBURG"-Schriftzug in Kupferbuchstaben, 2 Bahnsteige mit je 2 Gleisen (je 4 Gleis-Tiles), ein stehender Zug (Regio-Rot, 4 Waggons).
+- [ ] **Bahnhof Rendsburg** (54.2988/9.6652): kleineres aber charakteristisches Gebaeude mit Schwebefaehren-Anschluss, 1 Bahnsteig, Schild "Rendsburg", roter Backstein wie das Original.
+- [ ] **Cheyenne-Club Buesumer Str. 64**: einzige klassische Diskothek in Rendsburg - Pink-Tuerkis-Doppelneon, Vorplatz mit 6 feiernden NPCs, Blitzlicht (1 Pixel weiss, 80 ms, alle 2-3 s).
+- [ ] **T-Stube Am Stadtsee 2**: Punk/Metal-Kultur - lila-schwarze Fassade, Punks als NPCs (Iro-Frisur, Nietengurt), Lagerfeuer-Fass vor der Tuer mit Flammen-Partikel.
+- [ ] **Datscha Koenigstr. 1 Rendsburg**: Russische Bar - kyrillisches Schild, rot-gold Akzent, Matroschka-Prop im Fenster.
+- [ ] **Charleston Bierkeller An der Marienkirche 5**: Kellertreppe runter als 3D-Effekt (schwarzer Trapez), Bierkrug-Schild mit Schaumkrone.
+- [ ] **FEEZ Darts Muehlenstr. 23**: Dartscheibe gross an der Fassade (rot/gruen Segmente), Karaoke-Mikrofon-Icon.
+- [ ] **Black Lounge Pannkokenstraat 2**: schwarz-matte Fassade mit goldenen Akzenten, Tuersteher in Anzug.
+- [ ] **Bar NOK Hotel ConventGarten**: elegante Hotelbar - weisse Markise, Blumenkuebel, gepolsterte Bank vor der Tuer.
+- [ ] **Brueckenterrassen Am Kreishafen 36**: maritimes Restaurant mit Terrasse Richtung Kanal, Schiffsbegruessungs-Fahne, 3 NPCs am Tisch mit Bierglas.
+- [ ] **Gundlach's Strandbar als "GESCHLOSSEN"**: verrammelter Eingang mit Brettern, Schild "Betrieb eingestellt 31.12.2026", Sand-Rest auf dem Boden (Papier-Ascher).
+- [ ] **Spundwand-Sprite fuer die Baustelle**: statt generischem Bauzaun 2-Pixel-Stahlplatten (Wellblech) vor der Kaikante, Rost-Variation, hoeher als Bauzaun.
+- [ ] **Betonmischer und Bagger** als statische Fahrzeuge auf dem Baustellengelaende Schiffbruecke-Ost (2 Sprites, gelb-schwarz, Hi/Mid/Sh/AO/Var).
+- [ ] **Stapel Stahltraeger** als Pixel-Prop (I-Profil, 10 pro Stapel, rost-silber).
+- [ ] **Container-Buero** der Baustelle (Portakabin, hellgrau, "TBZ"-Schild).
+- [ ] **Fussgaenger-Umleitung** als gelbe Pfeile auf dem Asphalt (jeder 2. Pfeil blinkt per Tween-Alpha).
+- [ ] **Kran mit Lasthaken ueber der Baustelle** (anstelle des Standard-Hafenkrans), baumelnder Haken mit Last (Beton-Element).
+- [ ] **Schifffahrtsmuseum** als eigenes Landmark-Sprite am Suedende der Baustelle (klassizistisches Gebaeude, weisses Portal, 3 Saeulen).
+- [ ] **Kleine Jacht-Marina** zwischen Hafenkueche und Papas Imbiss: 4 Segelboote am Steg, 2 Motorboote, Steg-Planken als Pixel-Reihe.
+- [ ] **Fischerei-Cutter** am Hafen (bauen mit braunem Rumpf + weisser Kabine + Netz als dunkles Pixel-Dreieck ueber dem Deck).
+- [ ] **Hafen-Flair-Props**: Netzstapel (3 Nuancen braun), Fischkisten (holz mit Fisch-Konturen), Taurolle, Rettungsweste-Haufen.
+
 ### Pennergame-Umbau (oberste PrioritÃ¤t â€“ muss morgen frÃ¼h sichtbar sein)
 - [x] **Palette-Umbau**: Flensburg-/Rendsburg-GrundtÃ¶ne auf Pennergame-Warmbraun, Ocker, Dreckgrau, Senfgelb umstellen. Keine knalligen Farben als Grundton mehr â€“ nur Akzente (Weinrot fÃ¼r Kneipen, Senfgelb fÃ¼r Markisen, TÃ¼rkis-Kalt nur fÃ¼r Kanal und Nacht) (2026-12-30, GrundtÃ¶ne bereits in ef02b57; jetzt Pennergame-Akzente kneipe/markise/graffiti/pilsener je 5 Nuancen Hi/Mid/Sh/AO/Var: kneipe 0xe25028/0xc03018/0x8a2010/0x4a0e08/0xa82418, markise 0xd09c40/0x9c7020/0x6a4810/0x382408/0xb07820, graffiti 0x90e078/0x58c050/0x3a8028/0x184a20/0xc06040, pilsener 0x4a3024/0x2a1814/0x180c08/0x080402/0xe8b840)
 - [x] **Isometrische VerstÃ¤rkung**: Side-Walls der GebÃ¤ude 1,4Ã— hÃ¶her, Dach-Offset nach oben-links verstÃ¤rken (dramatischerer 2.5D-Look) (2026-12-30, vh von min(16, levels*2.5) auf min(22, levels*3.5) = 1,4Ã— â€” SUN_OFFSET_X von -0.35 auf -0.5 und SUN_OFFSET_Y von -1.0 auf -1.3 fÃ¼r dramatischere Nord-West-Verschiebung des Dachs)
@@ -67,7 +114,7 @@ Alles hier verÃ¤ndert das Spielbild binnen weniger Builds und ist handwerklich
 
 ### Wahrzeichen als echte Pixel-Sprites (Pennergame-Stil, kein generischer GebÃ¤ude-Blob)
 - [x] **Nordertor Flensburg** (2026-12-30, makeNordertorSprite 48x56 Pixel in BootScene, Backstein-5-Nuancen aus FLENSBURG.palette.building* (Hi 0xc65040 / Mid 0x8c4428 / Sh 0x6a2018 / AO 0x3a0e08 / Var 0x7a382a) + buildingMort 0x2a140a als Lagerfugen alle 3 Pixel, zwei Treppengiebel links/rechts je 3 Stufen a 4 Pixel, mittiger Spitzbogen-Durchgang 8x16 dunkel 0x1a0a04, Wappen 6x8 Gold 0xd8a830 mit Hi 0xf0c860 / Sh 0xa07820 und rotem Pixel 0xc02030, gruene Kupfer-Zier 0x3a7050 auf jeder Giebel-Stufe mit copperHi 0x5e9478 + Patina 0x244c38; drawNordertor platziert das Sprite depth 90 origin 0.5/1 am Landmark lat 54.7918/lon 9.4318 plus zwei 20x14 Pfeiler-Kollider): historisches Stadttor aus rotem Backstein mit zwei runden Treppengiebeln und mittigem Spitzbogen-Durchgang.
-- [x] **Exerzierplatz (Exe) / Friesischer Berg** (2026-12-30, Dreckgruen-Rasen 200x140 aus grasSh/grasMid, Trampelpfad-Kreuz 0x6a5540, 12 Kastanien ringsum als chestnut-Sprite 22x26 mit 5 Gruennuancen 0x0a1a08/0x1a3a14/0x2e5a22/0x4a7a3a/0x6ea054 und rotbraunen Kastanien-Pixeln 0x6a2e10, 6 schmiedeeiserne Baenke bench 16x8 mit 3 Holztoenen 0x4a2810/0x6a4020/0x8a5428 auf Guss-Rahmen 0x0c0c0c/0x1a1a1a, 2 Flaschensammler-Spots mit pfand_crate_brown + 3 pfand_bottle + einkaufswagen 14x12 mit 4 Raedern/Gittergrau/Flaschenkoepfen 0x1e4a20/Pfand-Highlight 0xe8b840; Jahrmarktbuden bleiben als Wochenend-Variante obendrauf): groÃŸe FreiflÃ¤che mit DreckgrÃ¼n-Rasen, ringsum alte Kastanien-BÃ¤ume (dickerer Stamm, breite Krone), 4â€“6 schmiedeeiserne BÃ¤nke verteilt, 2 Flaschensammler-Spots (Haufen von Pilsener-Flaschen + Einkaufswagen). Markt-Zelte am SÃ¼drand bei Volksfest-Variante.
+- [x] **Exerzierplatz (Exe) / Friesischer Berg** (2026-12-30, Dreckgruen-Rasen 200x140 aus grasSh/grasMid, Trampelpfad-Kreuz 0x6a5540, 12 Kastanien ringsum als chestnut-Sprite 22x26 mit 5 Gruennuancen 0x0a1a08/0x1a3a14/0x2e5a22/0x4a7a3a/0x6ea054 und rotbraunen Kastanien-Pixeln 0x6a2e10, 6 schmiedeeiserne Baenke bench 16x8 mit 3 Holztoenen 0x4a2810/0x6a4020/0x8a5428 auf Guss-Rahmen 0x0c0c0c/0x1a1a1a, 2 Flaschensammler-Spots mit pfand_crate_brown + 8 pfand_bottle als Flaschenhaufen rund um den Kasten + einkaufswagen 14x12 mit 4 Raedern/Gittergrau/Flaschenkoepfen 0x1e4a20/Pfand-Highlight 0xe8b840; Jahrmarktbuden bleiben als Wochenend-Variante obendrauf): groÃŸe FreiflÃ¤che mit DreckgrÃ¼n-Rasen, ringsum alte Kastanien-BÃ¤ume (dickerer Stamm, breite Krone), 4â€“6 schmiedeeiserne BÃ¤nke verteilt, 2 Flaschensammler-Spots (Haufen von Pilsener-Flaschen + Einkaufswagen). Markt-Zelte am SÃ¼drand bei Volksfest-Variante.
 - [ ] **Hafen-Casino beim ZOB**: breites flaches GebÃ¤ude mit groÃŸem Neon-Schriftzug "CASINO" in Pink/TÃ¼rkis auf dem Dach, verspiegelte dunkle Scheiben, Palmen-Deko links und rechts der EingangstÃ¼r, rot-weiÃŸer Teppich davor. Bei Nacht leuchtet das Neon doppelt stark. Platzierung beim ZOB (lat 54.7818 / lon 9.4395).
 - [ ] **ZOB Flensburg mit fahrenden Bussen**: gepflasterter Platz mit 6 nummerierten Haltebuchten (gelbe Linien), 3 Bushaltestellen-HÃ¤uschen aus Glas mit Fahrplan-Aushang, **2 fahrende Autobus-Sprites** (28Ã—12 Pixel, Autokraft-Rot-WeiÃŸ oder NAH.SH-Gelb-Blau), die am ZOB entlangfahren und an den Haltebuchten kurz stehen bleiben.
 
@@ -208,6 +255,179 @@ Alles hier verÃ¤ndert das Spielbild binnen weniger Builds und ist handwerklich
 - [ ] Minimap folgt Vollbild-Resize (unten rechts bleibt unten rechts)
 
 ---
+
+### WeiterfÃ¼hrende Themenlisten (werden von den Autobuilds abgearbeitet, so lange noch `- [ ]` da sind)
+
+#### Fahrzeug- und Verkehrs-Tiefe
+- [ ] 6 Lackfarben zusaetzlich (weinrot, petrol, tuerkis, perlmutt, dunkelgruen, bordeaux) mit 5 Nuancen pro Lack
+- [ ] Transporter DHL-Gelb mit Werbung (28x14 statt 24x12)
+- [ ] Taxi NAH.SH-Hellcreme mit Dachschild und TAXI-Pixel-Schrift
+- [ ] Polizeiwagen gruen-silber mit blauem Lichtbalken-Pulse
+- [ ] Rettungswagen weiss-rot (Kreuz-Pixel auf der Flanke)
+- [ ] Autokraft-Bus rot-weiss doppelstoeckig
+- [ ] Biogas-Bus NAH.SH gelb-blau mit "H2" Aufkleber
+- [ ] Fahrraeder (stadtfahrrad grau + Rennrad weinrot + E-Bike Akku-Pixel)
+- [ ] E-Scooter stehend an jeder 5. Hausecke (TIER-Orange, VOI-Mint, LIME-Gruen)
+- [ ] Autos biegen an T-Kreuzung statt U-Turn, Blinker-Pulse links/rechts 400 ms
+- [ ] Vorfahrt-Regel: an ungeregelten Kreuzungen stoppt rechts vor links
+- [ ] Autos bremsen vor roter Ampel, warten bis gruen
+- [ ] Bus faehrt die ganze ZOB-Route ab (6 Haltebuchten, 25 s Standzeit pro Halt)
+- [ ] Fahrrad-NPCs (eigenes Sprite, 2 Trittfrequenzen, bevorzugen roten Fahrradweg)
+
+#### NPC-Bibliothek
+- [ ] Rollator-Omi mit Einkaufsnetz (langsam, 1/3 Speed)
+- [ ] Jogger mit Kopfhoerer (doppelt so schnell, Schwitz-Partikel im Sommer)
+- [ ] Kinder-Gruppe (3 kleinere Sprites, folgen einem groesseren Lehrer)
+- [ ] Tourist mit Kamera (bleibt an Landmarks stehen, Blitz-Partikel 1 Frame)
+- [ ] Zeitungsverkaeufer am Nordertor ("FLENSBORG AVIS"-Chat-Bubble alle 20 s)
+- [ ] Strassenmusiker mit Gitarre (statisch, Noten-Partikel steigen auf)
+- [ ] Jugendliche mit E-Scooter (fahren schnell, kleine Hop-Animation ueber Bordsteine)
+- [ ] Hund-Partner-NPC (laeuft dem Spieler hinterher, wenn Spieler H drueckt)
+- [ ] Katze auf Mauer (stationaer, leckt Pfote als 3-Frame-Animation)
+- [ ] Moewe stiehlt Fischbroetchen wenn Spieler 10 Sek stehen bleibt (Partikel + Pfand-Verlust)
+- [ ] Baustellenarbeiter mit Warnweste (an jeder Bau-Position 1-2 NPCs, Hammer-Animation)
+- [ ] Rockergang mit Lederjacken (4-er Gruppe, bevorzugt Rock Cafe)
+- [ ] Studentische Kneipentour-Gruppe (5 NPCs, gehen von Volksbad zu Klaehblatt zu DOCK 50)
+
+#### Haus-Tiefe
+- [ ] 10 Haus-Grundrisse im Pool variieren (L-Form, U-Form, Hufeisen, Trapez, versetzt)
+- [ ] Erker an Innenstadt-Haeusern (2x2 Pixel Vorsprung an der Fassade)
+- [ ] Balkone mit Blumenkaesten (3 bunte Pixel-Patches) an 15 % der Haeuser
+- [ ] Hausnummern-Schilder (schwarzer Rand + weisse Zahl 1-99)
+- [ ] Klingelschild-Streifen neben der Haustuer (6 kleine weisse Streifen)
+- [ ] Briefkasten gelb oder rot an jeder 3. Haustuer
+- [ ] Fussmatte vor jedem Eingang (braun, rechteckig)
+- [ ] Kellerfenster (vergitterte 2x2 Pixel am Fuss der Fassade)
+- [ ] Vordaecher ueber Haustueren (2 Pixel breit, Rotdach)
+- [ ] Dachluken auf 20 % der Dachflaechen (4x4 Pixel schraeg, mit Fenster)
+- [ ] Schornsteine auf jedem Dach mit Rauch-Partikel im Winter
+- [ ] Blitzableiter an Giebeln (1 Pixel Edelstahl)
+- [ ] Antennen auf 30 % der Daecher (verschiedene Hoehen)
+- [ ] Wetterfahnen auf Kirchen/Rathaeusern (dreieckig schwarz, dreht sich)
+- [ ] Giebelzinnen aus Zink an Altbau-Dachkanten (zeichnet 2 Pixel hoch)
+- [ ] Rundbogen-Eingaenge mit Keilstein in der Mitte
+- [ ] Ziegel-Variations-Shift pro Haus (deterministisch aus lat/lon-Seed, kein Nachbarhaus identisch)
+
+#### Interieur andeuten (Fenster von aussen)
+- [ ] Tagsueber: durch Fenster dunkle Umrisse von Moebeln (Sofa, Tisch)
+- [ ] Nachts: warmes Licht + Silhouette eines TV-Flackerns (RGB-Pulse)
+- [ ] Kuechenfenster: Pfannen-Silhouette, bewegt sich leicht
+- [ ] Wohnzimmerfenster: Lampenschirm-Blob
+- [ ] Badezimmer-Milchglas: weiss diffus, selten mit Schatten
+- [ ] Vorhang-Pixel-Reihe (2 Nuancen) an jedem Fenster
+- [ ] Blumen am Fenster (ein bunter Pixel innen am unteren Rand)
+
+#### Strassen-Mikro-Details
+- [ ] Zebrastreifen-Pflicht an jeder ampelgeregelten Kreuzung
+- [ ] Kurzparkzonen-Schilder (blau/weiss)
+- [ ] Parkscheinautomat als Sprite (grau mit gelbem Display)
+- [ ] Hundekot-Beutel-Spender an 10 Orten (gruen, mit Henkel)
+- [ ] E-Ladesaeule weiss-tuerkis mit kleinem Display
+- [ ] Alt-Papier-Container (blau mit Schlitz)
+- [ ] Alt-Glas-Container (3 bunte Varianten weiss/gruen/braun)
+- [ ] Postbriefkasten gelb klassisch
+- [ ] Zebrastreifen mit Mittelinsel (gross) an Hauptstrassen
+- [ ] Bushaltestelle mit digitaler Anzeige (LED-rot "4 Min")
+- [ ] Baustellen-Umleitungspfeil (gelb, blinkend)
+- [ ] Fussgaengersignal zusaetzlich zur Ampel
+
+#### Promenade, Hafen, Wasser
+- [ ] Hafenbecken-Innenkante als Spundwand (Stahlplatten, Rost)
+- [ ] Anlegestelle fuer Kreuzfahrer am Hafen Nord
+- [ ] Faehrterminal Flensburg-Daenemark (grosse Halle, gelbes Banner "FAEHRE")
+- [ ] Alte Werft-Halle (verrostet, grosse Fensterfront)
+- [ ] Westindienspeicher-Sprite (4 Backstein-Nuancen, rostiges Stahldach)
+- [ ] Museumshafen-Steg mit 3 Holzbooten (Oldtimer-Segler)
+- [ ] Lotsen-Bootssteg (klein, orange Boje davor)
+- [ ] Hafen-Promenade Belag aus Granitplatten (groesserer Pflasterstein, grau-blau)
+- [ ] Fischerei-Cutter mit braunem Rumpf, weisser Kabine, Netz als Dreieck
+
+#### Kanal Rendsburg
+- [ ] Schleuse mit Wassertor-Animation (6 Phasen offen-zu)
+- [ ] Schwebefaehre haengt unter der Hochbruecke und faehrt alle 15 s hin/her
+- [ ] Containerschiffe passieren den Kanal (grosse Sprites 80x30, langsam)
+- [ ] Lotsen-Stationshaus am Kanalufer
+- [ ] Kanal-Boeschung mit Steinwall-Pattern
+- [ ] Angler-NPCs am Kanalufer (mit Rute)
+- [ ] Hundespaziergaenger-NPCs am Kanalweg
+
+#### Beleuchtung, Nacht und Wetter
+- [ ] Fensterlichter leuchten gestaffelt zwischen 17:30 und 22:30 ein
+- [ ] Laternenkegel radial mit Partikel-Nebel
+- [ ] Autoscheinwerfer 2 Kegel vor dem Auto (gelb, 30 % Alpha)
+- [ ] Ruecklichter rot bei fahrenden Autos nachts
+- [ ] Neon-Flackern an DOCK 50 (10 % Chance pro Sekunde)
+- [ ] Neon-Flackern am Tipico-Schild
+- [ ] Vollmond-Spiegelung im Wasser (silberner Streifen)
+- [ ] Nebel am frueh Morgen (grauer Overlay 0.3 Alpha, verschwindet gegen 09:00)
+- [ ] Regen (Partikel, Aufschlag-Kreise auf Pfuetzen)
+- [ ] Schnee (langsamere Partikel, Daecher werden weiss)
+- [ ] Gewitter (Blitz 2 Frame grell weiss, Donner-Sound spaeter)
+- [ ] Sturmflut-Effekt: Wasser steigt 4 Pixel ueber Kai (seltenes Event)
+- [ ] Sonnenuntergang als Himmels-Gradient orange-rot-violett
+- [ ] Mondschein: Welle-Highlight Silber statt Blau
+- [ ] Discolicht-Kegel aus Club-Dach (bunt rotierend)
+
+#### Shader und Post-FX
+- [ ] WebGL-Pipeline aktivieren (Phaser.WEBGL als Default-Renderer)
+- [ ] Bloom staerker an Neon (strength 2.0 nachts)
+- [ ] Chromatic-Aberration an Neon (Rot-Blau-Split 1 Pixel)
+- [ ] Vignette global 0.15 Alpha
+- [ ] Noise-Shader fuer Asphalt (koernig)
+- [ ] AO-Shader an Gebaeudekanten (dunkler 1-2 Pixel-Rand)
+- [ ] Camera-Shake beim Attacke-Treffer
+- [ ] Freeze-Frame 50 ms bei Boss-Kill
+- [ ] Partikelsystem fuer Zigaretten-Rauch an Rauchern
+- [ ] Hitzeflimmern ueber Papas-Imbiss-Dach (vertikale Wavy-Shift-Shader)
+
+#### Sound (ab Infrastruktur steht)
+- [ ] Hintergrundmusik - 3 Loops (Chill-Pub, Club-Techno, Hafen-Wind)
+- [ ] Moewen-Geraeusche am Hafen
+- [ ] Autos-Vorbei-Rauschen
+- [ ] Bass-Thump an Clubs lauter wenn Spieler naeher
+- [ ] Papas-Imbiss Fritteusen-Zischen
+- [ ] Spielermusik umschaltbar (M-Taste)
+- [ ] Zug-Pfeif am Bahnhof zu jeder vollen Stunde
+- [ ] Schiffshorn an der Foerde alle 15 Minuten
+
+#### Gameplay (wenn das Design steht - nicht vorher)
+- [ ] Interaktion mit POIs (F-Taste): Papas Imbiss verkauft Fischbroetchen, kostet 3 Pfand, Hunger -30
+- [ ] Hunger-/Pfand-System: laeuft, braucht Essen, Pfand-Sammeln hilft Geld verdienen
+- [ ] Clubs sind zu bestimmten Zeiten offen (DOCK 50 ab 22:00, Volksbad ab 19:00, Papas 11:00-22:00, McDonald's 06:00-02:00)
+- [ ] Oeffentliche Verkehrsmittel: Bus am ZOB einsteigen (F), faehrt eine Runde, Spieler kann aussteigen
+- [ ] Taxi rufen per Handy (Minimap-Icon klickbar, Taxi kommt)
+- [ ] Pfandflaschen auf dem Boden einsammeln
+- [ ] Faustkampf-Mechanik (NPCs weichen, Score)
+- [ ] Wanted-Level 0-5 mit Polizei-NPCs (erscheinen bei Zerstoerung)
+- [ ] Stealth-Modus (ducken, krieche, langsamer aber nicht sichtbar fuer NPCs)
+
+#### Python-Pipeline-Ausbau
+- [ ] Hoehendaten SH-Open-Data DGM1, z-Wert pro Gebaeude
+- [ ] Textur-Atlas aller Dachtypen (1 PNG + Palette-JSON)
+- [ ] Dachtyp-Erkenner aus Grundriss-Geometrie
+- [ ] Industrie-vs-Wohnhaus-Erkenner (OSM landuse)
+- [ ] Street-Furniture-Spritesheet (Baenke, Papierkoerbe, Poller)
+- [ ] Palette-Generator aus Satellitenbild (echter k-means, 5 Nuancen)
+- [ ] Fassaden-Variations-Generator (128x128 pro Gebaeude, deterministisch aus lat/lon)
+- [ ] Dach-Variations-Generator (64x64 Schindel, 6 Varianten, 6 Rottoene)
+- [ ] NPC-Jacken-Spritesheet (12 Varianten, 4 Richtungen, 4 Walk-Frames)
+- [ ] Vehicle-Spritesheet (15 Varianten, 4 Richtungen, 5 Lackfarben)
+- [ ] Wikidata-Query fuer Landmark-Erkennung
+- [ ] GeoJSON-Simplify fuer Gebaeude-Polygone (shapely.simplify)
+- [ ] Vector-Tile-System in Chunks (fuer groessere BBox ohne Laderuckler)
+- [ ] Overpass-Offline-Cache als .json.gz im Repo (OSM-Snapshot)
+
+#### UI, Menu und Smoothness
+- [ ] Hauptmenu mit Start/Spielstand/Einstellungen/Credits
+- [ ] Pause-Menu (P-Taste) mit halbtransparentem Overlay
+- [ ] Minimap-Toggle mit Icon
+- [ ] Stadtwechsel-Animation (Fade in/out mit "ZUG FAEHRT" Zwischenbild)
+- [ ] HUD-Pennergame-Rahmen (dunkelbraun-ocker) statt schwarzer Boxen
+- [ ] Pixel-Font (statt Courier New), passend zur Pennergame-Aesthetik
+- [ ] Settings: Zoom (2.5/3.3/4.5), Musik, Sound, Minimap on/off
+- [ ] Savegame via LocalStorage (Spieler-Position, Pfand, Hunger, Wanted-Level)
+- [ ] Spielzeit-Zaehler oben rechts
+- [ ] FPS-Overlay (nur in Debug-Modus mit F3)
 
 ## Ferne Zukunft (wenn das Design steht)
 
