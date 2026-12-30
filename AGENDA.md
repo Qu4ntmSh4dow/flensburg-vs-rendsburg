@@ -28,7 +28,7 @@ Alles was von hier an gebaut wird, ist **Design-Verbesserung**: tiefere Farbnuan
 Alles hier verändert das Spielbild binnen weniger Builds und ist handwerklich klein geschnitten.
 
 ### Palette-Vertiefung
-- [ ] Palette Flensburg: Highlight-Rot-Dach + Shadow-Rot-Dach + AO-Rot-Dach als eigene Hex-Konstanten (nicht on-the-fly berechnet)
+- [x] Palette Flensburg: Highlight-Rot-Dach + Shadow-Rot-Dach + AO-Rot-Dach als eigene Hex-Konstanten (nicht on-the-fly berechnet) (2026-12-30 12:08, foerde-krieg-stdl-1200)
 - [ ] Palette Rendsburg: Fachwerkbalken-Braun vs. Putz-Ocker als Paar-Hex ausarbeiten (Giebel-Lesbarkeit)
 - [ ] Rasen-Grün in **5 Nuancen** auslagern (nicht nur `ground` und `park`), für zufällige Grastuffs
 - [ ] Wasser-Blau in **5 Nuancen** inkl. Schaumweiß und Ufer-AO
@@ -36,9 +36,9 @@ Alles hier verändert das Spielbild binnen weniger Builds und ist handwerklich k
 - [ ] Nachtpalette als eigene Objekte: Fensterlicht warmweiß 0xffd080, Laterne kalt 0x8ac0ff, Neon-Akzente Magenta/Türkis
 
 ### Gebäude-Volumen und Fassade
-- [ ] Mauerwerk-Fugen prozedural: 2-Pixel-dunkle Linien in Backstein-Raster auf allen Wohnhaus-Wänden
-- [ ] Dachziegel als horizontale Schindel-Reihen (statt flacher Farbe) mit 4 Rottönen
-- [ ] Moos-Pixel auf Nordseiten-Dächern (seltene grüne Punkte)
+- [x] Mauerwerk-Fugen prozedural: 2-Pixel-dunkle Linien in Backstein-Raster auf allen Wohnhaus-Wänden (2026-12-30 12:08, foerde-krieg-stdl-1200)
+- [x] Dachziegel als horizontale Schindel-Reihen (statt flacher Farbe) mit 4 Rottönen (2026-12-30 12:08, foerde-krieg-stdl-1200)
+- [x] Moos-Pixel auf Nordseiten-Dächern (seltene grüne Punkte) (2026-12-30 12:08, foerde-krieg-stdl-1200)
 - [ ] Fensterrahmen mit Sprossen-Kreuz (dunkler Rahmen + hellem Innenlicht)
 - [ ] Fensterläden geschlossen/offen prozedural (3 Holztöne, Scharnier-AO)
 - [ ] Verwitterte Flecken auf Hafen-Industriegebäuden (Rost-Streifen, abgeplatzter Putz)

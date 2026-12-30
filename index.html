@@ -155,7 +155,20 @@
             road:         0x1e1e26,  // Asphalt nahezu schwarz
             roadMinor:    0x5a5848,  // Nebenstraße dunkel-beton
             building:     0x923224,  // Backstein satt-rot (tiefer als 0xb85838)
+            // 5-Nuancen-Palette Flensburg-Backstein (Hex-Konstanten statt varyColor):
+            //   Hi > Mid > Shadow > AO, dazu Variation fuer Verwitterung/Moerter-Fleck.
+            buildingHi:   0xc65040,  // Sonnenseite SW, +15% L, +5% S
+            buildingSh:   0x6a2018,  // Schattenseite NO, -15% L
+            buildingAO:   0x3a0e08,  // Kante/Fensterlaibung, -30% L, -10% S
+            buildingVar:  0x7a382a,  // Verwitterter Fleck, +/-7% Hue
+            buildingMort: 0x2a140a,  // Moertel-Fuge (noch dunkler als AO)
             buildingRoof: 0x4a1708,  // Dach tief-Terrakotta, fast ochsenblut
+            // 5-Nuancen-Palette Flensburg-Dach (4 Rottoene fuer Schindel-Reihen):
+            roofHi:       0x8a3020,  // First-Reihe, Sonnenseite
+            roofMid:      0x4a1708,  // identisch zu buildingRoof (Grundton)
+            roofSh:       0x2e0a03,  // Schatten-Reihe
+            roofAO:       0x1a0401,  // Dachrinne / Firstkante
+            roofMoss:     0x3a5820,  // Moos-Fleck Nordseite (gruen-stichig)
             water:        0x1a4a7a,  // Förde tief-blau
             park:         0x2e4c14,  // Park beinahe Wald-grün
             landmark:     0xffc820,  // Landmarks sattes Honiggold
@@ -193,7 +206,18 @@
             road:         0x1e1e26,
             roadMinor:    0x5a5848,
             building:     0xa07c48,  // Fachwerk-Ocker tiefer gesättigt
+            // 5-Nuancen-Palette Rendsburg-Fachwerk (eigene Hex-Konstanten):
+            buildingHi:   0xd0a068,  // Sonnenseite Putz
+            buildingSh:   0x705028,  // Schattenseite
+            buildingAO:   0x3a2a14,  // Fensterlaibung / Fachwerk-Rahmen
+            buildingVar:  0x8a6a3a,  // Fleck / Alterung
+            buildingMort: 0x2a1e0a,  // Moerter zwischen Backsteinen (an Hafen-Schuppen)
             buildingRoof: 0x4a2a1a,  // Nussbraunes Dach
+            roofHi:       0x8a5028,  // Nussbraun-Schindel hell
+            roofMid:      0x4a2a1a,
+            roofSh:       0x2e1a0f,
+            roofAO:       0x1a0f08,
+            roofMoss:     0x3a5820,
             water:        0x0e3a68,  // Nord-Ostsee-Kanal Marine-tief
             park:         0x2e4c14,
             landmark:     0xe8b820
@@ -1085,6 +1109,9 @@
         renderOsm(osm) {
             const city = this.city;
             const pal = city.palette;
+            // Palette als Instanz-Property halten, damit renderRoof/helpers
+            // (ausserhalb dieser Scope) die 5-Nuancen-Hex-Konstanten lesen koennen.
+            this.cityPalette = pal;
 
             // Elemente sortieren nach Prioritaet (Wasser unten, Gebaeude oben)
             const buildings = [];
@@ -1457,6 +1484,43 @@
                     this.buildingLayer.lineTo(p1.x + dx3d, p1.y + dy3d);
                     this.buildingLayer.closePath();
                     this.buildingLayer.fillPath();
+
+                    // Mauerwerk-Fugen: nur auf Backstein-Gebaeuden und ab
+                    // einer Mindest-Wandflaeche (sonst Pixel-Matsch). Aus
+                    // dem Palette-'buildingMort' (falls vorhanden), sonst
+                    // gefaltet aus wandColor. AGENDA Zeilen 15 + 39.
+                    const wallLenPx = Math.hypot(edx, edy);
+                    const wallHPx   = Math.hypot(dx3d, dy3d);
+                    if (wallLenPx >= 10 && wallHPx >= 6) {
+                        const mort = pal.buildingMort || this.varyColor(wc, -55);
+                        const ao   = pal.buildingAO   || this.varyColor(wc, -45);
+                        // Fugen etwas dunkler auf Nord-Wand (brightness <= 0.5)
+                        this.drawBrickMortar(
+                            p1, p2, dx3d, dy3d,
+                            brightness > 0.5 ? mort : this.varyColor(mort, -8),
+                            ao
+                        );
+                        // Verwitterungs-Flecken: ein paar 1-2-px-Flecken in
+                        // 'buildingVar' - mit idx-Seed, deterministisch.
+                        if (pal.buildingVar && wallLenPx >= 16 && wallHPx >= 10) {
+                            const varCol = pal.buildingVar;
+                            let seedW = (idx * 9701 + i * 131 + 7) & 0x7fffffff;
+                            const rW = () => {
+                                seedW = (seedW * 1103515245 + 12345) & 0x7fffffff;
+                                return (seedW >>> 0) / 0x80000000;
+                            };
+                            const spots = Math.min(6, Math.floor((wallLenPx * wallHPx) / 120));
+                            this.buildingLayer.fillStyle(varCol, 0.45);
+                            for (let s = 0; s < spots; s++) {
+                                const ts = 0.1 + rW() * 0.8;
+                                const hs = 0.15 + rW() * 0.7;
+                                const sx = p1.x + edx * ts + dx3d * hs;
+                                const sy = p1.y + edy * ts + dy3d * hs;
+                                const sw = 1 + Math.floor(rW() * 2);
+                                this.buildingLayer.fillRect(sx - sw / 2, sy - sw / 2, sw, sw);
+                            }
+                        }
+                    }
 
                     // Fenster-Raster auf dieser Wand mit Rahmen, Fensterbank,
                     // Sprossen und Fensterlaeden. Tag 5 abends: Giebelfassaden-
@@ -4962,6 +5026,134 @@
             return { minX, minY, maxX, maxY };
         }
 
+        // Punkt in Polygon via Ray-Casting. Benoetigt fuer Schindel- und Moos-
+        // Clip auf nicht-achsenparallelen Dach-Slopes (Trapez-Form bei Walm/Sattel).
+        pointInPoly(x, y, pts) {
+            let inside = false;
+            for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+                const xi = pts[i].x, yi = pts[i].y;
+                const xj = pts[j].x, yj = pts[j].y;
+                const intersect = ((yi > y) !== (yj > y)) &&
+                    (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        // Zieht horizontale Schindel-Reihen (alle 2 Pixel) ueber ein Polygon.
+        // Abwechselnd Highlight- und Shadow-Ton (feines Pixel-Raster-Regel AGENDA
+        // Zeile 14: 'Dachziegel-Schindel-Reihen alle 2 Pixel'). Jede 6. Reihe ist
+        // zusaetzlich Dachrinnen-dunkel (AO) fuer deutliche Horizontal-Rhythmik.
+        // Pointe-in-Poly-Scanline zum Clipping. Linien gehen nach rechts geneigt,
+        // um Perspektive der Pseudo-3D-Verschiebung anzudeuten.
+        drawShingleOverlay(poly, hiColor, shColor, aoColor, perspectiveShiftPerY = 0) {
+            const g = this.buildingLayer;
+            const b = this.polygonBounds(poly);
+            const minX = Math.floor(b.minX), maxX = Math.ceil(b.maxX);
+            const minY = Math.floor(b.minY), maxY = Math.ceil(b.maxY);
+            let rowIdx = 0;
+            for (let y = minY; y <= maxY; y += 2) {
+                const isAO = (rowIdx % 6 === 0);
+                const col = isAO ? aoColor : ((rowIdx % 2 === 0) ? hiColor : shColor);
+                const alpha = isAO ? 0.55 : 0.40;
+                g.fillStyle(col, alpha);
+                let inside = false, runStart = minX;
+                const yShift = perspectiveShiftPerY * (y - minY);
+                for (let x = minX; x <= maxX; x++) {
+                    const isIn = this.pointInPoly(x + 0.5 + yShift, y + 0.5, poly);
+                    if (isIn && !inside) { runStart = x; inside = true; }
+                    else if (!isIn && inside) {
+                        g.fillRect(runStart, y, x - runStart, 1);
+                        inside = false;
+                    }
+                }
+                if (inside) g.fillRect(runStart, y, maxX - runStart, 1);
+                rowIdx++;
+            }
+        }
+
+        // Streut deterministisch (Seed = idx) Moos-Pixel (1x1 bis 2x2) auf eine
+        // Dach-Teilflaeche. Nur auf Nord-Slopes aufrufen (AGENDA Zeile 41).
+        scatterMoss(poly, mossColor, idx, intensity = 1) {
+            const g = this.buildingLayer;
+            const b = this.polygonBounds(poly);
+            const area = (b.maxX - b.minX) * (b.maxY - b.minY);
+            const count = Math.floor(area * 0.015 * intensity);
+            let seed = idx * 9173 + 17;
+            const rnd = () => {
+                seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+                return (seed >>> 0) / 0x80000000;
+            };
+            g.fillStyle(mossColor, 0.75);
+            for (let k = 0; k < count; k++) {
+                const px = b.minX + rnd() * (b.maxX - b.minX);
+                const py = b.minY + rnd() * (b.maxY - b.minY);
+                if (!this.pointInPoly(px, py, poly)) continue;
+                const sz = rnd() < 0.25 ? 2 : 1;
+                g.fillRect(Math.floor(px), Math.floor(py), sz, sz);
+            }
+            // Ein paar dunklere Kern-Pixel in den Moos-Clustern
+            g.fillStyle(this.varyColor(mossColor, -25), 0.6);
+            for (let k = 0; k < Math.floor(count / 3); k++) {
+                const px = b.minX + rnd() * (b.maxX - b.minX);
+                const py = b.minY + rnd() * (b.maxY - b.minY);
+                if (!this.pointInPoly(px, py, poly)) continue;
+                g.fillRect(Math.floor(px), Math.floor(py), 1, 1);
+            }
+        }
+
+        // Zeichnet Backstein-Mauerwerk-Fugen auf ein Pseudo-3D-Wand-Parallelogramm
+        // (Dach-Kante p1->p2 oben, Boden-Kante um (dx3d,dy3d) versetzt).
+        // Horizontale Lagerfugen alle ~3 Pixel in Wand-Hoehe, versetzte Stossfugen
+        // alle ~6 Pixel in Wand-Breite (Laeuferverband). AGENDA Zeile 15 + 39.
+        drawBrickMortar(p1, p2, dx3d, dy3d, mortarColor, aoColor) {
+            const g = this.buildingLayer;
+            const wallLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            const wallH   = Math.hypot(dx3d, dy3d);
+            if (wallLen < 4 || wallH < 4) return;
+            const courseH = 3;  // Pixel pro Backstein-Reihe
+            const brickW = 6;   // Pixel Breite eines Backsteins
+            const courses = Math.floor(wallH / courseH);
+            if (courses < 2) return;
+            // Horizontale Lagerfugen
+            g.lineStyle(0.8, mortarColor, 0.55);
+            for (let c = 1; c < courses; c++) {
+                const t = c / courses;
+                const lx0 = p1.x + dx3d * t;
+                const ly0 = p1.y + dy3d * t;
+                const lx1 = p2.x + dx3d * t;
+                const ly1 = p2.y + dy3d * t;
+                g.lineBetween(lx0, ly0, lx1, ly1);
+            }
+            // Vertikale Stossfugen, pro Reihe versetzt (Laeuferverband)
+            g.lineStyle(0.6, mortarColor, 0.50);
+            const bricksPerRow = Math.floor(wallLen / brickW);
+            if (bricksPerRow < 2) return;
+            for (let c = 0; c < courses; c++) {
+                const t0 = c / courses;
+                const t1 = (c + 1) / courses;
+                const offset = (c % 2 === 0) ? 0 : 0.5;
+                for (let i = 1; i < bricksPerRow; i++) {
+                    const tx = (i + offset) / bricksPerRow;
+                    if (tx <= 0 || tx >= 1) continue;
+                    const x0 = p1.x + (p2.x - p1.x) * tx + dx3d * t0;
+                    const y0 = p1.y + (p2.y - p1.y) * tx + dy3d * t0;
+                    const x1 = p1.x + (p2.x - p1.x) * tx + dx3d * t1;
+                    const y1 = p1.y + (p2.y - p1.y) * tx + dy3d * t1;
+                    g.lineBetween(x0, y0, x1, y1);
+                }
+            }
+            // AO-Highlight: oberste und unterste 2 Lagerfugen etwas dunkler
+            // (markiert Traufen-Kante und Sockel) - Pixel-Raster-Regel.
+            g.lineStyle(0.8, aoColor, 0.65);
+            const tTop = 1 / courses;
+            const tBot = (courses - 1) / courses;
+            g.lineBetween(p1.x + dx3d * tTop, p1.y + dy3d * tTop,
+                          p2.x + dx3d * tTop, p2.y + dy3d * tTop);
+            g.lineBetween(p1.x + dx3d * tBot, p1.y + dy3d * tBot,
+                          p2.x + dx3d * tBot, p2.y + dy3d * tBot);
+        }
+
         // Tag 4 (01.01 morgens): prozedurale Dachform waehlen.
         // OSM `roof:shape` hat Prioritaet (gabled/hipped/flat/pyramidal),
         // sonst Gebaeudetyp (Industrie/Hallen -> flach), sonst Grundriss:
@@ -5007,6 +5199,13 @@
         renderRoof(roofPts, roofType, roofColor, vh, SUN_OFFSET_X, SUN_OFFSET_Y) {
             const g = this.buildingLayer;
             const edgeColor = this.varyColor(roofColor, -40);
+            // 5-Nuancen-Palette aus der aktiven Stadt (Fallback auf varyColor,
+            // falls renderRoof mal ausserhalb von renderOsm aufgerufen wird).
+            const pal     = this.cityPalette || {};
+            const roofHi  = pal.roofHi   || this.varyColor(roofColor,  22);
+            const roofSh  = pal.roofSh   || this.varyColor(roofColor, -20);
+            const roofAO  = pal.roofAO   || this.varyColor(roofColor, -45);
+            const roofMoss= pal.roofMoss || 0x3a5820;
 
             const strokeEave = () => {
                 g.lineStyle(0.9, edgeColor, 1);
@@ -5024,6 +5223,9 @@
                 roofPts.slice(1).forEach(p => g.lineTo(p.x, p.y));
                 g.closePath();
                 g.fillPath();
+                // Dachpappen-Streifen-Rhythmus (2-Pixel-Reihen) direkt aus der
+                // Palette, nicht via varyColor. AGENDA Zeile 14 + 40.
+                this.drawShingleOverlay(roofPts.slice(0, -1), roofHi, roofSh, roofAO, 0.0);
                 strokeEave();
                 return;
             }
@@ -5052,6 +5254,17 @@
                 return scene.varyColor(roofColor, -4);
             }
 
+            // Normalen-Helligkeit einer Kante (Sueden positiv, Norden negativ) -
+            // genau wie slopeColorFor, aber nur die Bewertung, kein Farb-Mapping.
+            // Fuer Moos-Entscheidung und Schindel-Nuancen.
+            function slopeNorthness(p1, p2) {
+                const edx = p2.x - p1.x;
+                const edy = p2.y - p1.y;
+                const nx = edy, ny = -edx;
+                const len = Math.hypot(nx, ny) || 1;
+                return (nx * 0.3 + ny * 0.95) / len; // > 0 Sueden, < 0 Norden
+            }
+
             if (roofType === 'pyramidal') {
                 let cxp = 0, cyp = 0;
                 unique.forEach(p => { cxp += p.x; cyp += p.y; });
@@ -5069,6 +5282,13 @@
                     g.lineTo(apexX, apexY);
                     g.closePath();
                     g.fillPath();
+                    // Schindel-Reihen pro Pyramiden-Dreieck. Nord-Seiten bekommen
+                    // zusaetzlich Moos-Pixel (AGENDA Zeile 41).
+                    const tri = [p1, p2, { x: apexX, y: apexY }];
+                    this.drawShingleOverlay(tri, roofHi, roofSh, roofAO, 0.0);
+                    if (slopeNorthness(p1, p2) < -0.1) {
+                        this.scatterMoss(tri, roofMoss, Math.floor(cxp + cyp) + i, 0.7);
+                    }
                 }
                 // Grate von Ecken zur Spitze
                 g.lineStyle(0.7, edgeColor, 1);
@@ -5152,6 +5372,20 @@
             g.closePath();
             g.fillPath();
 
+            // Schindel-Reihen auf beiden Sattel/Walm-Slopes. Perspektive-Shift
+            // entlang Traufe->First-Richtung (ridgeOffset) damit die Pixel-Linien
+            // leicht die Dachneigung andeuten.
+            const northA = slopeNorthness(v[longA], v[(longA + 1) % 4]);
+            const northB = slopeNorthness(v[longB], v[(longB + 1) % 4]);
+            const persA  = (ridgeOffsetX / Math.max(1, Math.abs(ridgeOffsetY) || 1)) * 0.3;
+            const persB  = -persA;
+            this.drawShingleOverlay(slopeA_pts, roofHi, roofSh, roofAO, persA);
+            this.drawShingleOverlay(slopeB_pts, roofHi, roofSh, roofAO, persB);
+            // Moos auf der Nord-Slope (AGENDA Zeile 41). Seed aus Dach-Centroid.
+            const centSeed = Math.floor(v[0].x + v[0].y + v[2].x + v[2].y);
+            if (northA < -0.05) this.scatterMoss(slopeA_pts, roofMoss, centSeed, 1.1);
+            if (northB < -0.05) this.scatterMoss(slopeB_pts, roofMoss, centSeed + 97, 1.1);
+
             // Kurze Enden
             if (roofType === 'hipped') {
                 g.fillStyle(slopeColorFor(v[shortA], v[(shortA + 1) % 4]), 1);
@@ -5168,6 +5402,17 @@
                 g.lineTo(r1.x, r1.y);
                 g.closePath();
                 g.fillPath();
+                // Schindel-Reihen auf den kurzen Walm-Dreiecken
+                const triSA = [v[shortA], v[(shortA + 1) % 4], r0];
+                const triSB = [v[shortB], v[(shortB + 1) % 4], r1];
+                this.drawShingleOverlay(triSA, roofHi, roofSh, roofAO, 0.0);
+                this.drawShingleOverlay(triSB, roofHi, roofSh, roofAO, 0.0);
+                if (slopeNorthness(v[shortA], v[(shortA + 1) % 4]) < -0.05) {
+                    this.scatterMoss(triSA, roofMoss, centSeed + 41, 0.8);
+                }
+                if (slopeNorthness(v[shortB], v[(shortB + 1) % 4]) < -0.05) {
+                    this.scatterMoss(triSB, roofMoss, centSeed + 71, 0.8);
+                }
             } else {
                 // Gabled: Giebelfassaden - nicht mehr schwarzes Dreieck,
                 // sondern richtige Fassade: heller Putz, Gebaelk/Fachwerk,
