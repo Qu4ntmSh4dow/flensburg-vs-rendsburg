@@ -59,7 +59,7 @@ Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeite
 
 ## Woche 3 - Beleuchtung und Tag/Nacht (12.01 - 18.01)
 
-- [ ] **Tag 15 morgens**: Tag/Nacht-Zyklus Grundgeruest (3 Min = 1 Tag, Ambient aendert sich)
+- [x] **Tag 15 morgens**: Tag/Nacht-Zyklus Grundgeruest (3 Min = 1 Tag, Ambient aendert sich) (2026-12-30 02:00, slot17, <sha>)
 - [ ] **Tag 15 abends**: Fenster leuchten nachts unterschiedlich (zufallsgesteuert ein/aus)
 - [ ] **Tag 16 morgens**: Laternen leuchten nachts mit Lichtkegel um sich
 - [ ] **Tag 16 abends**: Autoscheinwerfer werfen Lichtkegel nachts
