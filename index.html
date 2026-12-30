@@ -1288,16 +1288,13 @@
             g.destroy();
 
             // --- Separate Textur casinoNeon 48x10 fuer den Night-Glow ---
-            //    Nur die Buchstaben + weiche Halo-Scheibe drumherum, additiv
-            //    ueber ADD-Blend aufgetragen.
+            //    Nur die Buchstaben selbst (Pink + Tuerkis-Aberration), ohne
+            //    Flaechen-Halo. Wird additiv ueber ADD-Blend aufgetragen, der
+            //    Bloom-FX des Spiels erzeugt daraus das weiche Leuchten. Keine
+            //    pink-Hintergrundflaeche, sonst reisst Bloom nachts die ganze
+            //    Casino-Umgebung in Weiss.
             const NW = 48, NH = 10;
             const n = this.make.graphics({ x: 0, y: 0, add: false });
-            // Weicher Halo-Hintergrund (3 Ringe pink, schwach)
-            n.fillStyle(neonP, 0.08);
-            n.fillRect(0, 0, NW, NH);
-            n.fillStyle(neonP, 0.14);
-            n.fillRect(2, 1, NW - 4, NH - 2);
-            // Die Buchstaben selbst nochmal, voll gesaettigt (Pink + Tuerkis)
             this._drawCasinoLetters(n, 0, 1, neonP, neonT, 0xff80c0);
             n.generateTexture('casinoNeon', NW, NH);
             n.destroy();
@@ -5155,9 +5152,11 @@
             // Casino-Neon "CASINO" beim ZOB: Pink-Glow ueber ADD-Blend. Alpha
             // folgt nightFactor * 1.1 (tagsueber aus), mit leichtem Flacker-
             // Effekt 3 % Amplitude bei 0.3 Hz (Periode ca. 3.33 s). Mehrere
-            // Spots pro Casino-Sprite moeglich (aktuell 1 pro Stadt).
+            // Spots pro Casino-Sprite moeglich (aktuell 1 pro Stadt). Faktor
+            // 0.35 verhindert, dass der starke Nacht-Bloom die Casino-Umgebung
+            // komplett ausbrennt - die Letter sind trotzdem doppelt sichtbar.
             if (this.casinoNeons && this.casinoNeons.length) {
-                const baseAlpha = Math.min(1, (this.nightFactor || 0) * 1.1);
+                const baseAlpha = Math.min(1, (this.nightFactor || 0) * 1.1) * 0.35;
                 const flicker = 0.97 + 0.03 * Math.sin(this.dayTimeMs * 0.001884); // 0.3 Hz
                 const a = baseAlpha * flicker;
                 for (let i = 0; i < this.casinoNeons.length; i++) {
