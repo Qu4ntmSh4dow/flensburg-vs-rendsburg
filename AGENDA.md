@@ -32,7 +32,7 @@ Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeite
 - [x] **Tag 3 (31.12 morgens)**: Marienkirche Rendsburg als 3D-Backsteinbau (2026-12-29 23:00, slot14, 19f14a2)
 - [x] **Tag 3 (31.12 abends)**: Hochbruecke Rendsburg als Stahlkonstruktion ueber den Kanal (2026-12-30 00:05, slot15, 2859273)
 - [ ] **Tag 4 (01.01 morgens)**: Vier Dachtypen prozedural: Satteldach, Walmdach, Flachdach, Zeltdach (je nach Grundriss)
-- [ ] **Tag 4 (01.01 abends)**: Schornsteine mit animiertem Rauch (3 Partikel pro Sekunde)
+- [x] **Tag 4 (01.01 abends)**: Schornsteine mit animiertem Rauch (3 Partikel pro Sekunde) (2026-12-30 05:10, slot20, e2af2a6)
 - [ ] **Tag 5 (02.01 morgens)**: Antennen, Sat-Schuesseln auf Daechern
 - [ ] **Tag 5 (02.01 abends)**: Giebelfassaden mit Fenster-Rahmen und Fensterlaeden
 - [ ] **Tag 6 (03.01 morgens)**: Balkone an Mehrfamilienhaeusern (automatisch anhand building:levels)
