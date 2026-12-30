@@ -266,74 +266,88 @@
         }
 
         makePlayerSprite() {
-            // 20x28 Pixel-Charakter von oben, 4 Richtungen (down, up, left, right)
-            const draw = (key, facing) => {
+            // 20x28 Pixel-Charakter von oben, 3 Richtungen (down, up, side) x 4 Walk-Frames
+            // Frames: 0 = Stance, 1 = Schritt A (linkes Bein vorn), 2 = Stance, 3 = Schritt B
+            const draw = (key, facing, frame) => {
                 const g = this.make.graphics({ x: 0, y: 0, add: false });
-                // Schatten
+                // Walk-Phase: alternierender Bein-Offset + Arm-Gegenschwung + Schulter-Wiege
+                let legLDy = 0, legRDy = 0, armLDy = 0, armRDy = 0, bodyDx = 0;
+                if (frame === 1) {
+                    legLDy = -1; legRDy =  1; // linkes Bein vor, rechtes zurueck
+                    armLDy =  1; armRDy = -1; // Arme gegenlaeufig
+                    bodyDx = -1;              // Schulter-Wiege
+                } else if (frame === 3) {
+                    legLDy =  1; legRDy = -1;
+                    armLDy = -1; armRDy =  1;
+                    bodyDx =  1;
+                }
+                // Schatten (stabil auf Boden, bewegt sich nicht mit)
                 g.fillStyle(0x000000, 0.35);
                 g.fillEllipse(10, 26, 14, 5);
                 // Beine (dunkle Hose)
                 g.fillStyle(0x1a2048, 1);
-                g.fillRect(6, 22, 3, 4);
-                g.fillRect(11, 22, 3, 4);
+                g.fillRect(6, 22 + legLDy, 3, 4);
+                g.fillRect(11, 22 + legRDy, 3, 4);
                 // Schuhe
                 g.fillStyle(0x1a1a1a, 1);
-                g.fillRect(6, 25, 3, 2);
-                g.fillRect(11, 25, 3, 2);
+                g.fillRect(6, 25 + legLDy, 3, 2);
+                g.fillRect(11, 25 + legRDy, 3, 2);
                 // Koerper (blaue Jacke, Flensburger Farbe)
                 g.fillStyle(0x2d5aa0, 1);
-                g.fillRect(4, 10, 12, 13);
+                g.fillRect(4 + bodyDx, 10, 12, 13);
                 // Jacken-Mittelnaht
                 g.fillStyle(0x1a3a70, 1);
-                g.fillRect(9, 10, 2, 13);
+                g.fillRect(9 + bodyDx, 10, 2, 13);
                 // Guertel
                 g.fillStyle(0x3a2a1a, 1);
-                g.fillRect(4, 20, 12, 2);
-                // Arme
+                g.fillRect(4 + bodyDx, 20, 12, 2);
+                // Arme (schwingen vor/zurueck -> leichter y-Offset)
                 g.fillStyle(0x2d5aa0, 1);
-                g.fillRect(2, 12, 2, 8);
-                g.fillRect(16, 12, 2, 8);
+                g.fillRect(2 + bodyDx, 12 + armLDy, 2, 8);
+                g.fillRect(16 + bodyDx, 12 + armRDy, 2, 8);
                 // Haende
                 g.fillStyle(0xf5c89b, 1);
-                g.fillRect(2, 19, 2, 2);
-                g.fillRect(16, 19, 2, 2);
+                g.fillRect(2 + bodyDx, 19 + armLDy, 2, 2);
+                g.fillRect(16 + bodyDx, 19 + armRDy, 2, 2);
                 // Kopf
                 g.fillStyle(0xf5c89b, 1);
-                g.fillRect(6, 3, 8, 8);
+                g.fillRect(6 + bodyDx, 3, 8, 8);
                 // Haare (schwarz)
                 g.fillStyle(0x1a1a1a, 1);
                 if (facing === 'up') {
-                    g.fillRect(6, 3, 8, 8);
-                    g.fillRect(5, 4, 1, 4);
-                    g.fillRect(14, 4, 1, 4);
+                    g.fillRect(6 + bodyDx, 3, 8, 8);
+                    g.fillRect(5 + bodyDx, 4, 1, 4);
+                    g.fillRect(14 + bodyDx, 4, 1, 4);
                 } else {
-                    g.fillRect(6, 3, 8, 4);
-                    g.fillRect(5, 4, 1, 3);
-                    g.fillRect(14, 4, 1, 3);
+                    g.fillRect(6 + bodyDx, 3, 8, 4);
+                    g.fillRect(5 + bodyDx, 4, 1, 3);
+                    g.fillRect(14 + bodyDx, 4, 1, 3);
                 }
                 // Gesicht (nur wenn nicht upward)
                 if (facing === 'down' || facing === 'side') {
-                    // Augen
                     g.fillStyle(0x1a1a1a, 1);
                     if (facing === 'down') {
-                        g.fillRect(7, 7, 2, 1);
-                        g.fillRect(11, 7, 2, 1);
+                        g.fillRect(7 + bodyDx, 7, 2, 1);
+                        g.fillRect(11 + bodyDx, 7, 2, 1);
                     } else {
-                        g.fillRect(8, 7, 2, 1);
-                        g.fillRect(12, 7, 1, 1);
+                        g.fillRect(8 + bodyDx, 7, 2, 1);
+                        g.fillRect(12 + bodyDx, 7, 1, 1);
                     }
-                    // Mund
                     g.fillStyle(0xc06040, 1);
-                    g.fillRect(8, 9, 4, 1);
+                    g.fillRect(8 + bodyDx, 9, 4, 1);
                 }
                 g.generateTexture(key, 20, 28);
                 g.destroy();
             };
-            draw('player_down', 'down');
-            draw('player_up', 'up');
-            draw('player_side', 'side');
-            // alias
-            draw('player', 'down');
+            ['down', 'up', 'side'].forEach(facing => {
+                for (let f = 0; f < 4; f++) {
+                    draw('player_' + facing + '_' + f, facing, f);
+                }
+                // Alias auf Stance-Frame (0) fuer Code, der noch die alten Keys nutzt
+                draw('player_' + facing, facing, 0);
+            });
+            // Default-Alias
+            draw('player', 'down', 0);
         }
 
         makeEnemySprite() {
@@ -4391,20 +4405,23 @@
                 newFacing = 'down';
                 this.player.setFlipX(false);
             }
-            if (newFacing !== this.playerFacing) {
-                this.player.setTexture('player_' + newFacing);
-                this.playerFacing = newFacing;
-            }
+            this.playerFacing = newFacing;
 
-            // Lauf-Animation: dezenter Bob, keine Rotation (bei Nahzoom sonst wackelig)
+            // Lauf-Animation: 4-Frame-Walk-Cycle pro Richtung, Frame-Rate skaliert mit Speed
             const moving = Math.abs(vx) > 5 || Math.abs(vy) > 5;
             if (moving) {
                 const magnitude = Math.hypot(vx, vy) / speed;
+                // 140 ms pro Frame bei voller Geschwindigkeit, schneller beim Sprint, langsamer beim Stolpern
+                const framePeriod = 140 / Math.max(0.4, magnitude);
+                const frameIdx = Math.floor((time / framePeriod) % 4);
+                this.player.setTexture('player_' + this.playerFacing + '_' + frameIdx);
                 const hopT = (time / 110) % (Math.PI * 2);
                 const bob = Math.sin(hopT) * 0.03 * magnitude;
                 this.player.setScale(PLAYER_SCALE, PLAYER_SCALE * (1 + bob));
                 this.player.setRotation(0);
             } else {
+                // Idle = Stance-Frame
+                this.player.setTexture('player_' + this.playerFacing + '_0');
                 this.player.setScale(PLAYER_SCALE, PLAYER_SCALE);
                 this.player.setRotation(0);
             }
