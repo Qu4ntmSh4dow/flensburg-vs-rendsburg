@@ -176,6 +176,16 @@
             roofSh:       0x2e0a03,
             roofAO:       0x1a0401,
             roofMoss:     0x3a5820,
+            // Pennergame-POLIZEI-Haus-Detail: Kupferpatina-Streifen entlang Dachfirst
+            // und Traufe, 5. Nuance 'Patina' als AO-Variante. Keystone-Keilsteine als
+            // Sandstein-Hi/Sh ueber Altbau-Fenstern. Altbau-Fensterrahmen weiss-creme
+            // (Pennergame-Pollizei Sprossenkreuz) plus abgedunkelte Sprosse.
+            roofCopper:   0x5e9478,  // helle Kupferkante (Nordertor-Ton)
+            roofPatina:   0x244c38,  // gruen oxidiert, 1 px unter Kupfer
+            keystone:     0xe0c08c,  // Sandstein-Keilstein Hi ueber Fenster
+            keystoneSh:   0x6a4e28,  // Keilstein AO-Schatten darunter
+            altbauFrame:  0xede4c8,  // Altbau-Fensterrahmen warmes Creme-Weiss
+            altbauFrameSh:0x7a6c48,  // Sprossen-Schatten im weissen Rahmen
             // Wasser Foerde in 5 Nuancen (Palette-Vertiefung): Hi als Glanzstreifen,
             // Mid als Grundfarbe, Sh als Grundflaeche gedunkelt, AO als Ufer-Kante,
             // Foam als 1-Pixel-Schaumlinie am Ufer (Pflicht-Pixel-Raster).
@@ -305,6 +315,14 @@
             roofSh:       0x2e1a0f,
             roofAO:       0x1a0f08,
             roofMoss:     0x3a5820,
+            // Rendsburg-Altbau-Detail: Kupferpatina gleich wie Flensburg,
+            // Keilstein etwas kuehler-sandig weil Fachwerk-Umfeld.
+            roofCopper:   0x5e9478,
+            roofPatina:   0x244c38,
+            keystone:     0xd8be8a,
+            keystoneSh:   0x6a4a24,
+            altbauFrame:  0xf0e4c0,
+            altbauFrameSh:0x7a5e34,
             // Wasser Nord-Ostsee-Kanal in 5 Nuancen - etwas blaustichiger als Foerde,
             // weil Kanalwasser truebe-tiefblau ist.
             water:        0x14407a,  // Kanal Mid
@@ -3986,6 +4004,12 @@
                 const wallDark  = this.varyColor(wallColor, -30);
                 const wallDarker = this.varyColor(wallColor, -55);
                 const roofColor = this.varyColor(pal.buildingRoof, (idx * 17) % 30 - 15);
+                // Pennergame-Altbau-Flag (POLIZEI-Haus-Look, AGENDA Zeile 50):
+                // ca. 30 % der Wohnhaeuser mit >=2 Stockwerken bekommen weissen
+                // Sprossenrahmen, Sandstein-Keilstein ueber jedem Fenster und
+                // Kupferpatina-Streifen am Dach. Deterministisch per idx-Hash.
+                const isAltbau = !nonResidential && levels >= 2
+                    && ((idx * 2654435761) >>> 0) % 100 < 30;
 
                 // Side-Walls: fuer jede Kante pruefen ob sie nach Suedosten
                 // schaut (dy > 0 oder dx > 0) - die werden als Wandflaeche gezeichnet
@@ -4014,6 +4038,22 @@
                     this.buildingLayer.lineTo(p1.x + dx3d, p1.y + dy3d);
                     this.buildingLayer.closePath();
                     this.buildingLayer.fillPath();
+
+                    // Pennergame-Altbau: Westwand/Nord-Wand (brightness < 0.3)
+                    // bekommt zusaetzlichen AO-Schattenschlag ueber die obersten 35 %
+                    // Wandhoehe plus eine dunkle Fuss-Linie. Macht die 3-Stockwerke-
+                    // Silhouette scharf wie das POLIZEI-Haus im Pennergame-Screenshot.
+                    if (isAltbau && brightness < 0.3) {
+                        const ao = pal.buildingAO || this.varyColor(wc, -55);
+                        this.buildingLayer.fillStyle(ao, 0.32);
+                        this.buildingLayer.beginPath();
+                        this.buildingLayer.moveTo(p1.x + dx3d * 0.0, p1.y + dy3d * 0.0);
+                        this.buildingLayer.lineTo(p2.x + dx3d * 0.0, p2.y + dy3d * 0.0);
+                        this.buildingLayer.lineTo(p2.x + dx3d * 0.35, p2.y + dy3d * 0.35);
+                        this.buildingLayer.lineTo(p1.x + dx3d * 0.35, p1.y + dy3d * 0.35);
+                        this.buildingLayer.closePath();
+                        this.buildingLayer.fillPath();
+                    }
 
                     // Mauerwerk-Fugen: nur auf Backstein-Gebaeuden und ab
                     // einer Mindest-Wandflaeche (sonst Pixel-Matsch). Aus
@@ -4074,8 +4114,17 @@
                         ];
                         const shutterColor = shutterPalette[idx % shutterPalette.length];
                         const shutterShade = this.varyColor(shutterColor, -40);
-                        const frameColor   = this.varyColor(wc, -55);
-                        const sillColor    = this.varyColor(wc, 32);
+                        // Pennergame-Altbau: weisser Sprossenrahmen (0xede4c8 FL /
+                        // 0xf0e4c0 RB) statt dunklem varyColor-Rahmen. AGENDA 50.
+                        const frameColor   = isAltbau
+                            ? (pal.altbauFrame || 0xede4c8)
+                            : this.varyColor(wc, -55);
+                        const muntinColor  = isAltbau
+                            ? (pal.altbauFrameSh || 0x7a6c48)
+                            : frameColor;
+                        const sillColor    = isAltbau
+                            ? (pal.keystone || 0xe0c08c)
+                            : this.varyColor(wc, 32);
                         const glassLit     = 0xffdd88;
                         const glassDark    = 0x2a3a4a;
                         const slotWidth    = wallLen / windowsX;
@@ -4122,8 +4171,10 @@
                                     // Glas (lit = warm gelb, sonst kaltes Dunkelblau)
                                     win.fillStyle(lit ? glassLit : glassDark, 1);
                                     win.fillRect(wx - 0.7, wy - 0.85, 1.7, 1.9);
-                                    // Sprossen: vertikal + horizontal (Kreuzsprosse)
-                                    win.fillStyle(frameColor, 0.9);
+                                    // Sprossen: vertikal + horizontal (Kreuzsprosse).
+                                    // Altbau: muntinColor (altbauFrameSh) damit Weiss-
+                                    // Rahmen und Sprosse nicht ineinander verschwimmen.
+                                    win.fillStyle(muntinColor, isAltbau ? 1 : 0.9);
                                     win.fillRect(wx - 0.05, wy - 0.85, 0.2, 1.9);
                                     win.fillRect(wx - 0.7, wy + 0.0, 1.7, 0.22);
                                     // Fensterbank (sill) unten, heller Sandstein
@@ -4135,6 +4186,22 @@
                                     if (lit) {
                                         win.fillStyle(0xfff4c0, 0.9);
                                         win.fillRect(wx - 0.3, wy - 0.6, 0.9, 0.7);
+                                    }
+                                    // Pennergame-Altbau: Sandstein-Keilstein-Trapez
+                                    // ueber dem Fenster (POLIZEI-Haus-Detail, AGENDA
+                                    // Zeile 50). 3-Stufen-Trapez + AO-Streifen darunter.
+                                    if (isAltbau) {
+                                        const keyHi = pal.keystone   || 0xe0c08c;
+                                        const keySh = pal.keystoneSh || 0x6a4e28;
+                                        // Hauptkeil (mitte breiter)
+                                        win.fillStyle(keyHi, 1);
+                                        win.fillRect(wx - 0.55, wy - 1.55, 1.1, 0.35);
+                                        // Seitenstufen (schmaler) links/rechts
+                                        win.fillRect(wx - 0.95, wy - 1.35, 0.3, 0.2);
+                                        win.fillRect(wx + 0.65, wy - 1.35, 0.3, 0.2);
+                                        // 1-px-AO-Schatten direkt unter Keil (knackig)
+                                        win.fillStyle(keySh, 1);
+                                        win.fillRect(wx - 0.95, wy - 1.15, 1.9, 0.12);
                                     }
                                 }
 
@@ -8896,6 +8963,19 @@
             const roofSh  = pal.roofSh   || this.varyColor(roofColor, -20);
             const roofAO  = pal.roofAO   || this.varyColor(roofColor, -45);
             const roofMoss= pal.roofMoss || 0x3a5820;
+            // Pennergame-POLIZEI-Haus-Detail (AGENDA Zeile 50): Kupferkante +
+            // Patina-Streifen entlang jedes sichtbaren Dachgrates. 2-Pixel-Band
+            // Kupfer (Hi 0x5e9478) + 1 px gruen oxidierte Patina (0x244c38)
+            // darunter, direkt in Palette-Farbe ohne varyColor.
+            const copperHi = pal.roofCopper || 0x5e9478;
+            const patina   = pal.roofPatina || 0x244c38;
+            const drawCopperLine = (ax, ay, bx, by) => {
+                g.lineStyle(0.9, copperHi, 1);
+                g.lineBetween(ax, ay, bx, by);
+                // 1 px Patina-Streifen knapp unter dem Kupfer (nach Sueden)
+                g.lineStyle(0.7, patina, 0.75);
+                g.lineBetween(ax, ay + 0.85, bx, by + 0.85);
+            };
 
             const strokeEave = () => {
                 g.lineStyle(0.9, edgeColor, 1);
@@ -8917,6 +8997,15 @@
                 // Palette, nicht via varyColor. AGENDA Zeile 14 + 40.
                 this.drawShingleOverlay(roofPts.slice(0, -1), roofHi, roofSh, roofAO, 0.0);
                 strokeEave();
+                // Kupfer-Attika entlang der langen Dachkanten (nur Kanten laenger
+                // als 8 Pixel, sonst Pixel-Matsch). Patina-Streifen darunter.
+                for (let i = 0; i < roofPts.length - 1; i++) {
+                    const a = roofPts[i];
+                    const b = roofPts[i + 1];
+                    if (Math.hypot(b.x - a.x, b.y - a.y) >= 8) {
+                        drawCopperLine(a.x, a.y, b.x, b.y);
+                    }
+                }
                 return;
             }
 
@@ -8986,6 +9075,11 @@
                     g.lineBetween(unique[i].x, unique[i].y, apexX, apexY);
                 }
                 strokeEave();
+                // Kupferkanten entlang jedes Pyramiden-Grats (Ecke->Spitze) plus
+                // Patina-Streifen daneben. Deutliche POLIZEI-Haus-Silhouette.
+                for (let i = 0; i < unique.length; i++) {
+                    drawCopperLine(unique[i].x, unique[i].y, apexX, apexY);
+                }
                 return;
             }
 
@@ -9075,6 +9169,11 @@
             const centSeed = Math.floor(v[0].x + v[0].y + v[2].x + v[2].y);
             if (northA < -0.05) this.scatterMoss(slopeA_pts, roofMoss, centSeed, 1.1);
             if (northB < -0.05) this.scatterMoss(slopeB_pts, roofMoss, centSeed + 97, 1.1);
+
+            // Kupferkante entlang des Firstes (r0->r1) plus Patina-Streifen.
+            // Macht die Dachlinie wie beim POLIZEI-Haus im Pennergame-Screenshot
+            // deutlich sichtbar auch aus der Schraegperspektive.
+            drawCopperLine(r0.x, r0.y, r1.x, r1.y);
 
             // Kurze Enden
             if (roofType === 'hipped') {
