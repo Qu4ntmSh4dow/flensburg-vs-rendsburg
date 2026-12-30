@@ -174,12 +174,12 @@ kuenstlerisch unterschiedliche Orte machen.
 - [ ] Nachtpalette als eigene Objekte: Fensterlicht warmweiÃŸ 0xffd080, Laterne kalt 0x8ac0ff, Neon-Akzente Magenta/TÃ¼rkis
 
 ### GebÃ¤ude-Volumen und Fassade
-- [x] Mauerwerk-Fugen prozedural: 2-Pixel-dunkle Linien in Backstein-Raster auf allen Wohnhaus-WÃ¤nden (2026-12-30 12:08, foerde-krieg-stdl-1200, 39f4ca7)
-- [x] Dachziegel als horizontale Schindel-Reihen (statt flacher Farbe) mit 4 RottÃ¶nen (2026-12-30 12:08, foerde-krieg-stdl-1200, 39f4ca7)
-- [x] Moos-Pixel auf Nordseiten-DÃ¤chern (seltene grÃ¼ne Punkte) (2026-12-30 12:08, foerde-krieg-stdl-1200, 39f4ca7)
+- [x] Mauerwerk-Fugen prozedural: 2-Pixel-dunkle Linien in Backstein-Raster auf allen Wohnhaus-WÃ¤nden (2026-12-30 12:08, foerde-krieg-stdl-1200, 39f4ca7; 2026-12-30 23:41, heute-2330, a22577f, drawWallFiveTones zieht jetzt auf JEDER Wand 3 Backstein-Baender + Glanzkante + AO-Sockel, Fugen-Gate von 10x6 auf 6x4 gesenkt, mindestens 5 Nuancen pro Wand)
+- [x] Dachziegel als horizontale Schindel-Reihen (statt flacher Farbe) mit 4 RottÃ¶nen (2026-12-30 12:08, foerde-krieg-stdl-1200, 39f4ca7; 2026-12-30 23:41, heute-2330, a22577f, drawShingleOverlay rotiert 4 Rottoene plus AO alle 6 und varCol alle 11 Reihen, applyRoofDetailPass fuegt Glanzlinie/AO-Traufen/Moos auf jedem Dachtyp, mindestens 5 Nuancen pro Dach)
+- [x] Moos-Pixel auf Nordseiten-DÃ¤chern (seltene grÃ¼ne Punkte) (2026-12-30 12:08, foerde-krieg-stdl-1200, 39f4ca7; 2026-12-30 23:41, heute-2330, a22577f, applyRoofDetailPass streut Grundmoos auf JEDES Dach, nicht nur Nord-Slopes)
 - [ ] Fensterrahmen mit Sprossen-Kreuz (dunkler Rahmen + hellem Innenlicht)
 - [ ] FensterlÃ¤den geschlossen/offen prozedural (3 HolztÃ¶ne, Scharnier-AO)
-- [ ] Verwitterte Flecken auf Hafen-IndustriegebÃ¤uden (Rost-Streifen, abgeplatzter Putz)
+- [x] Verwitterte Flecken auf Hafen-IndustriegebÃ¤uden (Rost-Streifen, abgeplatzter Putz) (2026-12-30 23:41, heute-2330, a22577f, drawWallFiveTones kind=concrete: Beton-Baender + 2 waagrechte Rost-Streifen + Tropfer, Trigger ueber industrialTag industrial/warehouse/factory/hangar/garage/shed/storage_tank)
 - [ ] LadeneingÃ¤nge mit farbigen Streifen-Markisen (Ocker, Rot, GrÃ¼n, Blau)
 - [ ] BlumenkÃ¤sten vor Innenstadt-Fenstern (bunte Pixel-Patches)
 - [ ] Regenrinnen mit Silber-Highlight und Rost-Punkten
