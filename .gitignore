@@ -21,3 +21,9 @@ scratchpad/
 # Asset-Quellen (die rohen Datei-Formate, z.B. .ase/.aseprite werden eingecheckt, aber keine zufaelligen Exporte)
 assets/**/*.export.png
 assets/**/_wip/
+
+# Claude-interne Notizen (bleiben lokal, nicht im Repo)
+uebergabe.md
+UEBERGABE.md
+protokoll.md
+manuell_einfuegen.md

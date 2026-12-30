@@ -6,82 +6,111 @@
     <title>Flensburg vs. Rendsburg - Foerde-Krieg</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: #0a0a0f;
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
             color: #d0d0d0;
             font-family: 'Courier New', monospace;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 12px;
-        }
-        h1 {
-            color: #e8c547;
-            margin-bottom: 4px;
-            text-align: center;
-            font-size: 20px;
-            text-shadow: 2px 2px 0 #000;
-        }
-        .subtitle {
-            color: #888;
-            margin-bottom: 12px;
-            font-size: 12px;
         }
         #game-container {
-            border: 4px solid #e8c547;
-            box-shadow: 0 0 40px rgba(232, 197, 71, 0.3);
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
             image-rendering: pixelated;
             image-rendering: -moz-crisp-edges;
             image-rendering: crisp-edges;
+            cursor: default;
         }
-        .controls {
-            margin-top: 12px;
-            padding: 10px 20px;
-            background: #1a1a25;
-            border: 2px solid #333;
-            border-radius: 4px;
-            font-size: 12px;
-            max-width: 1000px;
-            text-align: center;
+        #game-container canvas {
+            display: block;
+            width: 100vw !important;
+            height: 100vh !important;
         }
-        .controls strong { color: #e8c547; }
-        .controls kbd {
-            background: #333;
-            padding: 2px 8px;
-            border-radius: 3px;
-            color: #e8c547;
+        #hud-title {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffd54a;
+            font-size: 14px;
             font-weight: bold;
-            margin: 0 2px;
+            text-shadow: 2px 2px 0 #000, 0 0 10px #000;
+            pointer-events: none;
+            opacity: 0.85;
+            z-index: 5;
+            letter-spacing: 1px;
+        }
+        #hud-controls {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 14px;
+            background: rgba(10, 10, 15, 0.72);
+            border: 1px solid #3a3a45;
+            border-radius: 3px;
+            font-size: 11px;
+            text-align: center;
+            pointer-events: none;
+            color: #c8c8d0;
+            z-index: 5;
+            backdrop-filter: blur(3px);
+            transition: opacity 0.25s;
+        }
+        #hud-controls.faded { opacity: 0.15; }
+        #hud-controls strong { color: #ffd54a; }
+        #hud-controls kbd {
+            background: #2a2a35;
+            padding: 1px 6px;
+            border-radius: 2px;
+            color: #ffd54a;
+            font-weight: bold;
+            margin: 0 1px;
+            border: 1px solid #40404a;
         }
         #loading {
-            position: absolute;
+            position: fixed;
             inset: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(0,0,0,0.8);
-            color: #e8c547;
+            background: rgba(0,0,0,0.85);
+            color: #ffd54a;
             font-size: 18px;
             z-index: 10;
         }
     </style>
 </head>
 <body>
-    <h1>Flensburg vs. Rendsburg - Foerde-Krieg</h1>
-    <div class="subtitle">v1.4 Zebrastreifen an Kreuzungen (automatisch, 3 Farbtoene)</div>
     <div id="game-container"></div>
-    <div class="controls">
+    <div id="hud-title">FLENSBURG VS. RENDSBURG — FÖRDE-KRIEG</div>
+    <div id="hud-controls">
         <strong>Steuerung:</strong>
-        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> = Laufen |
-        <kbd>Shift</kbd> = Sprint |
-        <kbd>Leer</kbd> = Attacke |
-        <kbd>F</kbd> = E-Scooter |
-        <kbd>H</kbd> = Nach Hause |
-        <kbd>E</kbd> = Teleporter |
-        <kbd>M</kbd> = Minimap
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Laufen ·
+        <kbd>Shift</kbd> Sprint ·
+        <kbd>Leer</kbd> Attacke ·
+        <kbd>F</kbd> E-Scooter ·
+        <kbd>H</kbd> Nach Hause ·
+        <kbd>E</kbd> Teleporter ·
+        <kbd>M</kbd> Minimap
     </div>
+    <script>
+        // HUD-Steuerungszeile nach 6 Sekunden ausblenden, bei Mausbewegung kurz zurückholen
+        window.addEventListener('DOMContentLoaded', () => {
+            const ctl = document.getElementById('hud-controls');
+            let t = setTimeout(() => ctl.classList.add('faded'), 6000);
+            const wake = () => {
+                ctl.classList.remove('faded');
+                clearTimeout(t);
+                t = setTimeout(() => ctl.classList.add('faded'), 4000);
+            };
+            window.addEventListener('mousemove', wake, { passive: true });
+            window.addEventListener('keydown', wake);
+        });
+    </script>
 
     <script src="phaser.min.js"></script>
     <script>
@@ -90,23 +119,26 @@
     //  Daten: OpenStreetMap (c) OSM contributors, ODbL
     // ============================================================
 
-    const VIEW_W = 1100;
-    const VIEW_H = 750;
-    // WORLD_SCALE: Lat-Degrees * SCALE = Pixel. 220000 -> 1° = 220000 Pixel.
-    // Flensburg ca. 12000x12000 Pixel, Rendsburg ca. 7700x11000 Pixel -
-    // Strassen sind so breit wie in GTA 2 im Verhaeltnis zum Spieler.
+    // Vollbild-Viewport, passt sich dem Browserfenster an (siehe Phaser scale: RESIZE weiter unten)
+    let VIEW_W = window.innerWidth;
+    let VIEW_H = window.innerHeight;
+    window.addEventListener('resize', () => {
+        VIEW_W = window.innerWidth;
+        VIEW_H = window.innerHeight;
+    });
     const WORLD_SCALE = 220000;
-    const PLAYER_SPEED = 320;   // auf groessere Welt skaliert
-    const PLAYER_SPRINT = 620;
-    const PLAYER_SCALE = 0.7;   // Spieler-Sprite leicht verkleinern (von 20x28 auf 14x20)
-    const CAMERA_ZOOM = 2.6;    // Mehr Welt sichtbar fuer Orientierung, Spieler bleibt gross
-    const MARKT_LAT = 54.7795;  // Exerzierplatz / Exe Katharinenstrasse (echter Jahrmarktplatz)
+    const PLAYER_SPEED = 340;   // etwas flinker
+    const PLAYER_SPRINT = 660;
+    const PLAYER_SCALE = 0.7;
+    const CAMERA_ZOOM = 2.6;
+    const MARKT_LAT = 54.7795;
     const MARKT_LON = 9.4261;
-    const ACCEL = 0.18;      // 0 = kein movement, 1 = harter Snap. 0.18 = smooth
-    const DECEL = 0.22;      // Abbremsen etwas schneller als Beschleunigen
-    const MINIMAP_W = 240;    // Minimap-Breite
-    const MINIMAP_H = 180;    // Minimap-Hoehe
-    const MINIMAP_ZOOM = 0.28; // Zeigt ca. 860x640 Pixel Umgebung um Spieler
+    // Smoothere Bewegung: Beschleunigung weicher, Abbremsen minimal straffer
+    const ACCEL = 0.12;      // war 0.18 — jetzt butterweiche Kurve
+    const DECEL = 0.16;      // war 0.22 — weniger abruptes Stehenbleiben
+    const MINIMAP_W = 240;
+    const MINIMAP_H = 180;
+    const MINIMAP_ZOOM = 0.28;
 
     // Flensburg - erweiterte Zone vom Citypark im Sueden bis zur Echse im Norden
     // Bounding Box (ca. 4 x 3 km): suedwest -> nordost
@@ -115,18 +147,18 @@
         center: { lat: 54.7900, lon: 9.4380 },
         bbox: { s: 54.7620, w: 9.4100, n: 54.8160, e: 9.4620 },
         palette: {
-            // Satelliten-Tag-Look: Flensburg wirkt wie aus der Luft
-            sky:       0x9ac6e0,  // Himmel hellblau (Hintergrund)
-            ground:    0x7ca040,  // Rasen satt grün (Satellit-Mittelgrün)
-            road:      0x3a3a42,  // Asphalt anthrazit
-            roadMinor: 0x7a7868,  // Nebenstrasse hellgrau-Beton
-            building:  0xb85838,  // Flensburger Backstein-Rot
-            buildingRoof: 0x6a2810,  // Terrakotta-Dach dunkelrot
-            water:     0x3a7ca8,  // Foerde-Blau (Fjord-tuerkis)
-            park:      0x4a8028,  // Park dunkleres Gruen
-            landmark:  0xffe060,  // Landmarks warmes Gold
-            marktZelt: 0xe24040,  // Jahrmarkt-Zelt-Rot
-            marktAkzent: 0xffdd44  // Jahrmarkt-Gelb
+            // Tiefer, satter, GTA-2-näher — weniger Pastell, mehr Kontrast
+            sky:          0x6ba8c8,  // Himmel kräftig blau
+            ground:       0x4a6b1e,  // Rasen tief-grün (Flensburger Wiese im Sommer)
+            road:         0x1e1e26,  // Asphalt nahezu schwarz
+            roadMinor:    0x5a5848,  // Nebenstraße dunkel-beton
+            building:     0x923224,  // Backstein satt-rot (tiefer als 0xb85838)
+            buildingRoof: 0x4a1708,  // Dach tief-Terrakotta, fast ochsenblut
+            water:        0x1a4a7a,  // Förde tief-blau
+            park:         0x2e4c14,  // Park beinahe Wald-grün
+            landmark:     0xffc820,  // Landmarks sattes Honiggold
+            marktZelt:    0xc82820,  // Jahrmarkt-Zelt tief-rot
+            marktAkzent:  0xffbd20   // Jahrmarkt-Gelb warm
         },
         landmarks: [
             { name: 'Nordertor', lat: 54.7918, lon: 9.4318 },
@@ -153,16 +185,16 @@
         center: { lat: 54.3043, lon: 9.6639 },
         bbox: { s: 54.2850, w: 9.6400, n: 54.3200, e: 9.6900 },
         palette: {
-            // Satelliten-Tag-Look: Rendsburg ist mehr Fachwerk-beige am Kanal
-            sky:       0x9ac6e0,
-            ground:    0x74983a,
-            road:      0x3a3a42,
-            roadMinor: 0x7a7868,
-            building:  0xc0a070,  // Fachwerk-beige dominiert
-            buildingRoof: 0x6a4030,  // Dunkelbraunes Dach
-            water:     0x2a6ea0,  // Nord-Ostsee-Kanal tiefblau
-            park:      0x4a8028,
-            landmark:  0xf0d050
+            // Rendsburg tiefer: warmes Fachwerk-ocker, Kanal fast Marine-blau
+            sky:          0x6ba8c8,
+            ground:       0x486422,
+            road:         0x1e1e26,
+            roadMinor:    0x5a5848,
+            building:     0xa07c48,  // Fachwerk-Ocker tiefer gesättigt
+            buildingRoof: 0x4a2a1a,  // Nussbraunes Dach
+            water:        0x0e3a68,  // Nord-Ostsee-Kanal Marine-tief
+            park:         0x2e4c14,
+            landmark:     0xe8b820
         },
         landmarks: [
             { name: 'Marienkirche', lat: 54.3053, lon: 9.6650 },
@@ -5526,14 +5558,25 @@
     //  KONFIG + START
     // ============================================================
     const config = {
-        // Slot20: WebGL explizit aktiv fuer Partikelsysteme (Schornstein-Rauch)
-        // und spaetere Post-FX-Pipelines (Bloom, Chromatic Aberration, Vignette).
         type: Phaser.WEBGL,
-        width: VIEW_W,
-        height: VIEW_H,
         parent: 'game-container',
-        backgroundColor: '#1a1a1a',
+        backgroundColor: '#0a1014',
         pixelArt: true,
+        // Smoothe 60 Hz, forceSetTimeOut false -> nutzt native requestAnimationFrame
+        fps: { target: 60, forceSetTimeOut: false, smoothStep: true },
+        // Vollbild: Canvas folgt dem Browserfenster bis zum Pixel genau
+        scale: {
+            mode: Phaser.Scale.RESIZE,
+            parent: 'game-container',
+            width: window.innerWidth,
+            height: window.innerHeight,
+            autoCenter: Phaser.Scale.CENTER_BOTH
+        },
+        render: {
+            antialias: false,
+            pixelArt: true,
+            roundPixels: false  // false = subpixel-smooth bei Kamerabewegung
+        },
         physics: {
             default: 'arcade',
             arcade: { gravity: { y: 0 }, debug: false }
