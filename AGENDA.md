@@ -43,13 +43,28 @@ Alles hier verÃ¤ndert das Spielbild binnen weniger Builds und ist handwerklich
 
 Referenzbild liegt vor: Pennergame-2-Screenshot mit POLIZEI-Backsteingebaeude,
 FRESSBURGER-Imbiss, Litfasssaeule, Verkehrsschildern, Buergersteig-Platten.
-CAMERA_ZOOM steht bereits auf 5.0, PLAYER_SCALE 1.1, Buergersteig-Streifen in
-0x9a9488 neben jeder Fahrbahn >=5. Jeder einzelne Punkt hier soll ein Pennergame-
-Detail ins Game bringen. Immer 5 Pflicht-Nuancen pro Flaeche.
+CAMERA_ZOOM steht auf 7.5, PLAYER_SCALE 1.6 (wirklicher Pennergame-Nahzoom),
+Buergersteig-Streifen in 0x9a9488 neben jeder Fahrbahn >=5. Jeder einzelne
+Punkt hier soll ein Pennergame-Detail ins Game bringen. Immer 5 Pflicht-
+Nuancen pro Flaeche.
+
+JETZT WICHTIG (Nacht-Prio):
+- Spieler, Autos, NPCs sehen bei CAMERA_ZOOM 7.5 zu grob aus - alle
+  Char-Sprites muessen auf 24x32 (von 20x28) vergroessert werden, mit
+  erkennbarem Schatten, Mantel-Faltenwurf, Muetze mit Krempe, Augenpaar.
+- Autos auf 22x13 verkleinern aber mit echter Pennergame-Silhouette:
+  gewoelbte Motorhaube, trapezfoermige Windschutzscheibe, Dach schmaler
+  als Karosserie, kurzer Kofferraum, rote Rueckleuchten und gelbe
+  Blinker als 1-px-Reflexe.
+- Haeuser muessen das Pennergame-POLIZEI-Volumen zeigen: hohe Side-Wall
+  West mit sichtbaren Backstein-Fugen, Dach mit Kupferpatina-First, 2-3
+  Reihen Sprossen-Fenster, Rundbogen-Eingang mit Keilstein. Besonders
+  an den POIs (DOCK 50, Rockcafe, Volksbad, Rathaus, Bahnhof).
 
 - [x] **Gebaeude-3D wie POLIZEI-Haus im Pennergame-Screenshot**: 3 Stockwerke mit sichtbarer Westwand links (Schatten), hohe schmale Sprossen-Fenster mit weissem Rahmen, Dach aus dunklen Schindeln mit Kupferpatina-Streifen, Keilsteine ueber dem Eingang. Mindestens 5 Nuancen Backstein Hi/Mid/Sh/AO/Var + Dach + Fenster + Keilstein. Teste an mindestens 3 Haeusern in Flensburg-Innenstadt. (2026-12-30, Pennergame-Altbau-Flag `isAltbau` fuer ~30 % der Innenstadt-Wohnhaeuser mit `levels>=2` deterministisch per idx-Hash. Neue Palette-Felder in beiden Staedten je 5 Nuancen Hi/Sh darueber hinaus: `roofCopper` 0x5e9478 + `roofPatina` 0x244c38 als Kupferkante+Patina-Streifen an jedem Dachgrat/First/Pyramide/Flachdach-Attika; `keystone` 0xe0c08c FL / 0xd8be8a RB + `keystoneSh` 0x6a4e28 FL / 0x6a4a24 RB als Sandstein-Keilstein 3-Pixel-Trapez ueber jedem Altbau-Fenster + AO-Schattenstreifen darunter; `altbauFrame` 0xede4c8 FL / 0xf0e4c0 RB + `altbauFrameSh` 0x7a6c48 FL / 0x7a5e34 RB als warm-weisser Sprossenrahmen mit Kreuzsprosse; Westwand/Nord-Wand (`brightness<0.3`) bekommt zusaetzlichen 35 %-hohen AO-Trapez-Schattenschlag aus `buildingAO` 0x3a0e08 FL / 0x3a2a14 RB. Wirkt an ~30 % der Haeuser Grosse Str / Suedermarkt / Rote Str automatisch.)
-- [ ] **Litfasssaeule** als Pixel-Sprite 14x24: runde Saeule mit Werbeplakat-Patchwork (3 bunte Poster), Pilz-Deckel grau mit Schatten, 5 Nuancen Beton. Platziere je 1 pro Nordermarkt, Suedermarkt, Altstaedter Markt, am Bahnhof.
-- [ ] **Vorfahrtsschild gelb-weiss rautenfoermig** auf Pfosten (8x14), plus **Pfeil-Schild blau mit weissen Pfeilen** (10x12). Beide als Sprites in BootScene, plus `drawTrafficSigns(city)` die sie an jedem drivable-Highway-Knotenpunkt mit >=2 Wegen verteilt.
+- [x] **Litfasssaeule** als Pixel-Sprite 12x22 mit 4 bunten Werbeplakaten, Betonkappe und Zacken-Krone; `scatterStreetProps` platziert sie auf Nebenstrassen-Buergersteigen bis 24/Stadt. (2026-12-30, makeLitfasssaeuleSprite in BootScene)
+- [x] **Vorfahrt- und Pfeil-Schilder** auf Pfosten (10x18, gelbes Diamant bzw. blauer Kreis mit weissem Pfeil), `scatterStreetProps` verteilt sie an Hauptstrassen-Enden bis 40/Stadt. (2026-12-30, makeVorfahrtSchildSprite + makePfeilSchildSprite)
+- [x] **Kleine Baken** rot-weiss 6x16, 2er-Reihen auf schmalen Buergersteigen bis 60/Stadt. (2026-12-30, makeKleineBakeSprite)
 - [ ] **Buergersteig-Plattenmuster** sichtbar: alle 12 px eine 1-px-Fuge quer zur Gehrichtung (Rautenmuster oder Running-Bond). Variations-Pixel in grasVar als Moos in den Fugen, 5 % Dichte.
 - [ ] **Hausnummern-Schilder** (6x4 Pixel schwarz mit weisser 1-2-stelliger Zahl) an jedem 2. Haus direkt rechts neben der Haustuer.
 - [ ] **Markisen in 3 Varianten** (ocker/weinrot/gruen gestreift) ueber Ladeneingaengen an Fussgaengerzone Grosse Strasse und am Suedermarkt, 16x5 Pixel mit 5 Nuancen.
