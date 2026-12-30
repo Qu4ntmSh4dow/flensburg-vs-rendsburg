@@ -149,31 +149,35 @@
         center: { lat: 54.7900, lon: 9.4380 },
         bbox: { s: 54.7620, w: 9.4100, n: 54.8160, e: 9.4620 },
         palette: {
-            // Tiefer, satter, GTA-2-näher — weniger Pastell, mehr Kontrast
-            sky:          0x6ba8c8,  // Himmel kräftig blau
-            ground:       0x4a6b1e,  // Rasen tief-grün (Flensburger Wiese im Sommer)
-            road:         0x1e1e26,  // Asphalt nahezu schwarz
-            roadMinor:    0x5a5848,  // Nebenstraße dunkel-beton
-            building:     0x923224,  // Backstein satt-rot (tiefer als 0xb85838)
-            // 5-Nuancen-Palette Flensburg-Backstein (Hex-Konstanten statt varyColor):
-            //   Hi > Mid > Shadow > AO, dazu Variation fuer Verwitterung/Moerter-Fleck.
-            buildingHi:   0xc65040,  // Sonnenseite SW, +15% L, +5% S
-            buildingSh:   0x6a2018,  // Schattenseite NO, -15% L
-            buildingAO:   0x3a0e08,  // Kante/Fensterlaibung, -30% L, -10% S
-            buildingVar:  0x7a382a,  // Verwitterter Fleck, +/-7% Hue
-            buildingMort: 0x2a140a,  // Moertel-Fuge (noch dunkler als AO)
-            buildingRoof: 0x4a1708,  // Dach tief-Terrakotta, fast ochsenblut
-            // 5-Nuancen-Palette Flensburg-Dach (4 Rottoene fuer Schindel-Reihen):
-            roofHi:       0x8a3020,  // First-Reihe, Sonnenseite
-            roofMid:      0x4a1708,  // identisch zu buildingRoof (Grundton)
-            roofSh:       0x2e0a03,  // Schatten-Reihe
-            roofAO:       0x1a0401,  // Dachrinne / Firstkante
-            roofMoss:     0x3a5820,  // Moos-Fleck Nordseite (gruen-stichig)
-            water:        0x1a4a7a,  // Förde tief-blau
-            park:         0x2e4c14,  // Park beinahe Wald-grün
-            landmark:     0xffc820,  // Landmarks sattes Honiggold
-            marktZelt:    0xc82820,  // Jahrmarkt-Zelt tief-rot
-            marktAkzent:  0xffbd20   // Jahrmarkt-Gelb warm
+            // PENNERGAME-Richtung: warm, erdig, verranzt. Grundfarben waermer+gedeckter,
+            // Hi/Sh/AO aus dem letzten Pass bleiben als Nuancen stehen.
+            sky:          0x5a7c8c,  // Norddeutsche Daemmerung, kuehl-grau-blau
+            ground:       0x4a5a24,  // Rasen Dreckgruen
+            road:         0x232128,  // Asphalt mit Braun-Einschlag
+            roadMinor:    0x55523e,  // Nebenstrasse verdreckter Beton
+            building:     0x8c4428,  // Backstein waermer, Ziegelstaub-Note
+            buildingHi:   0xc65040,
+            buildingSh:   0x6a2018,
+            buildingAO:   0x3a0e08,
+            buildingVar:  0x7a382a,
+            buildingMort: 0x2a140a,
+            buildingRoof: 0x3f1808,  // Ochsenblut
+            roofHi:       0x8a3020,
+            roofMid:      0x3f1808,
+            roofSh:       0x2e0a03,
+            roofAO:       0x1a0401,
+            roofMoss:     0x3a5820,
+            water:        0x204868,  // Foerde Marine-tief
+            park:         0x2e4414,  // Park Forst-Gruen
+            landmark:     0xd8a830,  // Landmarks Senfgelb
+            marktZelt:    0x8c2418,  // Jahrmarkt Weinrot
+            marktAkzent:  0xd8a030,  // Markt-Gelb Senf
+            // Pennergame-Akzente (fuer Props, die Night-Builds einziehen)
+            kneipe:       0xc03018,  // Weinrotes Neon-Grundton
+            markise:      0x9c7020,  // Ocker-Markisen
+            graffiti:     0x58c050,  // Spray-Giftgruen
+            muelltonne:   0x343a38,  // Dunkelgrau
+            pilsener:     0x2a1814   // Flensburger-Pilsener-Flaschenglas
         },
         landmarks: [
             { name: 'Nordertor', lat: 54.7918, lon: 9.4318 },
@@ -200,27 +204,32 @@
         center: { lat: 54.3043, lon: 9.6639 },
         bbox: { s: 54.2850, w: 9.6400, n: 54.3200, e: 9.6900 },
         palette: {
-            // Rendsburg tiefer: warmes Fachwerk-ocker, Kanal fast Marine-blau
-            sky:          0x6ba8c8,
-            ground:       0x486422,
-            road:         0x1e1e26,
-            roadMinor:    0x5a5848,
-            building:     0xa07c48,  // Fachwerk-Ocker tiefer gesättigt
-            // 5-Nuancen-Palette Rendsburg-Fachwerk (eigene Hex-Konstanten):
-            buildingHi:   0xd0a068,  // Sonnenseite Putz
-            buildingSh:   0x705028,  // Schattenseite
-            buildingAO:   0x3a2a14,  // Fensterlaibung / Fachwerk-Rahmen
-            buildingVar:  0x8a6a3a,  // Fleck / Alterung
-            buildingMort: 0x2a1e0a,  // Moerter zwischen Backsteinen (an Hafen-Schuppen)
-            buildingRoof: 0x4a2a1a,  // Nussbraunes Dach
-            roofHi:       0x8a5028,  // Nussbraun-Schindel hell
+            // Rendsburg in Pennergame-Richtung: Fachwerk-Ocker gedeckter, Kanal Marine-kuehl
+            sky:          0x5a7c8c,
+            ground:       0x485a20,
+            road:         0x232128,
+            roadMinor:    0x55523e,
+            building:     0x9c7640,  // Fachwerk-Ocker etwas gedeckter
+            buildingHi:   0xd0a068,
+            buildingSh:   0x705028,
+            buildingAO:   0x3a2a14,
+            buildingVar:  0x8a6a3a,
+            buildingMort: 0x2a1e0a,
+            buildingRoof: 0x4a2a1a,
+            roofHi:       0x8a5028,
             roofMid:      0x4a2a1a,
             roofSh:       0x2e1a0f,
             roofAO:       0x1a0f08,
             roofMoss:     0x3a5820,
-            water:        0x0e3a68,  // Nord-Ostsee-Kanal Marine-tief
-            park:         0x2e4c14,
-            landmark:     0xe8b820
+            water:        0x14407a,
+            park:         0x2e4414,
+            landmark:     0xd8a830,
+            // Pennergame-Akzente
+            kneipe:       0xc03018,
+            markise:      0x9c7020,
+            graffiti:     0x58c050,
+            muelltonne:   0x343a38,
+            pilsener:     0x2a1814
         },
         landmarks: [
             { name: 'Marienkirche', lat: 54.3053, lon: 9.6650 },

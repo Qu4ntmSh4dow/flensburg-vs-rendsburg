@@ -4,9 +4,21 @@ Dieses Dokument beschreibt **nur was in Zukunft passiert** – keine Tages-Proto
 
 ## Leitlinie
 
-Alles was von hier an gebaut wird, ist **Design-Verbesserung**: tiefere Farbnuancen, mehr Pixel-Detail, smoothere Bewegung, klarere Raumhierarchie, GTA-2-Nähe. Keine neuen Features ohne gestalterischen Nutzen. Jeder sichtbare Punkt im Bild bekommt mindestens 5 Farbtöne (Highlight, Mid, Shadow, Ambient Occlusion, Variation). Platte Farbflächen sind verboten.
+Alles was von hier an gebaut wird, ist **Design-Verbesserung in Richtung Pennergame-Ästhetik, verortet in Flensburg und Rendsburg**: warme, verranzte Pixel-Welt, isometrisch-schräge Vogelperspektive, comic-überzeichnete Details, Groß­stadt-Milieu von unten. Keine neuen Features ohne gestalterischen Nutzen. Jeder sichtbare Punkt im Bild bekommt mindestens 5 Farbtöne (Highlight, Mid, Shadow, Ambient Occlusion, Variation). Platte Farbflächen sind verboten.
 
-**Referenz-Look**: GTA 2 Residential/Downtown/Industrial. Wenn's wie Google Maps aussieht, falsch. Wenn's wie GTA 5 aussieht, falsch. Wenn's wie GTA 2 Flensburg aussieht, richtig.
+**Referenz-Look – PENNERGAME (bindend, verdrängt den alten GTA-2-Fokus)**:
+- **Perspektive**: isometrische 2.5D-Pseudo-Vogelperspektive mit ca. 30° Neigung (Side-Walls sichtbar, Dach versetzt). Nicht reines Top-Down.
+- **Palette**: warme, erdige Grundtöne – Backstein-Rotbraun, Fachwerk-Ocker, Dreckgrau, Senfgelb, Weinrot, Dreckgrün, Ziegelstaub-Orange. Keine knallige GTA-2-Neon-Palette. Kalte Töne (Kanalwasser, Nacht, Laternen) erlaubt als Kontrast.
+- **Gebäude**: schmale 2–3-stöckige Mietshäuser in Reihe, teils mit **Graffiti** an Wänden, teils mit **vernagelten Fenstern**, farbige Markisen (Ocker, Weinrot, Dreckgrün), Wäscheleinen zwischen Häusern, schmale Haustüren mit Klingelschild, **Satellitenschüsseln** und **Antennen** auf jedem Dach.
+- **Straßen**: Kopfsteinpflaster mit **Zigarettenkippen**, Kaugummi-Flecken, nassen Pfützen, Risse. Gullys und Kanaldeckel klar sichtbar. Fahrbahnbemalung angegriffen.
+- **Props (charakteristisch)**: Pfandflaschen-Stapel, graue/grüne Mülltonnen (öffenbar), schmiedeeiserne Bänke, klassische Berlin-Laternen, Kneipen-Schilder, Dönerbuden, Kiosk-Schaufenster, Spielhallen-Neon, Zeitungsautomaten, Baustellenabsperrung, Autowracks am Straßenrand.
+- **Figuren**: Chibi-artige Pixel-Charaktere mit grossen Koepfen und kurzen Beinen, Trenchcoat/Jacke, Mütze/Schiebermütze, Flasche in Hand, Einkaufswagen voller Pfandflaschen.
+- **Lokaler Bezug Flensburg**: **Flensburger Pilsener** (Bügelverschluss-Flasche als Deko-Item), **Rote Straße** als Kneipenmeile, **Hafen** mit Fischbuden, **Südermarkt** mit Marktständen, **Exerzierplatz** als Flaschensammler-Spot, **ZOB** mit Pennerecke, **Nordertor** als Wahrzeichen.
+- **Lokaler Bezug Rendsburg**: **Kanalpromenade** am Nord-Ostsee-Kanal, **Hochbrücke** dominant im Hintergrund, **Altstädter Markt**, **Schleuse**, **Schwebefähre** unter der Brücke.
+- **HUD/Font**: nostalgisch-grunge Pixelfont-Optik, dunkelbraun-ocker Rahmen statt der aktuellen schwarzen Boxen.
+- **Stimmung**: oft Dämmerung, Regen, Nacht. Wenn's ungemütlich aussieht, ist es richtig. Wenn's clean wie ein Google-Street-View-Rendering wirkt, falsch.
+
+Wenn's wie **Pennergame in Flensburg** aussieht, richtig. Wenn's wie Google Maps aussieht, falsch. Wenn's wie Sim City 4 aussieht, falsch.
 
 **Bild-Smoothness**: Fenster-Vollbild, 60 Hz stabil, Input-Reaktion unter 1 Frame (ACCEL ≥ 0.4, DECEL ≥ 0.5), Kamera folgt eng (Lerp ≥ 0.2) aber ohne Jitter, Zoom-Wechsel sauber interpoliert.
 
@@ -26,6 +38,32 @@ Alles was von hier an gebaut wird, ist **Design-Verbesserung**: tiefere Farbnuan
 ## Nahe Zukunft (das nächste Design-Upgrade)
 
 Alles hier verändert das Spielbild binnen weniger Builds und ist handwerklich klein geschnitten.
+
+### Pennergame-Umbau (oberste Priorität – muss morgen früh sichtbar sein)
+- [ ] **Palette-Umbau**: Flensburg-/Rendsburg-Grundtöne auf Pennergame-Warmbraun, Ocker, Dreckgrau, Senfgelb umstellen. Keine knalligen Farben als Grundton mehr – nur Akzente (Weinrot für Kneipen, Senfgelb für Markisen, Türkis-Kalt nur für Kanal und Nacht)
+- [ ] **Isometrische Verstärkung**: Side-Walls der Gebäude 1,4× höher, Dach-Offset nach oben-links verstärken (dramatischerer 2.5D-Look)
+- [ ] **Flensburger-Pilsener-Bügelverschluss-Flaschen** als Boden-Props an Mülltonnen, Bänken, Hauseingängen (Pfandflaschen-Stapel, ca. 10 pro Standort)
+- [ ] **Mülltonnen** grau/grün mit Deckel (12×14 Pixel, 5 Grauton-Nuancen, dreckige Stellen, Rost), an jeder dritten Hausecke
+- [ ] **Schmiedeeiserne Berlin-Laternen** statt der aktuellen Lampen (hoher Pfosten, bogenförmig, Globe-Schirm) – bestehendes `makeLampSprite` upgraden
+- [ ] **Kneipen-Eingänge**: dunkle Tür mit **Neon-Schild** (Flensburger-Pilsener-Logo, "Dittmer's Eck", "Zur roten Laterne") an 8 Orten in Flensburg Rote Straße, 4 in Rendsburg Altstädter Markt
+- [ ] **Dönerbuden und Kioske** mit beleuchtetem Schaufenster (gelb-warm), Werbe-Aufsteller davor
+- [ ] **Spielhallen-Neon** in Pink/Orange (seltene Spots, 2 in jeder Stadt)
+- [ ] **Graffiti-Tags** auf 20 % der Gebäudewände (Spray-Buchstaben, 3 Farbvarianten pro Tag, 8×6 bis 16×10 Pixel)
+- [ ] **Vernagelte Fenster** an 10 % der Erdgeschoss-Fenster (3 waagerechte Holz-Bretter, Nägel als 1-Pixel-Highlights)
+- [ ] **Wäscheleinen** zwischen Mehrfamilienhäusern über schmalen Innenhöfen (T-Shirts, Hosen, Laken als Pixel-Patches)
+- [ ] **Satellitenschüsseln** auf 30 % der Dächer (12×12 Pixel grauer Teller mit schwarzem Arm)
+- [ ] **Zigarettenkippen und Kaugummi-Flecken** auf Bürgersteigen (1–2 Pixel große braune/schwarze Punkte, prozedural verteilt, 5 % Dichte)
+- [ ] **Pfützen** auf Straßen, die nach Regen Himmel spiegeln (dunkelgraue Blobs mit 1-Pixel-Highlight-Linie)
+- [ ] **Autowracks** als seltene Straßenprops (2 pro Stadt, grau-verrostet mit kaputter Scheibe)
+- [ ] **Schmiedeeiserne Bänke** an Marktplätzen und Promenaden (Holzlatten + schwarzer Gusseisen-Rahmen)
+- [ ] **Zeitungsautomaten und Briefkästen** gelbe/rote 1-Pixel-Akzente an Hausecken
+- [ ] **Pennergame-Spieler-Sprite**: Chibi-Figur mit grossem Kopf, Mantel, Mütze, Flaschenhand (18×20 Pixel, 4 Frames pro Richtung, warme Erd-Palette)
+- [ ] **Penner-NPCs**: Mantel + Mütze, Flasche in Hand, teils mit Einkaufswagen, teils auf Bänken sitzend (5 Charakter-Varianten: Rentner, Rocker, alte Dame, Jugendlicher, Veteran)
+- [ ] **Einkaufswagen voller Pfandflaschen**: Pixel-Prop (14×12), Räder mit Schatten, Flaschen-Stapel oben
+- [ ] **Flensburger-Pilsener-Fass** irgendwo als Easter Egg (12×14 Pixel, Holzmaserung, Metallbänder)
+- [ ] **Kanalpromenade Rendsburg** mit Geländer, Bänken, Pollern (echte Prom entlang Nord-Ostsee-Kanal)
+- [ ] **HUD im Pennergame-Stil**: dunkelbraun-ocker Rahmen statt schwarzer Boxen, Pixelfont, Ikonen-Bar (Pfand-Münze, Flasche, Herz) am unteren Bildrand
+- [ ] **Anklickbare Pfandflaschen** auf Boden (Spieler läuft drauf → Flasche verschwindet, Pfand-Counter +0,25 €)
 
 ### Palette-Vertiefung
 - [x] Palette Flensburg: Highlight-Rot-Dach + Shadow-Rot-Dach + AO-Rot-Dach als eigene Hex-Konstanten (nicht on-the-fly berechnet) (2026-12-30 12:08, foerde-krieg-stdl-1200, 39f4ca7)
