@@ -4312,7 +4312,7 @@
                     // Wandhoehe plus eine dunkle Fuss-Linie. Macht die 3-Stockwerke-
                     // Silhouette scharf wie das POLIZEI-Haus im Pennergame-Screenshot.
                     if (isAltbau && brightness < 0.3) {
-                        const ao = pal.buildingAO || this.varyColor(wc, -55);
+                        const ao = facadeVariant.ao;
                         this.buildingLayer.fillStyle(ao, 0.32);
                         this.buildingLayer.beginPath();
                         this.buildingLayer.moveTo(p1.x + dx3d * 0.0, p1.y + dy3d * 0.0);
@@ -4744,7 +4744,7 @@
                 // und Sonnen-korrelierter Helligkeit pro Slope.
                 const uniqueCount = pts.length - 1;
                 const roofType = this.pickRoofType(idx, uniqueCount, bw, bh, w.tags || {});
-                this.renderRoof(roofPts, roofType, roofColor, vh, SUN_OFFSET_X, SUN_OFFSET_Y);
+                this.renderRoof(roofPts, roofType, roofColor, vh, SUN_OFFSET_X, SUN_OFFSET_Y, roofVariant);
 
                 // Flachdach: feine Dachziegel/Kies-Textur (Pixeldetail-Regel)
                 if (roofType === 'flat' && bw < 60 && bh < 60) {
@@ -9306,7 +9306,7 @@
         // (Dach-Kante p1->p2 oben, Boden-Kante um (dx3d,dy3d) versetzt).
         // Horizontale Lagerfugen alle ~3 Pixel in Wand-Hoehe, versetzte Stossfugen
         // alle ~6 Pixel in Wand-Breite (Laeuferverband). AGENDA Zeile 15 + 39.
-        drawBrickMortar(p1, p2, dx3d, dy3d, mortarColor, aoColor) {
+        drawBrickMortar(p1, p2, dx3d, dy3d, mortarColor, aoColor, highlightColor, seed) {
             const g = this.buildingLayer;
             const wallLen = Math.hypot(p2.x - p1.x, p2.y - p1.y);
             const wallH   = Math.hypot(dx3d, dy3d);
@@ -9352,6 +9352,43 @@
                           p2.x + dx3d * tTop, p2.y + dy3d * tTop);
             g.lineBetween(p1.x + dx3d * tBot, p1.y + dy3d * tBot,
                           p2.x + dx3d * tBot, p2.y + dy3d * tBot);
+            // Pro-Gebaeude-Textur-Overlay: wenn der Caller eine Highlight-Farbe + Seed
+            // uebergeben hat, zieht drawBrickMortar zusaetzlich pro Steinreihe eine
+            // duenne Highlight-Linie knapp oberhalb der Lagerfuge (Dach-Licht faellt
+            // auf den Steinrand) und knapp unterhalb eine AO-Linie (Shadow-Nuance).
+            // So bekommt die Backstein-Textur 3 Nuancen statt nur 1 (die Mortar-Farbe),
+            // und die Seed-abhaengige Modulation (jede dritte Reihe +eine Stufe
+            // aufgehellt) bricht das Raster auf, sodass die Wand pro Gebaeude eine
+            // andere Textur traegt.
+            if (highlightColor !== undefined && seed !== undefined) {
+                let s = seed >>> 0;
+                const nextR = () => {
+                    s = (s * 1664525 + 1013904223) >>> 0;
+                    return s / 0xffffffff;
+                };
+                g.lineStyle(0.5, highlightColor, 0.35);
+                for (let c = 1; c < courses; c++) {
+                    const t = (c - 0.15) / courses;  // knapp ueber der Fuge
+                    if (nextR() < 0.42) continue;    // nicht jede Reihe, damit Variation entsteht
+                    g.lineBetween(
+                        p1.x + (p2.x - p1.x) * nextR() * 0.08 + dx3d * t,
+                        p1.y + (p2.y - p1.y) * nextR() * 0.08 + dy3d * t,
+                        p2.x - (p2.x - p1.x) * nextR() * 0.08 + dx3d * t,
+                        p2.y - (p2.y - p1.y) * nextR() * 0.08 + dy3d * t
+                    );
+                }
+                g.lineStyle(0.5, aoColor, 0.3);
+                for (let c = 1; c < courses - 1; c++) {
+                    const t = (c + 0.25) / courses;  // knapp unter der Fuge
+                    if (nextR() < 0.55) continue;
+                    g.lineBetween(
+                        p1.x + (p2.x - p1.x) * nextR() * 0.1 + dx3d * t,
+                        p1.y + (p2.y - p1.y) * nextR() * 0.1 + dy3d * t,
+                        p2.x - (p2.x - p1.x) * nextR() * 0.1 + dx3d * t,
+                        p2.y - (p2.y - p1.y) * nextR() * 0.1 + dy3d * t
+                    );
+                }
+            }
         }
 
         // Tag 4 (01.01 morgens): prozedurale Dachform waehlen.
@@ -9396,16 +9433,17 @@
         // Gabled: First ueber volle Laenge zwischen Mittelpunkten der
         // kurzen Kanten, Giebelwaende dunkel. Hipped: First eingezogen,
         // kurze Enden als Walm-Dreiecke in Dachfarbe.
-        renderRoof(roofPts, roofType, roofColor, vh, SUN_OFFSET_X, SUN_OFFSET_Y) {
+        renderRoof(roofPts, roofType, roofColor, vh, SUN_OFFSET_X, SUN_OFFSET_Y, roofVariant) {
             const g = this.buildingLayer;
             const edgeColor = this.varyColor(roofColor, -40);
-            // 5-Nuancen-Palette aus der aktiven Stadt (Fallback auf varyColor,
-            // falls renderRoof mal ausserhalb von renderOsm aufgerufen wird).
+            // 5-Nuancen-Palette: zuerst aus der pro-Gebaeude-Dachvariante
+            // (ROOF_VARIANTS, siehe Setup oben) - damit nicht alle Daecher
+            // einer Stadt identisch aussehen -, Fallback auf Stadt-Palette.
             const pal     = this.cityPalette || {};
-            const roofHi  = pal.roofHi   || this.varyColor(roofColor,  22);
-            const roofSh  = pal.roofSh   || this.varyColor(roofColor, -20);
-            const roofAO  = pal.roofAO   || this.varyColor(roofColor, -45);
-            const roofMoss= pal.roofMoss || 0x3a5820;
+            const roofHi  = (roofVariant && roofVariant.hi)     || pal.roofHi   || this.varyColor(roofColor,  22);
+            const roofSh  = (roofVariant && roofVariant.sh)     || pal.roofSh   || this.varyColor(roofColor, -20);
+            const roofAO  = (roofVariant && roofVariant.ao)     || pal.roofAO   || this.varyColor(roofColor, -45);
+            const roofMoss= (roofVariant && roofVariant.varCol) || pal.roofMoss || 0x3a5820;
             // Pennergame-POLIZEI-Haus-Detail (AGENDA Zeile 50): Kupferkante +
             // Patina-Streifen entlang jedes sichtbaren Dachgrates. 2-Pixel-Band
             // Kupfer (Hi 0x5e9478) + 1 px gruen oxidierte Patina (0x244c38)

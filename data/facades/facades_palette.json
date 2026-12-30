@@ -1,0 +1,245 @@
+{
+  "name": "facades",
+  "size": 128,
+  "notes": "Pro Gebaeude eindeutige 128x128-Fassaden-Textur. Nahtlos horizontal + vertikal kachelbar, als TileSprite-Overlay (multiply blend, alpha ~0.55) ueber die prozedurale Wandfarbe gelegt. Pro Variante alle 5 Pflicht-Nuancen (Highlight, Mid, Shadow, AO, Variation) plus Fugenfarbe. Zuweisung per building_id %% variants.length. 12 Varianten pro Stadt-Palette (6 FL-Backstein warm, 6 RD-Backstein kuehler) + 4 generische Beton/Waschbeton/Fachwerk fuer Shops und Hallen.",
+  "layout": {
+    "brick_w": 9,
+    "brick_h": 4,
+    "fugue_px": 1,
+    "row_offset_px": 4,
+    "perlin_scale": 0.07,
+    "perlin_amp": 14,
+    "variation_spots_per_tile": 48,
+    "variation_spot_min_px": 1,
+    "variation_spot_max_px": 3,
+    "crack_count": 2,
+    "crack_amp_px": 3,
+    "corner_ao_px": 6
+  },
+  "variants": [
+    {
+      "id": "fl_backstein_warm_01",
+      "palette": {
+        "highlight": "0xc65040",
+        "mid":       "0x8c4428",
+        "shadow":    "0x6a2018",
+        "ao":        "0x3a0e08",
+        "variation": "0x7a382a",
+        "mortar":    "0x2a140a"
+      },
+      "noise_seed": 1101,
+      "weathering": 0.35,
+      "moss_bottom": 0.05
+    },
+    {
+      "id": "fl_backstein_warm_02",
+      "palette": {
+        "highlight": "0xd05a44",
+        "mid":       "0x944a2c",
+        "shadow":    "0x6e2418",
+        "ao":        "0x3e100a",
+        "variation": "0x843a2e",
+        "mortar":    "0x2c160c"
+      },
+      "noise_seed": 2202,
+      "weathering": 0.45,
+      "moss_bottom": 0.12
+    },
+    {
+      "id": "fl_backstein_rot_03",
+      "palette": {
+        "highlight": "0xb84a38",
+        "mid":       "0x823e24",
+        "shadow":    "0x5c1a14",
+        "ao":        "0x340a06",
+        "variation": "0x702a22",
+        "mortar":    "0x24120a"
+      },
+      "noise_seed": 3303,
+      "weathering": 0.55,
+      "moss_bottom": 0.08
+    },
+    {
+      "id": "fl_backstein_sand_04",
+      "palette": {
+        "highlight": "0xd8a070",
+        "mid":       "0xa06c3a",
+        "shadow":    "0x6e4420",
+        "ao":        "0x3a2410",
+        "variation": "0x8a5a2a",
+        "mortar":    "0x2a1c0a"
+      },
+      "noise_seed": 4404,
+      "weathering": 0.3,
+      "moss_bottom": 0.04
+    },
+    {
+      "id": "fl_backstein_dunkel_05",
+      "palette": {
+        "highlight": "0x9c3828",
+        "mid":       "0x6c2818",
+        "shadow":    "0x48140c",
+        "ao":        "0x240806",
+        "variation": "0x5a1e14",
+        "mortar":    "0x180a06"
+      },
+      "noise_seed": 5505,
+      "weathering": 0.65,
+      "moss_bottom": 0.18
+    },
+    {
+      "id": "fl_putz_altweiss_06",
+      "palette": {
+        "highlight": "0xf0e4c0",
+        "mid":       "0xd8c8a0",
+        "shadow":    "0xa09070",
+        "ao":        "0x4a4028",
+        "variation": "0xb8a078",
+        "mortar":    "0x8a7a54"
+      },
+      "noise_seed": 6606,
+      "weathering": 0.22,
+      "moss_bottom": 0.03
+    },
+    {
+      "id": "rd_backstein_grau_01",
+      "palette": {
+        "highlight": "0xd0a068",
+        "mid":       "0x9c7640",
+        "shadow":    "0x705028",
+        "ao":        "0x3a2a14",
+        "variation": "0x8a6a3a",
+        "mortar":    "0x2a1e0a"
+      },
+      "noise_seed": 7707,
+      "weathering": 0.4,
+      "moss_bottom": 0.07
+    },
+    {
+      "id": "rd_backstein_ocker_02",
+      "palette": {
+        "highlight": "0xdca068",
+        "mid":       "0xa87a44",
+        "shadow":    "0x7a5424",
+        "ao":        "0x3e2812",
+        "variation": "0x8e6c34",
+        "mortar":    "0x2c200c"
+      },
+      "noise_seed": 8808,
+      "weathering": 0.33,
+      "moss_bottom": 0.09
+    },
+    {
+      "id": "rd_kanalbau_industrie_03",
+      "palette": {
+        "highlight": "0x9e8862",
+        "mid":       "0x6e5a3a",
+        "shadow":    "0x4a3a22",
+        "ao":        "0x241a0c",
+        "variation": "0x5c482a",
+        "mortar":    "0x1a1208"
+      },
+      "noise_seed": 9909,
+      "weathering": 0.6,
+      "moss_bottom": 0.15
+    },
+    {
+      "id": "rd_backstein_rot_04",
+      "palette": {
+        "highlight": "0xc05a40",
+        "mid":       "0x8a3e24",
+        "shadow":    "0x5e2014",
+        "ao":        "0x320a06",
+        "variation": "0x7a2e20",
+        "mortar":    "0x26120a"
+      },
+      "noise_seed": 10110,
+      "weathering": 0.42,
+      "moss_bottom": 0.1
+    },
+    {
+      "id": "rd_backstein_schlick_05",
+      "palette": {
+        "highlight": "0xa88850",
+        "mid":       "0x74602e",
+        "shadow":    "0x4e401c",
+        "ao":        "0x26200c",
+        "variation": "0x645028",
+        "mortar":    "0x18140a"
+      },
+      "noise_seed": 11111,
+      "weathering": 0.5,
+      "moss_bottom": 0.14
+    },
+    {
+      "id": "rd_putz_hellgrau_06",
+      "palette": {
+        "highlight": "0xe8e4d8",
+        "mid":       "0xc8c4b4",
+        "shadow":    "0x8e8a7a",
+        "ao":        "0x3e3a30",
+        "variation": "0xa8a494",
+        "mortar":    "0x6e6a5a"
+      },
+      "noise_seed": 12112,
+      "weathering": 0.2,
+      "moss_bottom": 0.02
+    },
+    {
+      "id": "shop_waschbeton_01",
+      "palette": {
+        "highlight": "0xc4c0b0",
+        "mid":       "0x948e7c",
+        "shadow":    "0x62604c",
+        "ao":        "0x2a281c",
+        "variation": "0x766e58",
+        "mortar":    "0x3a362a"
+      },
+      "noise_seed": 13113,
+      "weathering": 0.28,
+      "moss_bottom": 0.03
+    },
+    {
+      "id": "industrie_blechwand_02",
+      "palette": {
+        "highlight": "0x809088",
+        "mid":       "0x4e5a54",
+        "shadow":    "0x2e3832",
+        "ao":        "0x161a18",
+        "variation": "0x6a7268",
+        "mortar":    "0x0e1210"
+      },
+      "noise_seed": 14114,
+      "weathering": 0.4,
+      "moss_bottom": 0.0
+    },
+    {
+      "id": "fachwerk_fl_01",
+      "palette": {
+        "highlight": "0xe8d4a0",
+        "mid":       "0xbaa870",
+        "shadow":    "0x3a2410",
+        "ao":        "0x18100a",
+        "variation": "0x7a5a30",
+        "mortar":    "0x1e140a"
+      },
+      "noise_seed": 15115,
+      "weathering": 0.32,
+      "moss_bottom": 0.05
+    },
+    {
+      "id": "fachwerk_rd_02",
+      "palette": {
+        "highlight": "0xdcc898",
+        "mid":       "0xae9c66",
+        "shadow":    "0x34200e",
+        "ao":        "0x140d08",
+        "variation": "0x6c4e2a",
+        "mortar":    "0x1a1208"
+      },
+      "noise_seed": 16116,
+      "weathering": 0.38,
+      "moss_bottom": 0.06
+    }
+  ]
+}

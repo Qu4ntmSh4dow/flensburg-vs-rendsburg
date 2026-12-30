@@ -1,0 +1,128 @@
+{
+  "name": "roofs",
+  "size": 64,
+  "notes": "Pro Gebaeude eindeutige 64x64-Dachziegel-Textur. Nahtlos horizontal + vertikal kachelbar, als TileSprite-Overlay (multiply blend, alpha ~0.6) ueber die prozedurale Dach-Draufsicht gelegt. 5 Pflicht-Nuancen pro Variante plus Moos-Variation. Zuweisung per building_id %% variants.length. Pro Variante Ziegelzeilen-Pattern (shingle_row_h) + Versatz (shingle_row_offset), damit nicht alle Daecher gleich aussehen.",
+  "layout": {
+    "shingle_row_h": 3,
+    "shingle_tile_w": 5,
+    "shingle_row_offset": 2,
+    "row_edge_px": 1,
+    "crest_px": 1,
+    "moss_cluster_count": 3,
+    "moss_cluster_radius": 4
+  },
+  "variants": [
+    {
+      "id": "ziegel_ochsenblut_01",
+      "palette": {
+        "highlight": "0x8a3020",
+        "mid":       "0x3f1808",
+        "shadow":    "0x2e0a03",
+        "ao":        "0x1a0401",
+        "variation": "0x3a5820"
+      },
+      "noise_seed": 101,
+      "moss_density": 0.14,
+      "shingle_row_h": 3,
+      "shingle_row_offset": 2
+    },
+    {
+      "id": "ziegel_rotbraun_02",
+      "palette": {
+        "highlight": "0x9c4028",
+        "mid":       "0x582014",
+        "shadow":    "0x3a120a",
+        "ao":        "0x200806",
+        "variation": "0x486828"
+      },
+      "noise_seed": 202,
+      "moss_density": 0.09,
+      "shingle_row_h": 3,
+      "shingle_row_offset": 3
+    },
+    {
+      "id": "ziegel_verwittert_03",
+      "palette": {
+        "highlight": "0x764430",
+        "mid":       "0x4a2818",
+        "shadow":    "0x2c160e",
+        "ao":        "0x160a06",
+        "variation": "0x3a5020"
+      },
+      "noise_seed": 303,
+      "moss_density": 0.22,
+      "shingle_row_h": 4,
+      "shingle_row_offset": 2
+    },
+    {
+      "id": "ziegel_altbau_04",
+      "palette": {
+        "highlight": "0x8a5028",
+        "mid":       "0x4a2a1a",
+        "shadow":    "0x2e1a0f",
+        "ao":        "0x1a0f08",
+        "variation": "0x4a5a24"
+      },
+      "noise_seed": 404,
+      "moss_density": 0.12,
+      "shingle_row_h": 3,
+      "shingle_row_offset": 2
+    },
+    {
+      "id": "kupfer_patina_05",
+      "palette": {
+        "highlight": "0x6ea890",
+        "mid":       "0x3e6c58",
+        "shadow":    "0x244c38",
+        "ao":        "0x0e2418",
+        "variation": "0x8ac8a4"
+      },
+      "noise_seed": 505,
+      "moss_density": 0.02,
+      "shingle_row_h": 4,
+      "shingle_row_offset": 4
+    },
+    {
+      "id": "schiefer_grau_06",
+      "palette": {
+        "highlight": "0x5a5e66",
+        "mid":       "0x343840",
+        "shadow":    "0x1e2028",
+        "ao":        "0x0e1014",
+        "variation": "0x24343a"
+      },
+      "noise_seed": 606,
+      "moss_density": 0.05,
+      "shingle_row_h": 3,
+      "shingle_row_offset": 2
+    },
+    {
+      "id": "blech_industrie_07",
+      "palette": {
+        "highlight": "0x708878",
+        "mid":       "0x44584c",
+        "shadow":    "0x283428",
+        "ao":        "0x121814",
+        "variation": "0x8ca090"
+      },
+      "noise_seed": 707,
+      "moss_density": 0.0,
+      "shingle_row_h": 8,
+      "shingle_row_offset": 0
+    },
+    {
+      "id": "reet_nordfriesisch_08",
+      "palette": {
+        "highlight": "0xb49466",
+        "mid":       "0x7a5e3a",
+        "shadow":    "0x4a3822",
+        "ao":        "0x241a10",
+        "variation": "0x8e7244"
+      },
+      "noise_seed": 808,
+      "moss_density": 0.04,
+      "shingle_row_h": 2,
+      "shingle_row_offset": 1
+    }
+  ]
+}
