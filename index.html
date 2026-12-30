@@ -144,6 +144,40 @@
     const MINIMAP_H = 180;
     const MINIMAP_ZOOM = 0.28;
 
+    // Fassaden-Varianten (Pennergame-Pipeline). Spiegel von data/facades/facades_palette.json.
+    // Jede Variante liefert die 5 Pflicht-Nuancen plus Mortar und einen Noise-Seed, damit
+    // die Textur pro Gebaeude deterministisch eindeutig ist (building_id %% VARIANTS.length).
+    // Flensburg bekommt die warmen Rot-/Sandtoene, Rendsburg die kuehleren Ocker-/Grau-Toene.
+    const FACADE_VARIANTS_FL = [
+        { id: 'fl_01', hi: 0xc65040, mid: 0x8c4428, sh: 0x6a2018, ao: 0x3a0e08, varCol: 0x7a382a, mort: 0x2a140a, seed: 1101, moss: 0.05 },
+        { id: 'fl_02', hi: 0xd05a44, mid: 0x944a2c, sh: 0x6e2418, ao: 0x3e100a, varCol: 0x843a2e, mort: 0x2c160c, seed: 2202, moss: 0.12 },
+        { id: 'fl_03', hi: 0xb84a38, mid: 0x823e24, sh: 0x5c1a14, ao: 0x340a06, varCol: 0x702a22, mort: 0x24120a, seed: 3303, moss: 0.08 },
+        { id: 'fl_04', hi: 0xd8a070, mid: 0xa06c3a, sh: 0x6e4420, ao: 0x3a2410, varCol: 0x8a5a2a, mort: 0x2a1c0a, seed: 4404, moss: 0.04 },
+        { id: 'fl_05', hi: 0x9c3828, mid: 0x6c2818, sh: 0x48140c, ao: 0x240806, varCol: 0x5a1e14, mort: 0x180a06, seed: 5505, moss: 0.18 },
+        { id: 'fl_06', hi: 0xf0e4c0, mid: 0xd8c8a0, sh: 0xa09070, ao: 0x4a4028, varCol: 0xb8a078, mort: 0x8a7a54, seed: 6606, moss: 0.03 }
+    ];
+    const FACADE_VARIANTS_RD = [
+        { id: 'rd_01', hi: 0xd0a068, mid: 0x9c7640, sh: 0x705028, ao: 0x3a2a14, varCol: 0x8a6a3a, mort: 0x2a1e0a, seed: 7707, moss: 0.07 },
+        { id: 'rd_02', hi: 0xdca068, mid: 0xa87a44, sh: 0x7a5424, ao: 0x3e2812, varCol: 0x8e6c34, mort: 0x2c200c, seed: 8808, moss: 0.09 },
+        { id: 'rd_03', hi: 0x9e8862, mid: 0x6e5a3a, sh: 0x4a3a22, ao: 0x241a0c, varCol: 0x5c482a, mort: 0x1a1208, seed: 9909, moss: 0.15 },
+        { id: 'rd_04', hi: 0xc05a40, mid: 0x8a3e24, sh: 0x5e2014, ao: 0x320a06, varCol: 0x7a2e20, mort: 0x26120a, seed: 10110, moss: 0.10 },
+        { id: 'rd_05', hi: 0xa88850, mid: 0x74602e, sh: 0x4e401c, ao: 0x26200c, varCol: 0x645028, mort: 0x18140a, seed: 11111, moss: 0.14 },
+        { id: 'rd_06', hi: 0xe8e4d8, mid: 0xc8c4b4, sh: 0x8e8a7a, ao: 0x3e3a30, varCol: 0xa8a494, mort: 0x6e6a5a, seed: 12112, moss: 0.02 }
+    ];
+    // Dachziegel-Varianten (Pennergame-Pipeline). Spiegel von data/roofs/roofs_palette.json.
+    // Jede Variante liefert 5 Pflicht-Nuancen plus Moos-Dichte und Ziegel-Reihenhoehe.
+    // Zuweisung pro Gebaeude per (building_id + stadt_seed) %% VARIANTS.length.
+    const ROOF_VARIANTS = [
+        { id: 'ziegel_01',  hi: 0x8a3020, mid: 0x3f1808, sh: 0x2e0a03, ao: 0x1a0401, varCol: 0x3a5820, moss: 0.14, rowH: 3, rowOff: 2 },
+        { id: 'ziegel_02',  hi: 0x9c4028, mid: 0x582014, sh: 0x3a120a, ao: 0x200806, varCol: 0x486828, moss: 0.09, rowH: 3, rowOff: 3 },
+        { id: 'ziegel_03',  hi: 0x764430, mid: 0x4a2818, sh: 0x2c160e, ao: 0x160a06, varCol: 0x3a5020, moss: 0.22, rowH: 4, rowOff: 2 },
+        { id: 'ziegel_04',  hi: 0x8a5028, mid: 0x4a2a1a, sh: 0x2e1a0f, ao: 0x1a0f08, varCol: 0x4a5a24, moss: 0.12, rowH: 3, rowOff: 2 },
+        { id: 'kupfer_05',  hi: 0x6ea890, mid: 0x3e6c58, sh: 0x244c38, ao: 0x0e2418, varCol: 0x8ac8a4, moss: 0.02, rowH: 4, rowOff: 4 },
+        { id: 'schiefer_06',hi: 0x5a5e66, mid: 0x343840, sh: 0x1e2028, ao: 0x0e1014, varCol: 0x24343a, moss: 0.05, rowH: 3, rowOff: 2 },
+        { id: 'blech_07',   hi: 0x708878, mid: 0x44584c, sh: 0x283428, ao: 0x121814, varCol: 0x8ca090, moss: 0.00, rowH: 8, rowOff: 0 },
+        { id: 'reet_08',    hi: 0xb49466, mid: 0x7a5e3a, sh: 0x4a3822, ao: 0x241a10, varCol: 0x8e7244, moss: 0.04, rowH: 2, rowOff: 1 }
+    ];
+
     // Flensburg - erweiterte Zone vom Citypark im Sueden bis zur Echse im Norden
     // Bounding Box (ca. 4 x 3 km): suedwest -> nordost
     const FLENSBURG = {
@@ -516,6 +550,9 @@
             this.makeNordertorSprite();
             if (this.makePalmSprite)        this.makePalmSprite();
             if (this.makeHafenCasinoSprite) this.makeHafenCasinoSprite();
+            if (this.makeZobPlatzSprite)    this.makeZobPlatzSprite();
+            if (this.makeBusStopSprite)     this.makeBusStopSprite();
+            if (this.makeBusSprite)         this.makeBusSprite();
             // Hafen-Props: Kran, Container-Farben, Poller (mit/ohne Seil), Rettungsring
             if (this.makeKranSprite)        this.makeKranSprite();
             if (this.makeContainerSprite)   this.makeContainerSprite();
@@ -1425,6 +1462,229 @@
                     }
                 }
             }
+        }
+
+        // ZOB-Platz 80x60 Pixel-Textur: Pflaster-Grau 0x5a5848 mit 6 gelben
+        // Linien-Paaren (je 20x2 Pixel, 0xd8c030) als Haltebuchten-Markierung.
+        // Layout: 3 Buchten oben (Texture-y 0..2), 3 unten (y 58..60), jeweils
+        // 20 breit bei x 0..20 / 30..50 / 60..80. Dazu 5-Nuancen-Variations-
+        // Pixel (hi/mid/sh/ao/var) wie bei pflaster_palette, damit das Pflaster
+        // nicht einheitlich wirkt. Bucht-Nummern 1..6 als kleine weisse Pixel-
+        // Ziffern im Bay-Zentrum (1..6 als 3x3 Minimal-Glyph).
+        makeZobPlatzSprite() {
+            const W = 80, H = 60;
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            // Pflaster-Nuancen (gleicher Pennergame-Look wie makeNoiseTilePflaster)
+            const pavMid = 0x5a5848;
+            const pavHi  = 0x6f6b52;
+            const pavSh  = 0x3a3828;
+            const pavAO  = 0x1e1d14;
+            const pavVar = 0x4a3e2e;
+            const yellow = 0xd8c030;
+            const yellowSh = 0x8a7820;
+            const white  = 0xf0e8d8;
+            // 1) Pflaster-Grundflaeche
+            g.fillStyle(pavMid, 1);
+            g.fillRect(0, 0, W, H);
+            // 2) Pflaster-Fugen als dunkle 4x4-Raster-Punkte (Pseudo-Textur)
+            g.fillStyle(pavSh, 0.55);
+            for (let y = 0; y < H; y += 4) {
+                for (let x = 0; x < W; x += 4) {
+                    g.fillRect(x, y, 1, 1);
+                }
+            }
+            // 3) Streu-Variations-Pixel (Rost, abgeriebener Stein)
+            const varPix = [
+                [3,7],[12,14],[21,22],[31,9],[42,16],[53,5],[64,20],[74,13],
+                [8,28],[19,35],[28,44],[38,52],[48,38],[58,45],[69,30],[76,50],
+                [5,55],[15,51],[25,56],[35,22],[45,46],[55,52],[66,49],[72,38]
+            ];
+            g.fillStyle(pavVar, 0.7);
+            varPix.forEach(([x,y]) => g.fillRect(x, y, 1, 1));
+            g.fillStyle(pavHi, 0.5);
+            [[2,3],[20,8],[40,3],[60,8],[72,2],[6,52],[32,54],[62,56]].forEach(([x,y]) => g.fillRect(x,y,1,1));
+            g.fillStyle(pavAO, 0.8);
+            [[0,29],[79,29]].forEach(([x,y]) => g.fillRect(x,y,2,2));
+            // 4) 6 Haltebuchten-Markierungen (20x2 Gelb, Shadow-Pixel darunter)
+            //    Positionen: TOP 3 Linien-Paare bei y=0..2 ueber x 0..20, 30..50, 60..80
+            //                BOT 3 Linien-Paare bei y=58..60 ueber gleiche x-Bloecke
+            const bays = [
+                [ 0, 0], [30, 0], [60, 0],
+                [ 0,58], [30,58], [60,58]
+            ];
+            bays.forEach(([bx, by]) => {
+                g.fillStyle(yellow, 1);
+                g.fillRect(bx, by, 20, 2);
+                // 1 Pixel dunkel-gelbe Schattenkante (Bay-Begrenzung lesbarer)
+                g.fillStyle(yellowSh, 1);
+                g.fillRect(bx, by + 2, 20, 1);
+            });
+            // 5) Bay-Nummern 1..6 (3x3 Mini-Glyphen in Weiss) mittig im Bay
+            const digits = {
+                1: ['.X.', '.X.', '.X.'],
+                2: ['XX.', '.X.', 'XXX'],
+                3: ['XX.', '.X.', 'XX.'],
+                4: ['X.X', 'XXX', '..X'],
+                5: ['XXX', 'XX.', 'XX.'],
+                6: ['XXX', 'XXX', 'XXX']  // 6 = Voll-Pixelblock, einfacher zu lesen
+            };
+            const numPositions = [
+                [ 9, 5, 1], [39, 5, 2], [69, 5, 3],   // Top-Bays: Nummer unterhalb der Linie
+                [ 9,52, 4], [39,52, 5], [69,52, 6]    // Bot-Bays: Nummer oberhalb der Linie
+            ];
+            g.fillStyle(white, 1);
+            numPositions.forEach(([nx, ny, n]) => {
+                const glyph = digits[n];
+                for (let r = 0; r < 3; r++) {
+                    const row = glyph[r];
+                    for (let c = 0; c < 3; c++) {
+                        if (row[c] === 'X') g.fillRect(nx + c, ny + r, 1, 1);
+                    }
+                }
+            });
+            // 6) Platz-Umrandung (dunkel, 1 px)
+            g.fillStyle(pavAO, 1);
+            g.fillRect(0, 0, W, 1);
+            g.fillRect(0, H-1, W, 1);
+            g.fillRect(0, 0, 1, H);
+            g.fillRect(W-1, 0, 1, H);
+            g.generateTexture('zobPlatz', W, H);
+            g.destroy();
+        }
+
+        // Bushaltestellen-Haeuschen 16x14 Pixel: 4 Glasscheiben 0x3a4a5a mit
+        // 1-Pixel-Rahmen 0x0a0a10, Fahrplan-Aushang 6x4 (Papier-Weiss 0xd0c898
+        // mit 3 schwarzen Zeilen) mittig. Dach-Streifen oben als breiter Rahmen.
+        makeBusStopSprite() {
+            const W = 16, H = 14;
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            const frame   = 0x0a0a10;
+            const glass   = 0x3a4a5a;
+            const glassHi = 0x5a7080;   // Spiegel-Highlight-Streifen
+            const roof    = 0x2a2a30;
+            const roofHi  = 0x4a4a52;
+            const paper   = 0xd0c898;
+            const ink     = 0x1a1a10;
+            const postSh  = 0x14140e;
+            // 1) Dach-Streifen y=0..3 (Fassung)
+            g.fillStyle(roof, 1);
+            g.fillRect(0, 0, W, 3);
+            g.fillStyle(roofHi, 1);
+            g.fillRect(0, 0, W, 1);
+            // 2) Rahmen-Umriss y=3..H (1 px dunkel aussen)
+            g.fillStyle(frame, 1);
+            g.fillRect(0, 3, W, 1);        // Oberkante unter Dach
+            g.fillRect(0, H-1, W, 1);      // Bodenbalken
+            g.fillRect(0, 3, 1, H-3);      // Linker Pfosten
+            g.fillRect(W-1, 3, 1, H-3);    // Rechter Pfosten
+            g.fillStyle(postSh, 1);
+            g.fillRect(1, H-2, 1, 1);
+            g.fillRect(W-2, H-2, 1, 1);
+            // 3) 4 Glasscheiben (2x2-Raster) - Innenraum 14x9 (x=1..14, y=4..13)
+            //    Teiler-Kreuz mittig: vertikaler Steg bei x=7..8, horizontal bei y=8..9
+            g.fillStyle(glass, 1);
+            g.fillRect(1, 4, 14, 9);       // Grundflaeche Glas
+            // Teilersegmente
+            g.fillStyle(frame, 1);
+            g.fillRect(7, 4, 2, 9);        // Vertikaler Steg (2 px breit)
+            g.fillRect(1, 8, 14, 1);       // Horizontaler Steg (1 px)
+            // Scheibchen-Highlights (diagonale Spiegelung je Scheibe)
+            g.fillStyle(glassHi, 0.6);
+            g.fillRect(2, 4, 1, 1);        // links-oben
+            g.fillRect(3, 5, 1, 1);
+            g.fillRect(9, 4, 1, 1);        // rechts-oben
+            g.fillRect(10, 5, 1, 1);
+            g.fillRect(2, 9, 1, 1);        // links-unten
+            g.fillRect(3, 10, 1, 1);
+            g.fillRect(9, 9, 1, 1);        // rechts-unten
+            g.fillRect(10, 10, 1, 1);
+            // 4) Fahrplan-Aushang 6x4 (Papier-Weiss) auf der RECHTEN Scheibe,
+            //    damit das Haeuschen nicht symmetrisch wirkt. Position: (9,9)..(14,12)
+            g.fillStyle(paper, 1);
+            g.fillRect(9, 9, 5, 4);
+            // 3 schwarze Zeilen
+            g.fillStyle(ink, 1);
+            g.fillRect(10, 10, 3, 1);
+            g.fillRect(10, 11, 4, 1);
+            g.fillRect(10, 12, 2, 1);
+            g.generateTexture('busstop', W, H);
+            g.destroy();
+        }
+
+        // Zwei Bus-Sprites 28x12 Pixel (Autokraft Rot-Weiss + NAH.SH Gelb-Blau).
+        // Fensterband 2 px hoch mit 5 Fenster-Pixel-Highlights, 4 Raeder je Seite
+        // als 2x2 Pixel 0x0a0a0a mit 1-Pixel-Highlight. Erzeugt Texturen
+        // 'autobus_autokraft' und 'autobus_nahsh'. Beide Busse zeigen nach rechts;
+        // Rotation uebernimmt setRotation in der Patrouille-Logik.
+        makeBusSprite() {
+            const W = 28, H = 12;
+            const variants = [
+                {
+                    key: 'autobus_autokraft',
+                    bodyMid: 0xc03018, bodyHi: 0xe85c40, bodySh: 0x7a1808, bodyAO: 0x3a0806,
+                    bandCol: 0xd8d0c8, bandSh: 0x8a827a,
+                    windowHi: 0xffffff, stripeCol: 0xf0e8d8
+                },
+                {
+                    key: 'autobus_nahsh',
+                    bodyMid: 0xd8c030, bodyHi: 0xfff068, bodySh: 0x8a7a18, bodyAO: 0x3a3208,
+                    bandCol: 0x204868, bandSh: 0x0e2a44,
+                    windowHi: 0xa8c8e0, stripeCol: 0xf0a428
+                }
+            ];
+            const wheelDk = 0x0a0a0a;
+            const wheelHi = 0x5a5a5a;
+            const bumper  = 0x14140e;
+            const lightF  = 0xffe488;
+            const lightR  = 0xc02018;
+            variants.forEach(v => {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                // 1) Grund-Karosserie (28x12), 1 px Dach-Highlight + Unter-AO
+                g.fillStyle(v.bodyMid, 1);
+                g.fillRect(0, 1, W, H - 2);
+                g.fillStyle(v.bodyHi, 1);
+                g.fillRect(1, 0, W - 2, 1);               // Dachoberkante
+                g.fillRect(0, 1, 1, 1);
+                g.fillRect(W - 1, 1, 1, 1);
+                g.fillStyle(v.bodyAO, 1);
+                g.fillRect(0, H - 1, W, 1);               // Unterseite / AO
+                g.fillStyle(v.bodySh, 1);
+                g.fillRect(0, H - 2, W, 1);               // Shadow-Streifen unten
+                // 2) Fensterband 2 px hoch bei y=3..5 (Fahrgastraum + Fahrer)
+                g.fillStyle(v.bandCol, 1);
+                g.fillRect(2, 3, W - 4, 2);
+                g.fillStyle(v.bandSh, 1);
+                g.fillRect(2, 5, W - 4, 1);               // Schatten unter Band
+                // 5 Fenster-Highlights (Scheiben-Glanz) als Pixel-Punkte
+                g.fillStyle(v.windowHi, 1);
+                [4, 9, 14, 19, 22].forEach(x => g.fillRect(x, 3, 1, 1));
+                // 3) Design-Streifen auf Karosserie (unterhalb Band)
+                g.fillStyle(v.stripeCol, 1);
+                g.fillRect(2, 7, W - 4, 1);
+                // 4) 4 Raeder je Seite -> hier Unterseite sichtbar: 4 Raeder in einer Reihe
+                //    Position: y=10..11 (2x2), x bei 3, 10, 17, 23
+                g.fillStyle(wheelDk, 1);
+                [3, 10, 17, 23].forEach(x => g.fillRect(x, 10, 2, 2));
+                g.fillStyle(wheelHi, 1);
+                [3, 10, 17, 23].forEach(x => g.fillRect(x, 10, 1, 1));
+                // 5) Stossfaenger vorn + hinten (dunkel)
+                g.fillStyle(bumper, 1);
+                g.fillRect(0, 8, 1, 2);
+                g.fillRect(W - 1, 8, 1, 2);
+                // 6) Scheinwerfer vorn (rechts) + Rueckleuchte hinten (links)
+                g.fillStyle(lightF, 1);
+                g.fillRect(W - 2, 2, 1, 1);
+                g.fillRect(W - 2, 9, 1, 1);
+                g.fillStyle(lightR, 1);
+                g.fillRect(1, 2, 1, 1);
+                g.fillRect(1, 9, 1, 1);
+                // 7) Tuer-Spalt (Mitte, dunkel), Pennergame-Detail
+                g.fillStyle(v.bodySh, 1);
+                g.fillRect(12, 6, 1, 2);
+                g.fillRect(20, 6, 1, 2);
+                g.generateTexture(v.key, W, H);
+                g.destroy();
+            });
         }
 
         // Hafenkran 24x44 Pixel: Fundament, Fachwerk-Mast mit X-Verstrebungen,
@@ -3346,12 +3606,13 @@
                     return;
                 }
                 if (lm.name === 'ZOB' && city.name === 'FLENSBURG') {
-                    // Hafen-Casino 20 Pixel suedlich vom ZOB-Spot platzieren
-                    // (Task: breites flaches Gebaeude, Neon "CASINO" auf Dach,
-                    // Palmen flankieren Tuer, roter Teppich davor). Label etwas
-                    // hoeher, damit es nicht ins Neon reinragt.
+                    // ZOB-Platz 80x60 (gepflasterter Platz mit 6 Haltebuchten +
+                    // 3 Bushaltestellen-Haeuschen + 2 fahrenden Bussen) noerdlich
+                    // vom ZOB-Spot, Hafen-Casino 20 Pixel suedlich. Label ueber
+                    // die Haeuschen nach oben, damit nichts verdeckt wird.
+                    this.drawZOBPlatz(p.x, p.y);
                     this.drawHafenCasino(p.x, p.y + 20);
-                    this.add.text(p.x, p.y - 44, lm.name, {
+                    this.add.text(p.x, p.y - 115, lm.name, {
                         fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
                         fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
                     }).setOrigin(0.5).setDepth(85);
@@ -3999,11 +4260,18 @@
                 const awning = awningPalette[idx % awningPalette.length];
 
                 // Farbvariation
-                const baseColor = pal.building;
-                const wallColor = this.varyColor(baseColor, (idx * 31) % 50 - 25);
-                const wallDark  = this.varyColor(wallColor, -30);
-                const wallDarker = this.varyColor(wallColor, -55);
-                const roofColor = this.varyColor(pal.buildingRoof, (idx * 17) % 30 - 15);
+                // Pro-Gebaeude-Fassaden-Variante aus Pipeline (data/facades/facades_palette.json):
+                // jedes Gebaeude bekommt deterministisch eine eigene 5-Nuancen-Palette, damit
+                // die Stadtzeile kein einfarbiger Backstein-Riegel ist. 6 Varianten pro Stadt.
+                const _facadeList = (this.city && this.city.name === 'RENDSBURG')
+                    ? FACADE_VARIANTS_RD : FACADE_VARIANTS_FL;
+                const facadeVariant = _facadeList[((idx * 374761393) >>> 0) % _facadeList.length];
+                const roofVariant   = ROOF_VARIANTS[((idx * 2246822519) >>> 0) % ROOF_VARIANTS.length];
+                const baseColor = facadeVariant.mid;
+                const wallColor = this.varyColor(baseColor, (idx * 31) % 20 - 10);
+                const wallDark  = this.varyColor(facadeVariant.sh, (idx * 17) % 14 - 7);
+                const wallDarker = facadeVariant.ao;
+                const roofColor = this.varyColor(roofVariant.mid, (idx * 17) % 20 - 10);
                 // Pennergame-Altbau-Flag (POLIZEI-Haus-Look, AGENDA Zeile 50):
                 // ca. 30 % der Wohnhaeuser mit >=2 Stockwerken bekommen weissen
                 // Sprossenrahmen, Sandstein-Keilstein ueber jedem Fenster und
@@ -4056,38 +4324,60 @@
                     }
 
                     // Mauerwerk-Fugen: nur auf Backstein-Gebaeuden und ab
-                    // einer Mindest-Wandflaeche (sonst Pixel-Matsch). Aus
-                    // dem Palette-'buildingMort' (falls vorhanden), sonst
-                    // gefaltet aus wandColor. AGENDA Zeilen 15 + 39.
+                    // einer Mindest-Wandflaeche (sonst Pixel-Matsch). Mort/AO/Hi/Var
+                    // aus der pro-Gebaeude-Fassaden-Variante (siehe FACADE_VARIANTS_*),
+                    // damit jede Hauswand eine andere Textur bekommt.
                     const wallLenPx = Math.hypot(edx, edy);
                     const wallHPx   = Math.hypot(dx3d, dy3d);
                     if (wallLenPx >= 10 && wallHPx >= 6) {
-                        const mort = pal.buildingMort || this.varyColor(wc, -55);
-                        const ao   = pal.buildingAO   || this.varyColor(wc, -45);
-                        // Fugen etwas dunkler auf Nord-Wand (brightness <= 0.5)
+                        const mort = facadeVariant.mort;
+                        const ao   = facadeVariant.ao;
+                        const hi   = facadeVariant.hi;
+                        // Fugen etwas dunkler auf Nord-Wand (brightness <= 0.5).
+                        // drawBrickMortar zieht pro Steinreihe eine Highlight-Zeile
+                        // (hi, alpha 0.35) und eine Shadow-Zeile (ao, alpha 0.25),
+                        // sodass jede Reihe eine echte 3-Nuancen-Kontur hat.
                         this.drawBrickMortar(
                             p1, p2, dx3d, dy3d,
                             brightness > 0.5 ? mort : this.varyColor(mort, -8),
-                            ao
+                            ao,
+                            hi,
+                            ((idx * 9176) ^ (i * 2311)) >>> 0
                         );
                         // Verwitterungs-Flecken: ein paar 1-2-px-Flecken in
-                        // 'buildingVar' - mit idx-Seed, deterministisch.
-                        if (pal.buildingVar && wallLenPx >= 16 && wallHPx >= 10) {
-                            const varCol = pal.buildingVar;
-                            let seedW = (idx * 9701 + i * 131 + 7) & 0x7fffffff;
+                        // facadeVariant.varCol - mit idx-Seed, deterministisch.
+                        if (wallLenPx >= 16 && wallHPx >= 10) {
+                            const varCol = facadeVariant.varCol;
+                            let seedW = (idx * 9701 + i * 131 + facadeVariant.seed) & 0x7fffffff;
                             const rW = () => {
                                 seedW = (seedW * 1103515245 + 12345) & 0x7fffffff;
                                 return (seedW >>> 0) / 0x80000000;
                             };
-                            const spots = Math.min(6, Math.floor((wallLenPx * wallHPx) / 120));
-                            this.buildingLayer.fillStyle(varCol, 0.45);
+                            // Mehr Spots, damit die Textur pro Gebaeude eindeutig wirkt.
+                            const spots = Math.min(14, Math.floor((wallLenPx * wallHPx) / 55));
+                            this.buildingLayer.fillStyle(varCol, 0.42);
                             for (let s = 0; s < spots; s++) {
-                                const ts = 0.1 + rW() * 0.8;
-                                const hs = 0.15 + rW() * 0.7;
+                                const ts = 0.08 + rW() * 0.84;
+                                const hs = 0.12 + rW() * 0.76;
                                 const sx = p1.x + edx * ts + dx3d * hs;
                                 const sy = p1.y + edy * ts + dy3d * hs;
                                 const sw = 1 + Math.floor(rW() * 2);
                                 this.buildingLayer.fillRect(sx - sw / 2, sy - sw / 2, sw, sw);
+                            }
+                            // Moos-Streifen entlang Sockel: Dichte aus facadeVariant.moss.
+                            // Nur wenn Variante Moos vorsieht (>= 0.05) und die Wand
+                            // tief genug ist, damit ein Sockelstreifen Platz hat.
+                            if (facadeVariant.moss >= 0.05 && wallHPx >= 10) {
+                                const mossCol = facadeVariant.varCol;
+                                this.buildingLayer.fillStyle(mossCol, 0.55);
+                                const mossSpots = Math.floor(wallLenPx * facadeVariant.moss * 0.9);
+                                for (let s = 0; s < mossSpots; s++) {
+                                    const ts = rW();
+                                    const hs = 0.88 + rW() * 0.12;
+                                    const sx = p1.x + edx * ts + dx3d * hs;
+                                    const sy = p1.y + edy * ts + dy3d * hs;
+                                    this.buildingLayer.fillRect(sx, sy, 1, 1);
+                                }
                             }
                         }
                     }
@@ -5302,6 +5592,159 @@
             col.setVisible(false);
             this.buildingColliders.add(col);
             col.body.setSize(colW, colH);
+        }
+
+        // ZOB-Platz 80x60 (zobPlatz-Textur) nordwestlich oberhalb vom ZOB-Spot:
+        // Platz-Mitte liegt (cx, cy-65), damit zwischen Platz-Unterkante (cy-35)
+        // und Casino-Oberkante (cy-32, siehe drawHafenCasino) ein 3-Pixel-
+        // Luftraum bleibt. 3 Bushaltestellen-Haeuschen (busstop 16x14) stehen am
+        // noerdlichen Rand ueber den 3 Top-Haltebuchten. 2 Busse (Autokraft +
+        // NAH.SH) patrouillieren einen 240-Pixel-Rundkurs (4*30 + 2*60) ueber
+        // die 6 Haltebuchten mit 3 Sekunden Standzeit pro Halt. Busse werden in
+        // this.zobBuses gesammelt und von update() bewegt.
+        drawZOBPlatz(cx, cy) {
+            const platzCY = cy - 65;
+            // 1) Platz-Textur unter allen anderen Sprites (depth 3, zwischen
+            //    Boden und Strassen-Decals). Origin mittig, damit Bay-Markierungen
+            //    symmetrisch um cx liegen.
+            this.add.image(cx, platzCY, 'zobPlatz').setOrigin(0.5, 0.5).setDepth(3);
+            // 2) Haltestellen-Haeuschen 16x14 ueber den 3 oberen Haltebuchten
+            //    (origin 0.5,1: Fuss auf Platz-Oberkante), depth 70.
+            const houseY = platzCY - 30;    // Platz-Oberkante
+            const houseX = [cx - 30, cx, cx + 30];
+            houseX.forEach(hx => {
+                this.add.image(hx, houseY, 'busstop').setOrigin(0.5, 1).setDepth(70);
+            });
+            // 3) 6 Haltebuchten-Waypoints (Rundkurs 240 px: 4*30 + 2*60)
+            //    Reihenfolge: oben-links -> oben-mitte -> oben-rechts ->
+            //                 unten-rechts -> unten-mitte -> unten-links -> zurueck.
+            const stops = [
+                { x: cx - 30, y: platzCY - 30 }, // 1 oben-links
+                { x: cx,      y: platzCY - 30 }, // 2 oben-mitte
+                { x: cx + 30, y: platzCY - 30 }, // 3 oben-rechts
+                { x: cx + 30, y: platzCY + 30 }, // 4 unten-rechts
+                { x: cx,      y: platzCY + 30 }, // 5 unten-mitte
+                { x: cx - 30, y: platzCY + 30 }  // 6 unten-links
+            ];
+            // 4) 2 Busse (Autokraft + NAH.SH), Startpositionen auf gegenueber-
+            //    liegenden Haltebuchten (0 und 3), beide beginnen im Halt-State.
+            //    ping-pong-Blinker als 1x1 gelbes Rechteck links und rechts am
+            //    Bus-Bug/-Heck, je nach Fahrtrichtung.
+            this.zobBuses = this.zobBuses || [];
+            const defs = [
+                { key: 'autobus_autokraft', startIdx: 0 },
+                { key: 'autobus_nahsh',     startIdx: 3 }
+            ];
+            defs.forEach(def => {
+                const start = stops[def.startIdx];
+                const sprite = this.add.image(start.x, start.y, def.key).setDepth(70);
+                const blinkerL = this.add.rectangle(start.x, start.y, 1, 1, 0xd8c030)
+                    .setDepth(71).setVisible(false);
+                const blinkerR = this.add.rectangle(start.x, start.y, 1, 1, 0xd8c030)
+                    .setDepth(71).setVisible(false);
+                const nextIdx = (def.startIdx + 1) % stops.length;
+                const next = stops[nextIdx];
+                const dx = next.x - start.x, dy = next.y - start.y;
+                sprite.setRotation(Math.atan2(dy, dx));
+                this.zobBuses.push({
+                    sprite, blinkerL, blinkerR,
+                    stops,
+                    atIdx: def.startIdx,       // Haltebucht, in der er gerade steht
+                    nextIdx,                   // Ziel-Haltebucht
+                    state: 'halting',          // halting | accelerating | moving
+                    haltTimer: 3000,           // ms (Task: 3 Sekunden Standzeit)
+                    accelT: 0,                 // ms seit Beschleunigungsstart
+                    blinkerT: 0,               // ms fuer 1 Hz ping-pong
+                    blinkerPhase: false,       // sichtbar/unsichtbar toggeln
+                    cruiseSpeed: 80            // px/s nach voller Beschleunigung
+                });
+            });
+        }
+
+        // Fahr-Logik der ZOB-Busse (aufgerufen aus update(time, delta)). State-
+        // machine halting -> accelerating -> moving -> halting, mit sanfter
+        // Beschleunigungsrampe (0 -> 80 px/s ueber 0.8 s) und ping-pong-Blinker
+        // 1 Hz: links beim Anhalten, rechts beim Losfahren, aus beim Cruisen.
+        updateZOBBuses(delta) {
+            if (!this.zobBuses || this.zobBuses.length === 0) return;
+            const d = delta || 16;
+            const dt = d / 1000;
+            for (const bus of this.zobBuses) {
+                bus.blinkerT += d;
+                if (bus.blinkerT >= 500) {
+                    bus.blinkerT = 0;
+                    bus.blinkerPhase = !bus.blinkerPhase;
+                }
+                const atStop = bus.stops[bus.atIdx];
+                const next = bus.stops[bus.nextIdx];
+                const dx = next.x - atStop.x, dy = next.y - atStop.y;
+                const segLen = Math.hypot(dx, dy) || 1;
+                const dirX = dx / segLen, dirY = dy / segLen;
+                // Rotation jedes Frames setzen (deckt Ecken ab)
+                bus.sprite.setRotation(Math.atan2(dy, dx));
+                // Blinker-Positionen: links = quer zur Fahrtrichtung links,
+                //                     rechts = quer zur Fahrtrichtung rechts.
+                // Bus ist 28 lang 12 breit. Sideoffset 7 px vom Zentrum.
+                const perpX = -dirY, perpY = dirX;
+                const leftBX  = bus.sprite.x + perpX * -7 + dirX * 10;  // vorn-links
+                const leftBY  = bus.sprite.y + perpY * -7 + dirY * 10;
+                const rightBX = bus.sprite.x + perpX *  7 + dirX * 10;  // vorn-rechts
+                const rightBY = bus.sprite.y + perpY *  7 + dirY * 10;
+                bus.blinkerL.setPosition(leftBX, leftBY);
+                bus.blinkerR.setPosition(rightBX, rightBY);
+                if (bus.state === 'halting') {
+                    bus.haltTimer -= d;
+                    // Links-Blinker (steht) sichtbar in on-Phase, rechts aus
+                    bus.blinkerL.setVisible(bus.blinkerPhase);
+                    bus.blinkerR.setVisible(false);
+                    if (bus.haltTimer <= 0) {
+                        bus.state = 'accelerating';
+                        bus.accelT = 0;
+                    }
+                    continue;
+                }
+                if (bus.state === 'accelerating') {
+                    bus.accelT += d;
+                    const t = Math.min(1, bus.accelT / 800);  // 0.8 s Rampe
+                    const speed = bus.cruiseSpeed * t;
+                    const step = speed * dt;
+                    bus.sprite.x += dirX * step;
+                    bus.sprite.y += dirY * step;
+                    // Rechts-Blinker (faehrt an) sichtbar, links aus
+                    bus.blinkerR.setVisible(bus.blinkerPhase);
+                    bus.blinkerL.setVisible(false);
+                    if (bus.accelT >= 800) bus.state = 'moving';
+                    // Pruefen ob Ziel erreicht (bei kurzen Segmenten < 30 px)
+                    const distToNext = Math.hypot(next.x - bus.sprite.x, next.y - bus.sprite.y);
+                    if (distToNext <= step + 1) {
+                        this._zobBusArriveAtStop(bus);
+                    }
+                    continue;
+                }
+                // state === 'moving'
+                const step = bus.cruiseSpeed * dt;
+                bus.sprite.x += dirX * step;
+                bus.sprite.y += dirY * step;
+                bus.blinkerL.setVisible(false);
+                bus.blinkerR.setVisible(false);
+                const distToNext = Math.hypot(next.x - bus.sprite.x, next.y - bus.sprite.y);
+                if (distToNext <= step + 1) {
+                    this._zobBusArriveAtStop(bus);
+                }
+            }
+        }
+
+        // Hilfsfunktion: Bus ist am Ziel-Stop angekommen. Snap auf Stop-Punkt,
+        // Halt-State mit 3 s Timer, naechste Haltebucht als Ziel merken.
+        _zobBusArriveAtStop(bus) {
+            const target = bus.stops[bus.nextIdx];
+            bus.sprite.x = target.x;
+            bus.sprite.y = target.y;
+            bus.atIdx = bus.nextIdx;
+            bus.nextIdx = (bus.nextIdx + 1) % bus.stops.length;
+            bus.state = 'halting';
+            bus.haltTimer = 3000;
+            bus.accelT = 0;
         }
 
         drawJohanniskirche(cx, cy) {
@@ -9336,6 +9779,9 @@
             if (!this.player.active) return;
             // Tag/Nacht-Zyklus (3 Min = 1 Tag)
             this.updateDayNight(delta);
+            // ZOB-Busse: Patrouille zwischen 6 Haltebuchten, 3 s Standzeit,
+            // sanfte Beschleunigung 0..80 px/s ueber 0.8 s, ping-pong-Blinker.
+            if (this.updateZOBBuses) this.updateZOBBuses(delta);
             // Water Cooldown
             if (this.waterCooldown > 0) this.waterCooldown -= delta/16;
 
