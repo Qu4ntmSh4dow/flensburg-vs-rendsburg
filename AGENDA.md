@@ -42,7 +42,7 @@ Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeite
 
 ## Woche 2 - Strassen und Verkehr (05.01 - 11.01)
 
-- [ ] **Tag 8 morgens**: Zebrastreifen an Kreuzungen (automatisch an highway-intersections)
+- [x] **Tag 8 morgens**: Zebrastreifen an Kreuzungen (automatisch an highway-intersections) (2026-12-30 01:05, slot16, 793cd34)
 - [ ] **Tag 8 abends**: Verkehrszeichen (Stoppschilder, Vorfahrt-gewaehren)
 - [ ] **Tag 9 morgens**: Ampeln an grossen Kreuzungen, animiert (Rot-Gelb-Gruen)
 - [ ] **Tag 9 abends**: Parkende Autos entlang Strassenrand (statisch, 10% der Autos)
