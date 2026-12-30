@@ -1348,21 +1348,86 @@
                     this.buildingLayer.closePath();
                     this.buildingLayer.fillPath();
 
-                    // Fenster-Raster auf dieser Wand (Fenster pro Stockwerk)
+                    // Fenster-Raster auf dieser Wand mit Rahmen, Fensterbank,
+                    // Sprossen und Fensterlaeden. Tag 5 abends: Giebelfassaden-
+                    // Detaillierung. Mehr Pixel-Detail als vorige Version:
+                    // Rahmen (frameColor), Glas, Sprossenkreuz, Sill und
+                    // zwei schmale Laeden links/rechts pro Fenster.
                     const wallLen = Math.hypot(edx, edy);
                     const floors = levels;
-                    const windowsX = Math.floor(wallLen / 5);
-                    for (let f = 0; f < floors; f++) {
-                        const fy = (f + 0.5) / floors;  // 0.5, 1.5, 2.5 ...
-                        for (let xi = 0; xi < windowsX; xi++) {
-                            const t = (xi + 0.5) / windowsX;
-                            const bx = p1.x + edx * t;
-                            const by = p1.y + edy * t;
-                            const wx = bx + dx3d * (1 - fy);
-                            const wy = by + dy3d * (1 - fy);
-                            const lit = ((xi * 7 + f * 3 + idx * 11) % 5 === 0);
-                            this.windowLayer.fillStyle(lit ? 0xffdd88 : 0x3a4a5a, 1);
-                            this.windowLayer.fillRect(wx - 0.5, wy - 0.5, 1.5, 1.5);
+                    // Mehr Platz pro Fenster (vorher /5) damit Laeden passen.
+                    const windowsX = Math.floor(wallLen / 6);
+                    if (windowsX > 0) {
+                        // Pro Haus konstante Laden-Farbe (GTA-2-gesaettigt).
+                        const shutterPalette = [
+                            0x2a8a4a, // giftgruen
+                            0xb02020, // rot
+                            0x3060b0, // sattes blau
+                            0xf0f0e0, // creme
+                            0x1a6a8a, // tuerkis-blau
+                            0x8a4a1a, // ocker
+                            0x4a2a6a  // dunkel-lila
+                        ];
+                        const shutterColor = shutterPalette[idx % shutterPalette.length];
+                        const shutterShade = this.varyColor(shutterColor, -40);
+                        const frameColor   = this.varyColor(wc, -55);
+                        const sillColor    = this.varyColor(wc, 32);
+                        const glassLit     = 0xffdd88;
+                        const glassDark    = 0x2a3a4a;
+                        const slotWidth    = wallLen / windowsX;
+                        const withShutters = slotWidth >= 4.8;
+                        // Einheitsvektor entlang der Wand fuer Laeden-Offsets.
+                        const ux = edx / wallLen;
+                        const uy = edy / wallLen;
+                        const win = this.windowLayer;
+                        for (let f = 0; f < floors; f++) {
+                            const fy = (f + 0.5) / floors;
+                            for (let xi = 0; xi < windowsX; xi++) {
+                                const t = (xi + 0.5) / windowsX;
+                                const bx = p1.x + edx * t;
+                                const by = p1.y + edy * t;
+                                const wx = bx + dx3d * (1 - fy);
+                                const wy = by + dy3d * (1 - fy);
+                                const lit = ((xi * 7 + f * 3 + idx * 11) % 5 === 0);
+                                // Fensterlaeden (links & rechts). Nur wenn
+                                // genug horizontaler Slot. Erst zeichnen,
+                                // damit Rahmen+Glas darueber klebt.
+                                if (withShutters) {
+                                    const sOffL = 1.5;
+                                    const sOffR = 0.9;
+                                    win.fillStyle(shutterColor, 1);
+                                    win.fillRect(wx - sOffL - ux * 0.2, wy - 1.05 - uy * 0.2, 0.9, 2.1);
+                                    win.fillRect(wx + sOffR + ux * 0.2, wy - 1.05 + uy * 0.2, 0.9, 2.1);
+                                    // Lamellen-Linie als dunkle Kante oben
+                                    win.fillStyle(shutterShade, 1);
+                                    win.fillRect(wx - sOffL - ux * 0.2, wy - 1.05 - uy * 0.2, 0.9, 0.35);
+                                    win.fillRect(wx + sOffR + ux * 0.2, wy - 1.05 + uy * 0.2, 0.9, 0.35);
+                                    // Angel-Punkt (dunkler Nagel) in Mitte
+                                    win.fillStyle(shutterShade, 1);
+                                    win.fillRect(wx - sOffL - ux * 0.2 + 0.25, wy - 0.2, 0.4, 0.4);
+                                    win.fillRect(wx + sOffR + ux * 0.2 + 0.25, wy - 0.2, 0.4, 0.4);
+                                }
+                                // Fensterrahmen (dunkler Rahmen um die Scheibe)
+                                win.fillStyle(frameColor, 1);
+                                win.fillRect(wx - 1.0, wy - 1.15, 2.3, 2.5);
+                                // Glas (lit = warm gelb, sonst kaltes Dunkelblau)
+                                win.fillStyle(lit ? glassLit : glassDark, 1);
+                                win.fillRect(wx - 0.7, wy - 0.85, 1.7, 1.9);
+                                // Sprossen: vertikal + horizontal (Kreuzsprosse)
+                                win.fillStyle(frameColor, 0.9);
+                                win.fillRect(wx - 0.05, wy - 0.85, 0.2, 1.9);
+                                win.fillRect(wx - 0.7, wy + 0.0, 1.7, 0.22);
+                                // Fensterbank (sill) unten, heller Sandstein
+                                win.fillStyle(sillColor, 1);
+                                win.fillRect(wx - 1.2, wy + 1.35, 2.6, 0.45);
+                                win.fillStyle(this.varyColor(sillColor, -25), 1);
+                                win.fillRect(wx - 1.2, wy + 1.75, 2.6, 0.2);
+                                // Lit-Scheibe: zusaetzlicher innerer Glow-Dot
+                                if (lit) {
+                                    win.fillStyle(0xfff4c0, 0.9);
+                                    win.fillRect(wx - 0.3, wy - 0.6, 0.9, 0.7);
+                                }
+                            }
                         }
                     }
 
@@ -4731,22 +4796,100 @@
                 g.closePath();
                 g.fillPath();
             } else {
-                // Gabled: Giebelwand als dunkles Dreieck (GTA-2-Wandfarbe)
-                const gable = this.varyColor(roofColor, -50);
-                g.fillStyle(gable, 1);
-                g.beginPath();
-                g.moveTo(v[shortA].x, v[shortA].y);
-                g.lineTo(v[(shortA + 1) % 4].x, v[(shortA + 1) % 4].y);
-                g.lineTo(r0.x, r0.y);
-                g.closePath();
-                g.fillPath();
-                g.fillStyle(gable, 1);
-                g.beginPath();
-                g.moveTo(v[shortB].x, v[shortB].y);
-                g.lineTo(v[(shortB + 1) % 4].x, v[(shortB + 1) % 4].y);
-                g.lineTo(r1.x, r1.y);
-                g.closePath();
-                g.fillPath();
+                // Gabled: Giebelfassaden - nicht mehr schwarzes Dreieck,
+                // sondern richtige Fassade: heller Putz, Gebaelk/Fachwerk,
+                // kleines Giebelfenster mit Rahmen + Laeden. Tag 5 abends.
+                // Sued-Giebel heller, Nord-Giebel dunkler (Sonne von SO).
+                const gableWarm = this.varyColor(roofColor, -5);   // Sued (heller, warmer Putz)
+                const gableCool = this.varyColor(roofColor, -35);  // Nord (im Schatten)
+                const gableBeam = this.varyColor(roofColor, -65);  // Fachwerk-Balken (dunkel)
+                const gablePane = 0xffe8a0;                        // Giebelfenster lit warm
+                const gablePaneDark = 0x2a3a4a;                    // nicht lit
+                const gableFrame = this.varyColor(roofColor, -70);
+                const shutterC   = 0x2a8a4a;                       // giftgruen (GTA-2)
+                const shutterCB  = 0x0a4a20;                       // Schatten der Laeden
+
+                // Hilfsfunktion: Zeichnet eine Giebel-Dreiecksfassade
+                // mit Fachwerk-X, zentralem Dachfenster und zwei Laeden.
+                const drawGable = (pA, pB, apex, baseColor, lit) => {
+                    g.fillStyle(baseColor, 1);
+                    g.beginPath();
+                    g.moveTo(pA.x, pA.y);
+                    g.lineTo(pB.x, pB.y);
+                    g.lineTo(apex.x, apex.y);
+                    g.closePath();
+                    g.fillPath();
+
+                    const triW = Math.hypot(pB.x - pA.x, pB.y - pA.y);
+                    const triH = Math.hypot(apex.x - (pA.x + pB.x) / 2, apex.y - (pA.y + pB.y) / 2);
+                    const bigEnough = triW > 7 && triH > 4;
+                    if (!bigEnough) return;
+
+                    // Zentrum der Giebelflaeche (Giebel-Centroid)
+                    const cxg = (pA.x + pB.x + apex.x) / 3;
+                    const cyg = (pA.y + pB.y + apex.y) / 3;
+
+                    // Fachwerk-Balken: V-Form von Giebelbasis-Ecken zur Spitze
+                    g.lineStyle(0.6, gableBeam, 0.9);
+                    g.lineBetween(pA.x, pA.y, apex.x, apex.y);
+                    g.lineBetween(pB.x, pB.y, apex.x, apex.y);
+                    // Horizontaler Hauptbalken (Dachbalken) etwa in halber Hoehe
+                    const midBx = (pA.x + apex.x) / 2;
+                    const midBy = (pA.y + apex.y) / 2;
+                    const midCx = (pB.x + apex.x) / 2;
+                    const midCy = (pB.y + apex.y) / 2;
+                    g.lineBetween(midBx, midBy, midCx, midCy);
+                    // Mittelpfosten (Koenigsstuetze) vom Hauptbalken zur Spitze
+                    g.lineBetween((midBx + midCx) / 2, (midBy + midCy) / 2, apex.x, apex.y);
+
+                    // Zentrales Giebelfenster
+                    if (triW > 10 && triH > 5) {
+                        // Rahmen (groesser als Fensterrahmen in der Wand,
+                        // damit es als Giebelfenster erkennbar ist)
+                        g.fillStyle(gableFrame, 1);
+                        g.fillRect(cxg - 1.5, cyg - 0.4, 3.0, 2.2);
+                        // Fensterladen links
+                        g.fillStyle(shutterC, 1);
+                        g.fillRect(cxg - 2.3, cyg - 0.3, 0.8, 2.0);
+                        g.fillStyle(shutterCB, 1);
+                        g.fillRect(cxg - 2.3, cyg - 0.3, 0.8, 0.35);
+                        // Fensterladen rechts
+                        g.fillStyle(shutterC, 1);
+                        g.fillRect(cxg + 1.5, cyg - 0.3, 0.8, 2.0);
+                        g.fillStyle(shutterCB, 1);
+                        g.fillRect(cxg + 1.5, cyg - 0.3, 0.8, 0.35);
+                        // Glas
+                        g.fillStyle(lit ? gablePane : gablePaneDark, 1);
+                        g.fillRect(cxg - 1.2, cyg - 0.15, 2.4, 1.7);
+                        // Sprossenkreuz
+                        g.fillStyle(gableFrame, 0.9);
+                        g.fillRect(cxg - 0.1, cyg - 0.15, 0.2, 1.7);
+                        g.fillRect(cxg - 1.2, cyg + 0.6, 2.4, 0.22);
+                        // Fensterbank
+                        g.fillStyle(this.varyColor(baseColor, 25), 1);
+                        g.fillRect(cxg - 1.6, cyg + 1.8, 3.2, 0.3);
+                    } else {
+                        // Kleine Giebel: nur Lueftungsluke (einfaches dunkles Quadrat)
+                        g.fillStyle(gableFrame, 1);
+                        g.fillRect(cxg - 0.6, cyg - 0.4, 1.2, 1.2);
+                        g.fillStyle(lit ? gablePane : gablePaneDark, 1);
+                        g.fillRect(cxg - 0.4, cyg - 0.2, 0.8, 0.8);
+                    }
+
+                    // Giebel-Umriss dunkel (Dachkante)
+                    g.lineStyle(0.9, gableBeam, 1);
+                    g.beginPath();
+                    g.moveTo(pA.x, pA.y);
+                    g.lineTo(apex.x, apex.y);
+                    g.lineTo(pB.x, pB.y);
+                    g.strokePath();
+                };
+
+                // Deterministisches "lit" pro Gebaeude (nutzt r0/r1-Koordinaten)
+                const litA = ((((r0.x + r0.y) | 0) * 13) % 3) === 0;
+                const litB = ((((r1.x + r1.y) | 0) * 17 + 5) % 3) === 0;
+                drawGable(v[shortA], v[(shortA + 1) % 4], r0, gableWarm, litA);
+                drawGable(v[shortB], v[(shortB + 1) % 4], r1, gableCool, litB);
             }
 
             // Firstlinie und Grate
