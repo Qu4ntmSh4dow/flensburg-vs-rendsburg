@@ -384,6 +384,10 @@
             this.makeNoiseTileAsphalt();
             this.makeNoiseTilePflaster();
             this.makeNoiseTileGras();
+            // Strassen-Infrastruktur-Sprites (Ampel, Gully, Ampel-Glow nachts)
+            this.makeAmpelSprite();
+            this.makeAmpelGlowSprites();
+            this.makeGullySprite();
         }
 
         // Kleine Helfer fuer die Noise-Kacheln. Die Paletten mit den 5
@@ -394,6 +398,19 @@
             asphalt:  { hi: 0x3a383f, mid: 0x232128, sh: 0x14121a, ao: 0x080810, var: 0x2d2520 },
             pflaster: { hi: 0x6f6b52, mid: 0x55523e, sh: 0x3a3828, ao: 0x1e1d14, var: 0x4a3e2e },
             gras:     { hi: 0x6d8a38, mid: 0x4a5a24, sh: 0x30401a, ao: 0x1c260f, var: 0x766228 }
+        };
+
+        // Strassen-Infrastruktur: Ampeln (rot/gelb/gruen + anthrazit-Gehaeuse),
+        // Gully-Guss, Fahrradweg-Rot und ein AO-Ton fuer den Bordstein-Fuss.
+        // Jede Palette fuehrt die Pflicht-Nuancen Hi / Mid / Sh / AO / Var.
+        static STREET_PALETTES = {
+            ampelRed:     { hi: 0xff6058, mid: 0xd42828, sh: 0x8a1a14, ao: 0x3c0806, var: 0xc03028 },
+            ampelYellow:  { hi: 0xffeb6a, mid: 0xe8b028, sh: 0x8e6a10, ao: 0x3a2c06, var: 0xd4a830 },
+            ampelGreen:   { hi: 0x7cff8a, mid: 0x30c050, sh: 0x18702c, ao: 0x082e14, var: 0x3eb062 },
+            ampelHousing: { hi: 0x4c4c50, mid: 0x2a2a2d, sh: 0x18181a, ao: 0x080808, var: 0x3a3a3e },
+            gullyIron:    { hi: 0x5c5848, mid: 0x3e3a30, sh: 0x28251e, ao: 0x14120c, var: 0x7a3a18 },
+            bikelaneRed:  { hi: 0xc4612e, mid: 0x9a4820, sh: 0x5e2a10, ao: 0x2c1206, var: 0xa84828 },
+            curbFoot:     { hi: 0xa89880, mid: 0x1e1a14, sh: 0x060604, ao: 0x020101, var: 0x3a3028 }
         };
 
         _hexToRgbStr(h, a) {
@@ -602,6 +619,128 @@
                         }
             }
             this.textures.addCanvas('noise_gras', canvas);
+        }
+
+        // Ampel 10x26 Pixel: anthraziter Gehaeusekasten mit 3 Lampen (rot oben,
+        // gelb mitte, gruen unten), Masthalter rechts und schwarzer Pfosten
+        // nach unten. Alle Nuancen aus STREET_PALETTES.ampelHousing / ampelRed
+        // / ampelYellow / ampelGreen. Die Lampen bekommen pro Ampel einen
+        // 2-Pixel-Hi-Pixel oben-links (Sonnenseite) und einen 1-Pixel-AO unten-
+        // rechts.
+        makeAmpelSprite() {
+            const W = 12, H = 28;
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            const sp = BootScene.STREET_PALETTES;
+            const h = sp.ampelHousing;
+            // 1) Pfosten (Mast) unten: 2 Pixel breit, ao-Kante rechts
+            g.fillStyle(h.sh, 1); g.fillRect(5, 16, 2, 11);
+            g.fillStyle(h.ao, 1); g.fillRect(6, 16, 1, 11);
+            g.fillStyle(h.hi, 1); g.fillRect(5, 16, 1, 11);
+            // 2) Horizontaler Ausleger (schlank, 1 Pixel)
+            g.fillStyle(h.sh, 1); g.fillRect(2, 14, 7, 2);
+            g.fillStyle(h.ao, 1); g.fillRect(2, 15, 7, 1);
+            g.fillStyle(h.hi, 1); g.fillRect(2, 14, 7, 1);
+            // 3) Gehaeuse (6 x 14), 3 Pixel oben Randstueck
+            g.fillStyle(h.mid, 1); g.fillRect(2, 0, 8, 14);
+            g.fillStyle(h.hi, 1);  g.fillRect(2, 0, 8, 1);                // Hi-Kante oben
+            g.fillStyle(h.hi, 1);  g.fillRect(2, 0, 1, 14);               // Hi-Kante links (Sonne NW)
+            g.fillStyle(h.sh, 1);  g.fillRect(9, 0, 1, 14);               // Shadow-Kante rechts
+            g.fillStyle(h.ao, 1);  g.fillRect(2, 13, 8, 1);               // AO-Boden
+            g.fillStyle(h.var, 1); g.fillRect(3, 1, 1, 1);                // Var-Pixel (Rost/Fleck)
+            g.fillStyle(h.var, 1); g.fillRect(8, 11, 1, 1);
+            // 4) Die 3 Lampen (Durchmesser 4 Pixel) mit je 5-Nuancen-Pass
+            const drawLamp = (pal, cx, cy) => {
+                // Glasrahmen anthrazit
+                g.fillStyle(h.ao, 1);
+                g.fillRect(cx - 2, cy - 2, 4, 4);
+                // Mid-Fuellung
+                g.fillStyle(pal.mid, 1);
+                g.fillRect(cx - 1, cy - 2, 2, 4);
+                g.fillRect(cx - 2, cy - 1, 4, 2);
+                // Shadow unten-rechts
+                g.fillStyle(pal.sh, 1);
+                g.fillRect(cx + 1, cy, 1, 1);
+                // AO unten-rechts (innen)
+                g.fillStyle(pal.ao, 1);
+                g.fillRect(cx + 1, cy + 1, 1, 1);
+                // Highlight oben-links
+                g.fillStyle(pal.hi, 1);
+                g.fillRect(cx - 1, cy - 1, 1, 1);
+                // Var-Glanz rechts
+                g.fillStyle(pal.var, 1);
+                g.fillRect(cx, cy + 1, 1, 1);
+            };
+            drawLamp(sp.ampelRed,    6, 3);
+            drawLamp(sp.ampelYellow, 6, 7);
+            drawLamp(sp.ampelGreen,  6, 11);
+            g.generateTexture('ampel', W, H);
+            g.destroy();
+        }
+
+        // Pro Ampel-Phase ein radialer Glow (24x24), Additive-Blending nachts
+        // ueber den jeweiligen Lampen-Pixel einblenden. Drei Texturen:
+        // ampelGlowRed / ampelGlowYellow / ampelGlowGreen.
+        makeAmpelGlowSprites() {
+            // Klein halten (10x10 Pixel), damit die Nacht-Bloom-FX nicht die
+            // ganze Kreuzung ueberstrahlt und die Ampel neben den Berlin-
+            // Laternen nicht dominanter wirkt als eine Laterne. 5 Nuancen
+            // pro Phase: AO aussen, Sh, Var-Mittelglow, Mid, Hi-Kern.
+            const S = 10;
+            const sp = BootScene.STREET_PALETTES;
+            const variants = [
+                { key: 'ampelGlowRed',    pal: sp.ampelRed    },
+                { key: 'ampelGlowYellow', pal: sp.ampelYellow },
+                { key: 'ampelGlowGreen',  pal: sp.ampelGreen  }
+            ];
+            variants.forEach(v => {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                g.fillStyle(v.pal.ao, 0.02);  g.fillCircle(S/2, S/2, 4.8);
+                g.fillStyle(v.pal.sh, 0.06);  g.fillCircle(S/2, S/2, 3.6);
+                g.fillStyle(v.pal.var, 0.11); g.fillCircle(S/2, S/2, 2.8);
+                g.fillStyle(v.pal.mid, 0.22); g.fillCircle(S/2, S/2, 2.0);
+                g.fillStyle(v.pal.hi, 0.42);  g.fillCircle(S/2, S/2, 1.3);
+                g.fillStyle(0xffffff, 0.55);  g.fillCircle(S/2, S/2, 0.6);
+                g.generateTexture(v.key, S, S);
+                g.destroy();
+            });
+        }
+
+        // Gully-Deckel aus Gusseisen, 10x10 Pixel, runde Form mit 4 gefraesten
+        // Schlitzen und zwei Rost-Punkten. 5 Nuancen aus STREET_PALETTES.
+        // gullyIron (hi/mid/sh/ao + var=Rost).
+        makeGullySprite() {
+            const S = 10;
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            const p = BootScene.STREET_PALETTES.gullyIron;
+            // 1) AO-Ring aussen (dunkle Vertiefung im Asphalt)
+            g.fillStyle(p.ao, 0.85);
+            g.fillCircle(S/2, S/2, 5);
+            // 2) Shadow-Boden als Scheibe
+            g.fillStyle(p.sh, 1);
+            g.fillCircle(S/2, S/2, 4.2);
+            // 3) Mid-Deckel
+            g.fillStyle(p.mid, 1);
+            g.fillCircle(S/2, S/2, 3.6);
+            // 4) Highlight-Kante NW (Sonne)
+            g.lineStyle(1, p.hi, 0.85);
+            g.beginPath();
+            g.arc(S/2, S/2, 3.6, Math.PI, Math.PI * 1.5, false);
+            g.strokePath();
+            // 5) 4 Schlitze als AO-Linien (Guss-Fraesung)
+            g.lineStyle(1, p.ao, 1);
+            for (let i = 0; i < 4; i++) {
+                const yy = 3 + i * 1.2;
+                g.beginPath();
+                g.moveTo(3, yy);
+                g.lineTo(7, yy);
+                g.strokePath();
+            }
+            // 6) Rost-Pixel (Var): 2 Punkte am Rand, rost-orange
+            g.fillStyle(p.var, 1);
+            g.fillRect(4, 2, 1, 1);
+            g.fillRect(7, 6, 1, 1);
+            g.generateTexture('gully', S, S);
+            g.destroy();
         }
 
         // Muelltonne 12x14 Pixel, 2 Varianten (Restmuell grau + Biotonne gruen).
@@ -1760,6 +1899,12 @@
                 });
             });
 
+            // Register fuer Ampel-Sprites + Nacht-Glow-Sprites. Werden
+            // in updateDayNight() ein-/ausgeblendet und der Phasen-Zyklus
+            // (rot -> gelb -> gruen -> gelb -> rot) wird dort geschaltet.
+            this.ampelSprites = this.ampelSprites || [];
+            this.ampelGlows   = this.ampelGlows   || [];
+
             nodeMap.forEach((refs) => {
                 // mind. 3 Zufahrten (echte Kreuzung oder T-Kreuzung mit Abzweig)
                 if (refs.length < 3) return;
@@ -1771,6 +1916,10 @@
                 if (avgRwidth < 7) return;
                 const back = Math.max(avgRwidth * 1.1, 8);
                 const seenDirs = [];
+                // Ampel-Phase pro Kreuzung stabil wuerfeln (Seed aus Node-Lage)
+                const nodeSeed = Math.floor(Math.abs(center.x) * 13 + Math.abs(center.y) * 29) & 0xff;
+                const isBigCrossing = avgRwidth >= 10;
+                let ampelPlaceIdx = 0;  // bei jeder Zufahrt eine Ampel platzieren
                 refs.forEach(r => {
                     if (r.rwidth < 7) return;  // Mini-Zufahrt bekommt keinen Zebrastreifen
                     const way = r.way;
@@ -1789,7 +1938,88 @@
                     const cx = center.x + dx * back;
                     const cy = center.y + dy * back;
                     this.drawZebraCrossing(this.roadLayer, cx, cy, dx, dy, r.rwidth);
+
+                    // Fahrradweg-Rot an der Zufahrt bei grossen Strassen
+                    // (ab rwidth >= 10). Beginnt am Zebra und laeuft in die
+                    // Zufahrt rein (dirX, dirY zeigt weg vom Knoten).
+                    if (r.rwidth >= 10) {
+                        this.drawBikeLaneAtIntersection(
+                            this.roadLayer, cx, cy, dx, dy, r.rwidth
+                        );
+                    }
+
+                    // Ampel an grosse Kreuzungen (avgRwidth >= 10). Platzierung
+                    // kurz hinter dem Zebra auf der Rechts-aussen-Seite der
+                    // Zufahrt, damit sie wie eine echte Ampelmast-Ampel wirkt.
+                    if (isBigCrossing && r.rwidth >= 9) {
+                        const perpX = -dy, perpY = dx;
+                        const sideOff = r.rwidth / 2 + 3;  // rechts aussen
+                        const forwardOff = 2;
+                        const ax = cx + dx * forwardOff + perpX * sideOff;
+                        const ay = cy + dy * forwardOff + perpY * sideOff;
+                        const amp = this.add.image(ax, ay, 'ampel');
+                        amp.setDepth(55);
+                        amp.setOrigin(0.5, 1);  // Pfostenfuss
+                        this.ampelSprites.push(amp);
+                        // Drei Glow-Sprites pro Ampel (rot/gelb/gruen), additiv
+                        // ueber dem Night-Overlay (Depth 201). Alpha wird im
+                        // updateDayNight-Zyklus gesetzt.
+                        const lampCenterY = ay - 25;   // Gehaeuse-Mitte
+                        const glowDefs = [
+                            { key: 'ampelGlowRed',    dy: -22, phase: 'red'    },
+                            { key: 'ampelGlowYellow', dy: -18, phase: 'yellow' },
+                            { key: 'ampelGlowGreen', dy:  -14, phase: 'green'  }
+                        ];
+                        const phaseSeed = (nodeSeed + ampelPlaceIdx * 3) % 3;  // Start-Phase
+                        glowDefs.forEach(def => {
+                            const gw = this.add.image(ax, ay + def.dy, def.key);
+                            gw.setDepth(201);
+                            gw.setBlendMode(Phaser.BlendModes.ADD);
+                            gw.setAlpha(0);
+                            gw.ampelPhase = def.phase;
+                            gw.ownerSeed = phaseSeed;
+                            this.ampelGlows.push(gw);
+                        });
+                        ampelPlaceIdx++;
+                    }
                 });
+            });
+
+            // ===========================================================
+            // Gullys / Kanaldeckel entlang fahrbarer Strassen. Guss-Deckel-
+            // Sprite 10x10, zufaellige Streuung alle ~110 Pixel, leichter
+            // seitlicher Versatz (Richtung Fahrbahnrand) damit sie nicht
+            // alle auf der Mittellinie sitzen. 15 % Prozent sind rostig
+            // (horizontale 2-Pixel-Rost-Markierung), Rest sauber.
+            // ===========================================================
+            let gullyRng = 73145 ^ Math.floor(this.cameras.main.width);
+            const gullyNext = () => { gullyRng = (gullyRng * 1664525 + 1013904223) | 0; return ((gullyRng >>> 0) / 0xffffffff); };
+            highways.forEach(w => {
+                const type = w.tags.highway;
+                if (!['motorway','trunk','primary','secondary','tertiary','residential','unclassified'].includes(type)) return;
+                const width = roadWidths[type] || 4;
+                if (width < 6) return;  // zu schmale Strassen bekommen keinen Gully
+                const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
+                for (let i = 1; i < pts.length; i++) {
+                    const dx = pts[i].x - pts[i-1].x;
+                    const dy = pts[i].y - pts[i-1].y;
+                    const len = Math.hypot(dx, dy);
+                    if (len < 24) continue;
+                    const nx = -dy / len, ny = dx / len;
+                    const spacing = 90 + gullyNext() * 45;  // 90..135 Pixel
+                    const nGullys = Math.floor(len / spacing);
+                    for (let g = 1; g <= nGullys; g++) {
+                        const t = (g - 0.5) / nGullys;
+                        const sideOff = (width / 2 - 1.2) * (gullyNext() < 0.5 ? -1 : 1);
+                        const gx = pts[i-1].x + dx * t + nx * sideOff;
+                        const gy = pts[i-1].y + dy * t + ny * sideOff;
+                        const gully = this.add.image(gx, gy, 'gully');
+                        gully.setDepth(8);
+                        gully.setAlpha(0.95);
+                        // leichte Zufalls-Rotation damit nicht alle identisch wirken
+                        gully.setRotation((gullyNext() - 0.5) * 0.9);
+                    }
+                }
             });
 
             // Fussgaengerzonen und Plaetze mit Kopfsteinpflaster-Dots
@@ -2862,6 +3092,34 @@
                     // Pro Laterne eigenes Flacker-Offset (Prime-Multiplikator), Amplitude ca. 6 %
                     const fl = 0.94 + 0.06 * Math.sin(flickerT + i * 0.37);
                     l.setAlpha(baseAlpha * fl);
+                }
+            }
+
+            // Ampel-Glow-Zyklus: rot (4 s) -> rot+gelb (0.8 s) -> gruen (3.5 s)
+            //                   -> gelb (1.2 s) -> rot ... Summe ~9.5 s.
+            // Jede Kreuzung bekommt per ownerSeed ein Offset, damit die
+            // Ampeln nicht synchron schalten (Pennergame-Varianz).
+            if (this.ampelGlows && this.ampelGlows.length) {
+                const baseAlpha = Math.min(1, this.nightFactor * 1.1);  // Glow nur nachts
+                const CYCLE = 9500;
+                for (let i = 0; i < this.ampelGlows.length; i++) {
+                    const g = this.ampelGlows[i];
+                    const seed = g.ownerSeed || 0;
+                    const t = ((this.dayTimeMs + seed * 2800) % CYCLE) / CYCLE;
+                    let red = 0, yellow = 0, green = 0;
+                    if      (t < 0.42) { red = 1; }                                  // rot
+                    else if (t < 0.50) { red = 1; yellow = 1; }                      // rot+gelb (Vorstart)
+                    else if (t < 0.87) { green = 1; }                                // gruen
+                    else               { yellow = 1; }                               // gelb
+                    let a = 0;
+                    if (g.ampelPhase === 'red')    a = red;
+                    if (g.ampelPhase === 'yellow') a = yellow;
+                    if (g.ampelPhase === 'green')  a = green;
+                    // Tagsueber nur sehr leichter Pixel-Schein (0.15). Nachts
+                    // additiv auf 0.28, damit Bloom die Lampe nicht ueberstrahlt.
+                    const dayShine = 0.15 * a;
+                    const nightShine = baseAlpha * 0.28 * a;
+                    g.setAlpha(Math.max(dayShine, nightShine));
                 }
             }
         }
@@ -6003,8 +6261,14 @@
         // V1: Zeichnet pro Segment zwei Rand-Linien parallel zur Strasse:
         // hell auf der NW-Seite (Sonnenseite), dunkel auf der SE-Seite.
         drawLitCurb(gfx, pts, width) {
-            const bright = 0xa89880;
-            const dark   = 0x1e1a14;
+            // 3-stufige Palette aus STREET_PALETTES.curbFoot:
+            //   hi  (0xa89880) – Oberkante NW (Sonne)
+            //   mid (0x1e1a14) – Shadow-Fuss SE
+            //   sh  (0x060604) – AO-Schlagschatten 1 Pixel unter dem Shadow-Fuss
+            const cp = BootScene.STREET_PALETTES.curbFoot;
+            const bright = cp.hi;
+            const dark   = cp.mid;
+            const ao     = cp.sh;
             const halfW  = width / 2 + 0.5;
             for (let i = 1; i < pts.length; i++) {
                 const p1 = pts[i-1];
@@ -6025,15 +6289,27 @@
                     darkNx = -nx;  darkNy = -ny;
                     brightNx = nx;  brightNy = ny;
                 }
+                // 1) Hi-Oberkante NW (Sonne)
                 gfx.lineStyle(2, bright, 0.85);
                 gfx.beginPath();
                 gfx.moveTo(p1.x + brightNx * halfW, p1.y + brightNy * halfW);
                 gfx.lineTo(p2.x + brightNx * halfW, p2.y + brightNy * halfW);
                 gfx.strokePath();
+                // 2) Mid-Shadowkante SE (bisheriger dunkler Bordstein)
                 gfx.lineStyle(2, dark, 0.9);
                 gfx.beginPath();
                 gfx.moveTo(p1.x + darkNx * halfW, p1.y + darkNy * halfW);
                 gfx.lineTo(p2.x + darkNx * halfW, p2.y + darkNy * halfW);
+                gfx.strokePath();
+                // 3) AO-Fuss: 1-px fast-schwarze Linie direkt unter dem Shadow-
+                //    Rand (ein halber Pixel weiter nach aussen), damit der
+                //    Bordstein ein echtes Volumen bekommt statt nur zwei
+                //    parallele Linien zu zeigen.
+                const aoShift = halfW + 1;
+                gfx.lineStyle(1, ao, 0.75);
+                gfx.beginPath();
+                gfx.moveTo(p1.x + darkNx * aoShift, p1.y + darkNy * aoShift);
+                gfx.lineTo(p2.x + darkNx * aoShift, p2.y + darkNy * aoShift);
                 gfx.strokePath();
             }
         }
@@ -6102,7 +6378,29 @@
                 gfx.fillPath();
             }
 
-            // 4) Sonnenseite: duenner heller Highlight-Kamm auf NW-Rand
+            // 4) Abrieb: halbtransparente dunkle Pflaster-Flecken auf den
+            //    weissen Streifen, damit die Markierung nicht wie neu lackiert
+            //    sondern wie seit 10 Jahren Pennergame-ueberfahren aussieht.
+            //    Deterministische Pseudo-Zufallsstreuung (Seed aus cx, cy),
+            //    damit der Abrieb pro Kreuzung stabil ist und nicht flimmert.
+            let rng = Math.floor(Math.abs(cx) * 97 + Math.abs(cy) * 131) | 1;
+            const nextR = () => { rng = (rng * 1664525 + 1013904223) | 0; return ((rng >>> 0) / 0xffffffff); };
+            for (let i = 0; i < nStripes; i++) {
+                const base = -totalLen / 2 + i * (stripeW + gap);
+                const flecks = 3 + Math.floor(nextR() * 2);
+                for (let f = 0; f < flecks; f++) {
+                    const lx = base + nextR() * stripeW;
+                    const ly = (nextR() - 0.5) * (halfStripe * 1.85);
+                    const sz = 0.6 + nextR() * 0.8;
+                    const col = nextR() < 0.5 ? 0x4a3828 : 0x2a2220;  // hellbrauner / dunkler Asphalt-Abrieb
+                    const alpha = 0.32 + nextR() * 0.24;
+                    const w = toWorld(lx, ly);
+                    gfx.fillStyle(col, alpha);
+                    gfx.fillRect(w.x - sz / 2, w.y - sz / 2, sz, sz);
+                }
+            }
+
+            // 5) Sonnenseite: duenner heller Highlight-Kamm auf NW-Rand
             //    jedes Streifens fuer Pixel-Art-Volumen
             for (let i = 0; i < nStripes; i++) {
                 const base = -totalLen / 2 + i * (stripeW + gap);
@@ -6113,6 +6411,77 @@
                 gfx.moveTo(a.x, a.y);
                 gfx.lineTo(b.x, b.y);
                 gfx.strokePath();
+            }
+        }
+
+        // Fahrradweg-Rot an einer Kreuzungseinfahrt. Zeichnet einen flachen
+        // ocker-roten Teppich (STREET_PALETTES.bikelaneRed) laengs der
+        // Fahrbahnrichtung mit Hi-Oberkante und AO-Unterkante. cx/cy ist der
+        // Ansatzpunkt (meist der Zebra-Startpunkt), dirX/dirY zeigt vom
+        // Knotenpunkt in Richtung Zufahrt, roadWidth die Fahrbahnbreite.
+        drawBikeLaneAtIntersection(gfx, cx, cy, dirX, dirY, roadWidth) {
+            const perpX = -dirY, perpY = dirX;
+            const lenAlong = Math.max(12, roadWidth * 1.6);  // laengs der Fahrbahn
+            const laneW = 2;                                   // schmaler Streifen
+            // Streifen sitzt am rechten Rand (Fahrerperspektive der Zufahrt)
+            const sideOff = roadWidth / 2 - laneW / 2 - 0.5;
+            const bp = BootScene.STREET_PALETTES.bikelaneRed;
+            const toW = (lx, ly) => ({
+                x: cx + dirX * lx + perpX * ly,
+                y: cy + dirY * lx + perpY * ly
+            });
+            // 1) AO-Umrandung (dunkel rot-braun) als Schattenrand
+            gfx.fillStyle(bp.ao, 0.80);
+            const aoQuad = [
+                toW(-1, sideOff - laneW / 2 - 0.5),
+                toW(lenAlong + 1, sideOff - laneW / 2 - 0.5),
+                toW(lenAlong + 1, sideOff + laneW / 2 + 0.5),
+                toW(-1, sideOff + laneW / 2 + 0.5)
+            ];
+            gfx.beginPath();
+            gfx.moveTo(aoQuad[0].x, aoQuad[0].y);
+            aoQuad.slice(1).forEach(p => gfx.lineTo(p.x, p.y));
+            gfx.closePath();
+            gfx.fillPath();
+            // 2) Mid-Flaeche (Hauptfarbe Ziegelstaub-Orange)
+            gfx.fillStyle(bp.mid, 0.95);
+            const midQuad = [
+                toW(0, sideOff - laneW / 2),
+                toW(lenAlong, sideOff - laneW / 2),
+                toW(lenAlong, sideOff + laneW / 2),
+                toW(0, sideOff + laneW / 2)
+            ];
+            gfx.beginPath();
+            gfx.moveTo(midQuad[0].x, midQuad[0].y);
+            midQuad.slice(1).forEach(p => gfx.lineTo(p.x, p.y));
+            gfx.closePath();
+            gfx.fillPath();
+            // 3) Shadow-Streifen entlang Innenkante (zur Fahrbahnmitte)
+            gfx.lineStyle(0.6, bp.sh, 0.8);
+            gfx.beginPath();
+            const aS = toW(0, sideOff - laneW / 2 + 0.3);
+            const bS = toW(lenAlong, sideOff - laneW / 2 + 0.3);
+            gfx.moveTo(aS.x, aS.y);
+            gfx.lineTo(bS.x, bS.y);
+            gfx.strokePath();
+            // 4) Hi-Streifen entlang Aussenkante (Sonne)
+            gfx.lineStyle(0.6, bp.hi, 0.9);
+            gfx.beginPath();
+            const aH = toW(0, sideOff + laneW / 2 - 0.3);
+            const bH = toW(lenAlong, sideOff + laneW / 2 - 0.3);
+            gfx.moveTo(aH.x, aH.y);
+            gfx.lineTo(bH.x, bH.y);
+            gfx.strokePath();
+            // 5) Var-Pixel (abgeriebene Stellen, zufaellig) alle ~4 Pixel
+            let rng = Math.floor(Math.abs(cx) * 71 + Math.abs(cy) * 113 + lenAlong * 19) | 1;
+            const nR = () => { rng = (rng * 1103515245 + 12345) | 0; return ((rng >>> 0) / 0xffffffff); };
+            const spots = Math.max(3, Math.floor(lenAlong / 3));
+            for (let i = 0; i < spots; i++) {
+                const lx = nR() * lenAlong;
+                const ly = sideOff + (nR() - 0.5) * (laneW - 0.5);
+                const w = toW(lx, ly);
+                gfx.fillStyle(bp.var, 0.6);
+                gfx.fillRect(w.x - 0.5, w.y - 0.5, 1, 1);
             }
         }
 

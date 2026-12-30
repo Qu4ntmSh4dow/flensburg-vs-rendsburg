@@ -108,15 +108,15 @@ Alles hier verändert das Spielbild binnen weniger Builds und ist handwerklich k
 
 ### Straßen, Bordsteine, Belag
 - [ ] Verkehrszeichen (Stoppschild, Vorfahrt-gewähren) mit Rückseite
-- [ ] Ampeln an großen Kreuzungen, Rot-Gelb-Grün-Zyklus mit Glow nachts
+- [x] Ampeln an großen Kreuzungen, Rot-Gelb-Grün-Zyklus mit Glow nachts (2026-12-30 15:00, foerde-krieg-stdl-1500, <sha>, 109 Ampeln an rwidth>=10-Kreuzungen, 12x28 Pixel-Sprite mit 3 Lampen, ampelRed 0xd42828 + ampelYellow 0xe8b028 + ampelGreen 0x30c050 + ampelHousing 0x2a2a2d je 5 Nuancen, 9.5-s-Phasenzyklus, additive 10x10 Glow-Texturen am Tag 0.15 Alpha, nachts 0.28 Alpha)
 - [ ] Parkende Autos entlang Straßenrand (10 % Anteil, 5 Lackfarben)
 - [ ] Autos biegen an Kreuzungen (statt U-Turn)
 - [ ] Bushaltestellen mit Glasdach-Sprite
 - [ ] Spieler kann in Bus einsteigen (Nähe + F, fährt mit)
-- [ ] Fahrradwege rot in Kreuzungen
+- [x] Fahrradwege rot in Kreuzungen (2026-12-30 15:00, foerde-krieg-stdl-1500, <sha>, drawBikeLaneAtIntersection zeichnet 2-px ocker-roten Teppich an jede rwidth>=10-Zufahrt mit bikelaneRed 5 Nuancen: hi 0xc4612e / mid 0x9a4820 / sh 0x5e2a10 / ao 0x2c1206 / var 0xa84828, Hi-Oberkante + Sh-Innenkante + AO-Umrandung + Var-Abrieb-Pixel)
 - [ ] Radfahrer-NPCs (schneller als Fußgänger)
 - [ ] Straßennamen-Beschriftung an längeren Straßen
-- [ ] Gullys und Kanaldeckel (3 Grauton-Varianten, Rost-Flecken)
+- [x] Gullys und Kanaldeckel (3 Grauton-Varianten, Rost-Flecken) (2026-12-30 15:00, foerde-krieg-stdl-1500, <sha>, makeGullySprite 10x10 Gusseisen-Deckel mit 5 Nuancen gullyIron: hi 0x5c5848 / mid 0x3e3a30 / sh 0x28251e / ao 0x14120c / var 0x7a3a18 Rost, 4 Schlitze als AO-Linien und 2 Rost-Pixel, 752 Deckel zufaellig alle 90-135 px auf drivable roads seitlich versetzt)
 - [ ] Mittelstreifen durchbrochen auf Hauptstraßen, durchgezogen im Kreisverkehr
 - [ ] Pflasterstein-Textur für Fußgängerzonen (Noise-generiert, 5 Grau-/Beigetöne)
 - [ ] Kreisverkehr mit begrünter Mittelinsel
