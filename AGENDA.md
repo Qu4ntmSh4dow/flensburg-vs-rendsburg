@@ -33,7 +33,7 @@ Jeder Tag hat EIN konkretes Grafik-Thema. Die Autobuilds (07:16 + 19:31) arbeite
 - [x] **Tag 3 (31.12 abends)**: Hochbruecke Rendsburg als Stahlkonstruktion ueber den Kanal (2026-12-30 00:05, slot15, 2859273)
 - [x] **Tag 4 (01.01 morgens)**: Vier Dachtypen prozedural: Satteldach, Walmdach, Flachdach, Zeltdach (je nach Grundriss) (2026-12-30 06:05, slot01, 860d8e9)
 - [x] **Tag 4 (01.01 abends)**: Schornsteine mit animiertem Rauch (3 Partikel pro Sekunde) (2026-12-30 05:10, slot20, e2af2a6)
-- [x] **Tag 5 (02.01 morgens)**: Antennen, Sat-Schuesseln auf Daechern (2026-12-30 07:16, slot-am, f885592)
+- [x] **Tag 5 (02.01 morgens)**: Antennen, Sat-Schuesseln auf Daechern (2026-12-30 07:26, slot-am, a18ca93)
 - [ ] **Tag 5 (02.01 abends)**: Giebelfassaden mit Fenster-Rahmen und Fensterlaeden
 - [ ] **Tag 6 (03.01 morgens)**: Balkone an Mehrfamilienhaeusern (automatisch anhand building:levels)
 - [ ] **Tag 6 (03.01 abends)**: Ladeneingaenge an Erdgeschoss von Strassenhaeusern (farbige Markise)
