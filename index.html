@@ -1371,27 +1371,19 @@
                     this.buildingLayer.lineBetween(p1.x, p1.y, p2.x, p2.y);
                 }
 
-                // Dach: Polygon komplett versetzt nach Nordwest
+                // Dach: Pseudo-3D-Traufe komplett versetzt nach Nordwest
                 const roofPts = pts.map(p => ({ x: p.x + dx3d, y: p.y + dy3d }));
 
-                // Dach-Fuellung
-                this.buildingLayer.fillStyle(roofColor, 1);
-                this.buildingLayer.beginPath();
-                this.buildingLayer.moveTo(roofPts[0].x, roofPts[0].y);
-                roofPts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x, p.y));
-                this.buildingLayer.closePath();
-                this.buildingLayer.fillPath();
+                // Tag 4 (01.01 morgens): Vier Dachtypen prozedural
+                // (Satteldach, Walmdach, Flachdach, Zeltdach) - Typ-Wahl
+                // nach OSM-Tag + Grundriss, Rendering mit Firstverschiebung
+                // und Sonnen-korrelierter Helligkeit pro Slope.
+                const uniqueCount = pts.length - 1;
+                const roofType = this.pickRoofType(idx, uniqueCount, bw, bh, w.tags || {});
+                this.renderRoof(roofPts, roofType, roofColor, vh, SUN_OFFSET_X, SUN_OFFSET_Y);
 
-                // Dachkante
-                this.buildingLayer.lineStyle(1, this.varyColor(roofColor, -30), 1);
-                this.buildingLayer.beginPath();
-                this.buildingLayer.moveTo(roofPts[0].x, roofPts[0].y);
-                roofPts.slice(1).forEach(p => this.buildingLayer.lineTo(p.x, p.y));
-                this.buildingLayer.closePath();
-                this.buildingLayer.strokePath();
-
-                // Dachziegel-Linien (horizontal), nur fuer kleine Gebaeude
-                if (bw < 60 && bh < 60) {
+                // Flachdach: feine Dachziegel/Kies-Textur (Pixeldetail-Regel)
+                if (roofType === 'flat' && bw < 60 && bh < 60) {
                     this.buildingLayer.lineStyle(1, this.varyColor(roofColor, -15), 0.5);
                     const rBounds = this.polygonBounds(roofPts);
                     for (let y = rBounds.minY + 2; y < rBounds.maxY - 1; y += 3) {
@@ -4445,6 +4437,264 @@
                 minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
             });
             return { minX, minY, maxX, maxY };
+        }
+
+        // Tag 4 (01.01 morgens): prozedurale Dachform waehlen.
+        // OSM `roof:shape` hat Prioritaet (gabled/hipped/flat/pyramidal),
+        // sonst Gebaeudetyp (Industrie/Hallen -> flach), sonst Grundriss:
+        // Vierecke mit Verhaeltnis <1,3 Zeltdach/Walmdach, bis 2,2
+        // Walmdach/Satteldach, darueber Satteldach. Komplexe Grundrisse
+        // oder sehr grosse Rechtecke: Flachdach.
+        pickRoofType(idx, uniqueCount, bw, bh, tags) {
+            const shape = ((tags && tags['roof:shape']) || '').toLowerCase();
+            if (shape === 'flat' || shape === 'skillion') return 'flat';
+            if (shape === 'gabled') return 'gabled';
+            if (shape === 'hipped' || shape === 'half-hipped') return 'hipped';
+            if (shape === 'pyramidal') return 'pyramidal';
+
+            const bt = ((tags && tags.building) || '').toLowerCase();
+            if (bt === 'industrial' || bt === 'commercial' || bt === 'warehouse' ||
+                bt === 'retail' || bt === 'supermarket' || bt === 'office' ||
+                bt === 'garage' || bt === 'garages' || bt === 'hangar' ||
+                bt === 'parking' || bt === 'roof') return 'flat';
+
+            // Komplexer Grundriss oder sehr grosse Flaeche -> flach
+            if (uniqueCount !== 4) return 'flat';
+            if (bw * bh > 3200) return 'flat';
+
+            const shortSide = Math.max(1, Math.min(bw, bh));
+            const longSide  = Math.max(bw, bh);
+            const ratio = longSide / shortSide;
+            const choice = idx % 4;
+
+            if (ratio < 1.25) {
+                return (choice === 0 || choice === 2) ? 'pyramidal' : 'hipped';
+            } else if (ratio < 2.2) {
+                return (choice < 2) ? 'hipped' : 'gabled';
+            } else {
+                return 'gabled';
+            }
+        }
+
+        // Tag 4: Rendert das Dach entsprechend des gewaehlten Typs.
+        // Flat: Polygon flach. Pyramidal: Spitze ueber Zentroid.
+        // Gabled: First ueber volle Laenge zwischen Mittelpunkten der
+        // kurzen Kanten, Giebelwaende dunkel. Hipped: First eingezogen,
+        // kurze Enden als Walm-Dreiecke in Dachfarbe.
+        renderRoof(roofPts, roofType, roofColor, vh, SUN_OFFSET_X, SUN_OFFSET_Y) {
+            const g = this.buildingLayer;
+            const edgeColor = this.varyColor(roofColor, -40);
+
+            const strokeEave = () => {
+                g.lineStyle(0.9, edgeColor, 1);
+                g.beginPath();
+                g.moveTo(roofPts[0].x, roofPts[0].y);
+                roofPts.slice(1).forEach(p => g.lineTo(p.x, p.y));
+                g.closePath();
+                g.strokePath();
+            };
+
+            if (roofType === 'flat') {
+                g.fillStyle(roofColor, 1);
+                g.beginPath();
+                g.moveTo(roofPts[0].x, roofPts[0].y);
+                roofPts.slice(1).forEach(p => g.lineTo(p.x, p.y));
+                g.closePath();
+                g.fillPath();
+                strokeEave();
+                return;
+            }
+
+            // Zusaetzliche Hoehe fuer den First (ueber die Pseudo-3D-Verschiebung
+            // der Wand hinaus). Bricht Sonnenlicht-Richtung nicht.
+            const ridgeOffsetX = SUN_OFFSET_X * vh * 0.55;
+            const ridgeOffsetY = SUN_OFFSET_Y * vh * 0.55;
+
+            const unique = roofPts.slice(0, -1);
+            const scene = this;
+
+            // Helligkeit einer Flaeche aus ihrer Kantennormalen - suedlich
+            // orientiert = heller, noerdlich = dunkler. Phaser-Y waechst
+            // nach unten, Sueden also ny>0.
+            function slopeColorFor(p1, p2) {
+                const edx = p2.x - p1.x;
+                const edy = p2.y - p1.y;
+                const nx = edy, ny = -edx;
+                const len = Math.hypot(nx, ny) || 1;
+                const b = (nx * 0.3 + ny * 0.95) / len;
+                if (b > 0.25)  return scene.varyColor(roofColor, 22);
+                if (b > 0.05)  return scene.varyColor(roofColor, 10);
+                if (b < -0.25) return scene.varyColor(roofColor, -30);
+                if (b < -0.05) return scene.varyColor(roofColor, -14);
+                return scene.varyColor(roofColor, -4);
+            }
+
+            if (roofType === 'pyramidal') {
+                let cxp = 0, cyp = 0;
+                unique.forEach(p => { cxp += p.x; cyp += p.y; });
+                cxp /= unique.length;
+                cyp /= unique.length;
+                const apexX = cxp + ridgeOffsetX;
+                const apexY = cyp + ridgeOffsetY;
+                for (let i = 0; i < unique.length; i++) {
+                    const p1 = unique[i];
+                    const p2 = unique[(i + 1) % unique.length];
+                    g.fillStyle(slopeColorFor(p1, p2), 1);
+                    g.beginPath();
+                    g.moveTo(p1.x, p1.y);
+                    g.lineTo(p2.x, p2.y);
+                    g.lineTo(apexX, apexY);
+                    g.closePath();
+                    g.fillPath();
+                }
+                // Grate von Ecken zur Spitze
+                g.lineStyle(0.7, edgeColor, 1);
+                for (let i = 0; i < unique.length; i++) {
+                    g.lineBetween(unique[i].x, unique[i].y, apexX, apexY);
+                }
+                strokeEave();
+                return;
+            }
+
+            // Satteldach / Walmdach nur fuer 4-eckige Grundrisse
+            if (unique.length !== 4) {
+                g.fillStyle(roofColor, 1);
+                g.beginPath();
+                g.moveTo(roofPts[0].x, roofPts[0].y);
+                roofPts.slice(1).forEach(p => g.lineTo(p.x, p.y));
+                g.closePath();
+                g.fillPath();
+                strokeEave();
+                return;
+            }
+
+            const v = unique;
+            const edgeLen = [];
+            for (let i = 0; i < 4; i++) {
+                const dx = v[(i + 1) % 4].x - v[i].x;
+                const dy = v[(i + 1) % 4].y - v[i].y;
+                edgeLen.push(Math.hypot(dx, dy));
+            }
+            // Paare gegenueberliegender Kanten: (0,2) oder (1,3) - laengere
+            // Summe sind die beiden langen Seiten (Dachfirst-Richtung).
+            const pair02 = edgeLen[0] + edgeLen[2];
+            const pair13 = edgeLen[1] + edgeLen[3];
+            let longA, longB, shortA, shortB;
+            if (pair02 >= pair13) {
+                longA = 0; longB = 2; shortA = 1; shortB = 3;
+            } else {
+                longA = 1; longB = 3; shortA = 2; shortB = 0;
+            }
+            const midShortA = {
+                x: (v[shortA].x + v[(shortA + 1) % 4].x) / 2,
+                y: (v[shortA].y + v[(shortA + 1) % 4].y) / 2
+            };
+            const midShortB = {
+                x: (v[shortB].x + v[(shortB + 1) % 4].x) / 2,
+                y: (v[shortB].y + v[(shortB + 1) % 4].y) / 2
+            };
+
+            let r0, r1;
+            if (roofType === 'hipped') {
+                const t = 0.26;
+                r0 = {
+                    x: midShortA.x + (midShortB.x - midShortA.x) * t,
+                    y: midShortA.y + (midShortB.y - midShortA.y) * t
+                };
+                r1 = {
+                    x: midShortA.x + (midShortB.x - midShortA.x) * (1 - t),
+                    y: midShortA.y + (midShortB.y - midShortA.y) * (1 - t)
+                };
+            } else {
+                r0 = { x: midShortA.x, y: midShortA.y };
+                r1 = { x: midShortB.x, y: midShortB.y };
+            }
+            // First anheben
+            r0 = { x: r0.x + ridgeOffsetX, y: r0.y + ridgeOffsetY };
+            r1 = { x: r1.x + ridgeOffsetX, y: r1.y + ridgeOffsetY };
+
+            // Lange Slopes (Trapez: Traufe + First)
+            const slopeA_pts = [v[longA], v[(longA + 1) % 4], r0, r1];
+            const slopeB_pts = [v[longB], v[(longB + 1) % 4], r1, r0];
+            g.fillStyle(slopeColorFor(v[longA], v[(longA + 1) % 4]), 1);
+            g.beginPath();
+            g.moveTo(slopeA_pts[0].x, slopeA_pts[0].y);
+            slopeA_pts.slice(1).forEach(p => g.lineTo(p.x, p.y));
+            g.closePath();
+            g.fillPath();
+            g.fillStyle(slopeColorFor(v[longB], v[(longB + 1) % 4]), 1);
+            g.beginPath();
+            g.moveTo(slopeB_pts[0].x, slopeB_pts[0].y);
+            slopeB_pts.slice(1).forEach(p => g.lineTo(p.x, p.y));
+            g.closePath();
+            g.fillPath();
+
+            // Kurze Enden
+            if (roofType === 'hipped') {
+                g.fillStyle(slopeColorFor(v[shortA], v[(shortA + 1) % 4]), 1);
+                g.beginPath();
+                g.moveTo(v[shortA].x, v[shortA].y);
+                g.lineTo(v[(shortA + 1) % 4].x, v[(shortA + 1) % 4].y);
+                g.lineTo(r0.x, r0.y);
+                g.closePath();
+                g.fillPath();
+                g.fillStyle(slopeColorFor(v[shortB], v[(shortB + 1) % 4]), 1);
+                g.beginPath();
+                g.moveTo(v[shortB].x, v[shortB].y);
+                g.lineTo(v[(shortB + 1) % 4].x, v[(shortB + 1) % 4].y);
+                g.lineTo(r1.x, r1.y);
+                g.closePath();
+                g.fillPath();
+            } else {
+                // Gabled: Giebelwand als dunkles Dreieck (GTA-2-Wandfarbe)
+                const gable = this.varyColor(roofColor, -50);
+                g.fillStyle(gable, 1);
+                g.beginPath();
+                g.moveTo(v[shortA].x, v[shortA].y);
+                g.lineTo(v[(shortA + 1) % 4].x, v[(shortA + 1) % 4].y);
+                g.lineTo(r0.x, r0.y);
+                g.closePath();
+                g.fillPath();
+                g.fillStyle(gable, 1);
+                g.beginPath();
+                g.moveTo(v[shortB].x, v[shortB].y);
+                g.lineTo(v[(shortB + 1) % 4].x, v[(shortB + 1) % 4].y);
+                g.lineTo(r1.x, r1.y);
+                g.closePath();
+                g.fillPath();
+            }
+
+            // Firstlinie und Grate
+            g.lineStyle(1, edgeColor, 1);
+            g.lineBetween(r0.x, r0.y, r1.x, r1.y);
+            g.lineStyle(0.6, edgeColor, 0.8);
+            g.lineBetween(v[shortA].x, v[shortA].y, r0.x, r0.y);
+            g.lineBetween(v[(shortA + 1) % 4].x, v[(shortA + 1) % 4].y, r0.x, r0.y);
+            g.lineBetween(v[shortB].x, v[shortB].y, r1.x, r1.y);
+            g.lineBetween(v[(shortB + 1) % 4].x, v[(shortB + 1) % 4].y, r1.x, r1.y);
+
+            // Dachziegel-Linien parallel zur Traufe auf beiden Slopes
+            // (nur fuer sichtbar grosse Daecher, hilft gegen platte Flaechen)
+            const longLen = edgeLen[longA];
+            if (longLen > 10) {
+                const tileC = this.varyColor(roofColor, -18);
+                g.lineStyle(0.45, tileC, 0.55);
+                // Slope A: zwischen Traufe (longA-Kante) und First (r1-r0)
+                for (let s = 0.28; s < 0.95; s += 0.33) {
+                    const aStart = { x: v[longA].x + (r1.x - v[longA].x) * s,
+                                     y: v[longA].y + (r1.y - v[longA].y) * s };
+                    const aEnd   = { x: v[(longA + 1) % 4].x + (r0.x - v[(longA + 1) % 4].x) * s,
+                                     y: v[(longA + 1) % 4].y + (r0.y - v[(longA + 1) % 4].y) * s };
+                    g.lineBetween(aStart.x, aStart.y, aEnd.x, aEnd.y);
+                    const bStart = { x: v[longB].x + (r0.x - v[longB].x) * s,
+                                     y: v[longB].y + (r0.y - v[longB].y) * s };
+                    const bEnd   = { x: v[(longB + 1) % 4].x + (r1.x - v[(longB + 1) % 4].x) * s,
+                                     y: v[(longB + 1) % 4].y + (r1.y - v[(longB + 1) % 4].y) * s };
+                    g.lineBetween(bStart.x, bStart.y, bEnd.x, bEnd.y);
+                }
+            }
+
+            strokeEave();
         }
 
         update(time, delta) {
