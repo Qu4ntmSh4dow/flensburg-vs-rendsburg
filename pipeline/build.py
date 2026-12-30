@@ -4,16 +4,25 @@ Zieht OSM-Daten via Overpass, extrahiert Landmarks, berechnet
 Gebaeudehoehen und vereinfacht Geometrien. Schreibt nach ../data/.
 Der Browser laedt diese vorverarbeiteten JSON-Dateien direkt - viel
 schneller als Overpass live.
+
+Zusaetzlich erzeugt dieser Lauf die Flaechen-Texturen (Asphalt, Pflaster,
+Gras) als 256x256-PNG-Varianten unter ``../data/textures/``. Palette-
+Nuancen werden separat ueber ``palettes.py`` gepflegt und hier nicht
+automatisch ueberschrieben.
 """
 from __future__ import annotations
 
+import argparse
 import json
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
 
 import requests
+
+import textures  # 256x256-Noise-PNGs pro Variante (Asphalt/Pflaster/Gras)
 
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -229,8 +238,26 @@ def process_city(city: CitySpec, raw: dict) -> dict:
     }
 
 
+def build_textures() -> None:
+    """Noise-Texturen (Asphalt/Pflaster/Gras) als 256er-Varianten erzeugen."""
+    print("[build] Flaechen-Texturen (Perlin + Voronoi, 256x256) bauen ...")
+    textures.main()
+
+
 def main() -> None:
+    ap = argparse.ArgumentParser(description="OSM-Build + Textur-Varianten")
+    ap.add_argument("--only-textures", action="store_true",
+                    help="Nur die Flaechen-Texturen neu bauen, OSM ueberspringen.")
+    ap.add_argument("--skip-textures", action="store_true",
+                    help="OSM bauen, aber die Flaechen-Texturen diesmal auslassen.")
+    args = ap.parse_args()
+
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    if args.only_textures:
+        build_textures()
+        return
+
     for city in CITIES:
         raw = fetch_overpass(city)
         out = process_city(city, raw)
@@ -239,6 +266,9 @@ def main() -> None:
         counts = out["meta"]["counts"]
         print(f"[{city.key}] gebaut: {counts}")
         print(f"  -> {target.relative_to(DATA_DIR.parent)} ({target.stat().st_size // 1024} KiB)")
+
+    if not args.skip_textures:
+        build_textures()
 
 
 if __name__ == "__main__":

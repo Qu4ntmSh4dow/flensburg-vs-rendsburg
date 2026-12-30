@@ -578,6 +578,23 @@
             if (this.makeRockcafeSprite)      this.makeRockcafeSprite();
             if (this.makeBahnhofSprite)       this.makeBahnhofSprite();
             if (this.makeGleisSprite)         this.makeGleisSprite();
+
+            // 256x256-Noise-Varianten aus pipeline/textures.py: Perlin +
+            // Voronoi + Pflicht-5-Nuancen (Hi/Mid/Sh/AO/Var) + gelbe
+            // Loewenzahn-Pixel im Gras. Sind sie da, nutzt CityScene sie
+            // statt der 64x64-Runtime-Noise-Kacheln; sonst bleibt der
+            // alte Fallback aktiv.
+            this.load.setPath('data/textures');
+            this.load.image('tex_asphalt_main',     'asphalt_main.png');
+            this.load.image('tex_asphalt_patched',  'asphalt_patched.png');
+            this.load.image('tex_asphalt_worn',     'asphalt_worn.png');
+            this.load.image('tex_pflaster_altstadt','pflaster_altstadt.png');
+            this.load.image('tex_pflaster_grau',    'pflaster_grau.png');
+            this.load.image('tex_pflaster_rot',     'pflaster_rot.png');
+            this.load.image('tex_gras_park',        'gras_park.png');
+            this.load.image('tex_gras_trocken',     'gras_trocken.png');
+            this.load.image('tex_gras_wild',        'gras_wild.png');
+            this.load.setPath('');
         }
 
         // Kleine Helfer fuer die Noise-Kacheln. Die Paletten mit den 5
@@ -3877,10 +3894,13 @@
                     parkHasMask = true;
                 }
             });
-            // Park-Overlay: bevorzugt die stadtspezifische Gras-Kachel (5 Nuancen
-            // aus pal.grasHi/.grasSh/.grasAO/.grasVar), Fallback auf Default.
-            const parkGrasName = this.textures.exists('noise_gras_' + city.name)
-                ? 'noise_gras_' + city.name : 'noise_gras';
+            // Park-Overlay: bevorzugt die 256x256-Python-Kachel (gras_park aus
+            // pipeline/textures.py, Perlin + Loewenzahn-Pixel). Fallback auf die
+            // stadtspezifische Runtime-Kachel aus BootScene, dann auf Default.
+            const parkGrasName = this.textures.exists('tex_gras_park')
+                ? 'tex_gras_park'
+                : (this.textures.exists('noise_gras_' + city.name)
+                    ? 'noise_gras_' + city.name : 'noise_gras');
             if (parkHasMask && this.textures.exists(parkGrasName)) {
                 const wsize = worldSize(city);
                 const grasTile = this.add.tileSprite(
@@ -4106,18 +4126,26 @@
             // (gelbe Mittellinie, weisse Seitenlinie, Zebrastreifen) weiter
             // sichtbar sind.
             const wsize2 = worldSize(city);
-            if (asphaltHasMask && this.textures.exists('noise_asphalt')) {
+            // Bevorzugt die 256x256-Python-Variante (asphalt_main / pflaster_altstadt
+            // aus pipeline/textures.py, Perlin + Voronoi + Fugenraster + Pflicht-5-
+            // Nuancen Hi/Mid/Sh/AO/Var + Risse/Oel). Sichtbar reicher als die
+            // 64x64-Runtime-Kachel. Fallback auf noise_asphalt / noise_pflaster.
+            const asphaltTexName = this.textures.exists('tex_asphalt_main')
+                ? 'tex_asphalt_main' : 'noise_asphalt';
+            const pflasterTexName = this.textures.exists('tex_pflaster_altstadt')
+                ? 'tex_pflaster_altstadt' : 'noise_pflaster';
+            if (asphaltHasMask && this.textures.exists(asphaltTexName)) {
                 const asphaltTile = this.add.tileSprite(
-                    0, 0, wsize2.worldWidth, wsize2.worldHeight, 'noise_asphalt'
+                    0, 0, wsize2.worldWidth, wsize2.worldHeight, asphaltTexName
                 ).setOrigin(0, 0).setDepth(6).setAlpha(0.55);
                 asphaltTile.setMask(asphaltMaskGfx.createGeometryMask());
                 this.asphaltTile = asphaltTile;
             } else {
                 asphaltMaskGfx.destroy();
             }
-            if (pflasterHasMask && this.textures.exists('noise_pflaster')) {
+            if (pflasterHasMask && this.textures.exists(pflasterTexName)) {
                 const pflasterTile = this.add.tileSprite(
-                    0, 0, wsize2.worldWidth, wsize2.worldHeight, 'noise_pflaster'
+                    0, 0, wsize2.worldWidth, wsize2.worldHeight, pflasterTexName
                 ).setOrigin(0, 0).setDepth(7).setAlpha(0.65);
                 pflasterTile.setMask(pflasterMaskGfx.createGeometryMask());
                 this.pflasterTile = pflasterTile;
