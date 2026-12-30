@@ -40,8 +40,8 @@ Wenn's wie **Pennergame in Flensburg** aussieht, richtig. Wenn's wie Google Maps
 Alles hier verändert das Spielbild binnen weniger Builds und ist handwerklich klein geschnitten.
 
 ### Pennergame-Umbau (oberste Priorität – muss morgen früh sichtbar sein)
-- [ ] **Palette-Umbau**: Flensburg-/Rendsburg-Grundtöne auf Pennergame-Warmbraun, Ocker, Dreckgrau, Senfgelb umstellen. Keine knalligen Farben als Grundton mehr – nur Akzente (Weinrot für Kneipen, Senfgelb für Markisen, Türkis-Kalt nur für Kanal und Nacht)
-- [ ] **Isometrische Verstärkung**: Side-Walls der Gebäude 1,4× höher, Dach-Offset nach oben-links verstärken (dramatischerer 2.5D-Look)
+- [x] **Palette-Umbau**: Flensburg-/Rendsburg-Grundtöne auf Pennergame-Warmbraun, Ocker, Dreckgrau, Senfgelb umstellen. Keine knalligen Farben als Grundton mehr – nur Akzente (Weinrot für Kneipen, Senfgelb für Markisen, Türkis-Kalt nur für Kanal und Nacht) (2026-12-30, Grundtöne bereits in ef02b57; jetzt Pennergame-Akzente kneipe/markise/graffiti/pilsener je 5 Nuancen Hi/Mid/Sh/AO/Var: kneipe 0xe25028/0xc03018/0x8a2010/0x4a0e08/0xa82418, markise 0xd09c40/0x9c7020/0x6a4810/0x382408/0xb07820, graffiti 0x90e078/0x58c050/0x3a8028/0x184a20/0xc06040, pilsener 0x4a3024/0x2a1814/0x180c08/0x080402/0xe8b840)
+- [x] **Isometrische Verstärkung**: Side-Walls der Gebäude 1,4× höher, Dach-Offset nach oben-links verstärken (dramatischerer 2.5D-Look) (2026-12-30, vh von min(16, levels*2.5) auf min(22, levels*3.5) = 1,4× — SUN_OFFSET_X von -0.35 auf -0.5 und SUN_OFFSET_Y von -1.0 auf -1.3 für dramatischere Nord-West-Verschiebung des Dachs)
 - [ ] **Flensburger-Pilsener-Bügelverschluss-Flaschen** als Boden-Props an Mülltonnen, Bänken, Hauseingängen (Pfandflaschen-Stapel, ca. 10 pro Standort)
 - [x] **Mülltonnen** grau/grün mit Deckel (12×14 Pixel, 5 Grauton-Nuancen, dreckige Stellen, Rost), an jeder dritten Hausecke (2026-12-30, grau Hi 0x4c5250/Mid 0x343a38/Sh 0x24282a/AO 0x12161a/Rost 0x6a2a18, gruen Hi 0x56783a/Mid 0x3a5230/Sh 0x253418/AO 0x101a08; 3822 Tonnen, jede 21. gruen, Pfandstapel alle 15)
 - [ ] **Schmiedeeiserne Berlin-Laternen** statt der aktuellen Lampen (hoher Pfosten, bogenförmig, Globe-Schirm) – bestehendes `makeLampSprite` upgraden
@@ -75,7 +75,7 @@ Alles hier verändert das Spielbild binnen weniger Builds und ist handwerklich k
 - [x] Palette Flensburg: Highlight-Rot-Dach + Shadow-Rot-Dach + AO-Rot-Dach als eigene Hex-Konstanten (nicht on-the-fly berechnet) (2026-12-30 12:08, foerde-krieg-stdl-1200, 39f4ca7)
 - [ ] Palette Rendsburg: Fachwerkbalken-Braun vs. Putz-Ocker als Paar-Hex ausarbeiten (Giebel-Lesbarkeit)
 - [ ] Rasen-Grün in **5 Nuancen** auslagern (nicht nur `ground` und `park`), für zufällige Grastuffs
-- [ ] Wasser-Blau in **5 Nuancen** inkl. Schaumweiß und Ufer-AO
+- [x] Wasser-Blau in **5 Nuancen** inkl. Schaumweiß und Ufer-AO (2026-12-30, Flensburg Förde waterHi 0x3a7098 / Mid 0x204868 / Sh 0x12304a / AO 0x061828 / Foam 0xa8c8d8; Rendsburg Kanal waterHi 0x2a68a4 / Mid 0x14407a / Sh 0x0a2a56 / AO 0x04142c / Foam 0xa0bcd4; 4 px breiter AO-Rand, Sh-Grundfläche, 1 px Foam-Schaumlinie an jeder Uferkante, Hi als dünner Glanzstreifen auf großen Flächen; waterway mit AO-Spur + Sh-Mitte + Hi-Glanz + Foam-Rand)
 - [ ] Asphalt-Schwarzton + 3 Grau-Flecken für Perlin-Noise-Unterlage
 - [ ] Nachtpalette als eigene Objekte: Fensterlicht warmweiß 0xffd080, Laterne kalt 0x8ac0ff, Neon-Akzente Magenta/Türkis
 

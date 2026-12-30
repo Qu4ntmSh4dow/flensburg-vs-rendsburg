@@ -1826,11 +1826,14 @@
                 this.railLayer.strokePath();
             });
 
-            // Pseudo-3D-Gebaeude im GTA-2-Stil: Side-Walls + versetztes Dach
+            // Pseudo-3D-Gebaeude im Pennergame-Stil: Side-Walls + versetztes Dach.
             // Sonne scheint von Suedosten (unten/rechts) -> Dach wird nach
-            // Nordwesten versetzt (oben/links), Suedost-Wand sichtbar
-            const SUN_OFFSET_X = -0.35;  // Nach links versetzen
-            const SUN_OFFSET_Y = -1.0;   // Nach oben versetzen (laenger als x)
+            // Nordwesten versetzt (oben/links), Suedost-Wand sichtbar.
+            // AGENDA "Isometrische Verstaerkung": Dach-Offset dramatischer, vorher
+            // -0.35 / -1.0 (fast Top-Down). Jetzt -0.5 / -1.3 fuer sichtbarere
+            // Side-Walls und tieferes 2.5D-Gefuehl aus 30-Grad-Pseudoperspektive.
+            const SUN_OFFSET_X = -0.5;   // Dach weiter nach West (war -0.35)
+            const SUN_OFFSET_Y = -1.3;   // Dach weiter nach Nord (war -1.0)
 
             // 1) Schatten (am Boden, nach Suedosten)
             buildings.forEach(w => {
@@ -1858,7 +1861,10 @@
                 if (!levels || isNaN(levels)) {
                     levels = Math.max(2, Math.min(5, Math.floor(Math.sqrt(bw * bh) / 18) + 2));
                 }
-                const vh = Math.min(16, levels * 2.5);  // Visuelle Hoehe in Pixeln
+                // AGENDA "Isometrische Verstaerkung": Side-Walls 1,4x hoeher (vorher
+                // min(16, levels*2.5)), damit die Pseudo-3D-Fassaden nicht mehr als
+                // flache Balken wirken. Deckel bei 22 Pixel halt Reihenhaeuser in Form.
+                const vh = Math.min(22, levels * 3.5);
                 const dx3d = SUN_OFFSET_X * vh;
                 const dy3d = SUN_OFFSET_Y * vh;
 
