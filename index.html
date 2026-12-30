@@ -5245,6 +5245,550 @@
             col2.body.setSize(towW + 4, 10);
         }
 
+        drawHafenspitze(cx, cy) {
+            // Leuchtfeuer Flensburger Hafenspitze: rot-weiss gestreifter
+            // Backstein-Leuchtturm mit Kupfer-Laterne und nachts rotierendem
+            // Lichtkegel. Sprite in 2.5D-Perspektive wie die anderen Landmarks.
+            const g = this.buildingLayer;
+
+            // --- 5-NUANCEN-PALETTEN (eigene Hex-Konstanten) ---
+            // Signalrot (Grundton 0xd43828) in Hi/Mid/Sh/AO/Var
+            const redHi    = 0xfa4a30;   // Grundton +15% V, +5% S
+            const redMid   = 0xd43828;   // Mid
+            const redSh    = 0xae2a1e;   // Grundton -15% V
+            const redAO    = 0x5e100a;   // Grundton -30% V, -10% S (fast schwarzer Kanten-Pixel)
+            const redVar   = 0xc63846;   // +Hue-Shift fuer Rost-Flecken
+            // Signalweiss (Grundton 0xe4e4d8) in 5 Nuancen
+            const whiteHi  = 0xfafaf0;
+            const whiteMid = 0xe4e4d8;
+            const whiteSh  = 0xb6b6aa;
+            const whiteAO  = 0x7a7a6e;
+            const whiteVar = 0xdcd4b8;   // leicht vergilbt (verwittert)
+            // Kupferpatina Laternendach (Grundton 0x3a8a68) in 5 Nuancen
+            const copHi    = 0x66b494;
+            const copMid   = 0x3a8a68;
+            const copSh    = 0x1e4e34;
+            const copAO    = 0x0c2818;
+            const copVar   = 0x4ea080;   // bluestich fuer Patina-Fleck
+            // Laternenhaus-Fenster (gelb-amber)
+            const lampAmber = 0xffe060;
+            const lampGlow  = 0xfff0a0;
+            // Sockelstein (Granit)
+            const stoneMid  = 0x5a5850;
+            const stoneDark = 0x2a281e;
+
+            // Grundriss-Sockel 20x16, Turm darueber
+            const w = 20, d = 16;
+            const halfW = w / 2, halfD = d / 2;
+            const x0 = cx - halfW, y0 = cy - halfD;
+            const x1 = cx + halfW, y1 = cy + halfD;
+
+            // 1) Bodenschatten
+            g.fillStyle(0x000000, 0.55);
+            g.fillRect(x0 + 2, y0 + 3, w + 2, d + 2);
+
+            // 2) Granit-Sockel (visuelle Hoehe 6)
+            const sockVh = 6;
+            const sockDx = -0.35 * sockVh;
+            const sockDy = -1.0 * sockVh;
+            // Suedwand Sockel
+            g.fillStyle(stoneMid, 1);
+            g.beginPath();
+            g.moveTo(x0, y1);
+            g.lineTo(x1, y1);
+            g.lineTo(x1 + sockDx, y1 + sockDy);
+            g.lineTo(x0 + sockDx, y1 + sockDy);
+            g.closePath();
+            g.fillPath();
+            // Ostwand Sockel (schattig)
+            g.fillStyle(stoneDark, 1);
+            g.beginPath();
+            g.moveTo(x1, y0);
+            g.lineTo(x1, y1);
+            g.lineTo(x1 + sockDx, y1 + sockDy);
+            g.lineTo(x1 + sockDx, y0 + sockDy);
+            g.closePath();
+            g.fillPath();
+            // Sockel-Dach (Deckplatte)
+            g.fillStyle(this.varyColor(stoneMid, 15), 1);
+            g.fillRect(x0 + sockDx, y0 + sockDy, w, d);
+            g.lineStyle(0.6, stoneDark, 1);
+            g.strokeRect(x0 + sockDx, y0 + sockDy, w, d);
+
+            // 3) Konischer Turmschaft: 4 Bandringe (unten Rot, dann Weiss, Rot, Weiss)
+            // Gesamthoehe 48, Verjuengung von 16 (unten) auf 11 (oben)
+            const towerBaseY  = y1 + sockDy;         // Sitzt auf Sockel-Dach
+            const towerTopY   = towerBaseY - 48;
+            const towerBaseW  = 16;
+            const towerTopW   = 11;
+            const bandCount   = 4;                    // 4 Streifen
+            const bandH       = (towerBaseY - towerTopY) / bandCount;
+            // Perspektive: Nord-Versatz wie Sockel
+            const towerShiftX = -0.08 * 48;           // leichter Versatz nach Westen
+            for (let b = 0; b < bandCount; b++) {
+                const yTop = towerBaseY - (b + 1) * bandH;
+                const yBot = towerBaseY - b * bandH;
+                const tTop = (b + 1) / bandCount;     // 0..1 (nach oben)
+                const tBot = b / bandCount;
+                const wTop = towerBaseW - (towerBaseW - towerTopW) * tTop;
+                const wBot = towerBaseW - (towerBaseW - towerTopW) * tBot;
+                const xShiftTop = towerShiftX * tTop;
+                const xShiftBot = towerShiftX * tBot;
+                // Streifen: ungerade = Rot, gerade = Weiss (von unten nach oben R/W/R/W)
+                const isRed = (b % 2 === 0);
+                const midCol = isRed ? redMid  : whiteMid;
+                const hiCol  = isRed ? redHi   : whiteHi;
+                const shCol  = isRed ? redSh   : whiteSh;
+                const aoCol  = isRed ? redAO   : whiteAO;
+                const varCol = isRed ? redVar  : whiteVar;
+                // Suedflaeche (voll sichtbar) als Trapez - Mid
+                g.fillStyle(midCol, 1);
+                g.beginPath();
+                g.moveTo(cx - wBot / 2 + xShiftBot, yBot);
+                g.lineTo(cx + wBot / 2 + xShiftBot, yBot);
+                g.lineTo(cx + wTop / 2 + xShiftTop, yTop);
+                g.lineTo(cx - wTop / 2 + xShiftTop, yTop);
+                g.closePath();
+                g.fillPath();
+                // Highlight-Streifen links oben (Sonnenseite)
+                g.fillStyle(hiCol, 0.75);
+                g.beginPath();
+                g.moveTo(cx - wBot / 2 + xShiftBot, yBot);
+                g.lineTo(cx - wBot / 2 + xShiftBot + 2.5, yBot);
+                g.lineTo(cx - wTop / 2 + xShiftTop + 2.2, yTop);
+                g.lineTo(cx - wTop / 2 + xShiftTop, yTop);
+                g.closePath();
+                g.fillPath();
+                // Schattenseite rechts (Shadow)
+                g.fillStyle(shCol, 0.85);
+                g.beginPath();
+                g.moveTo(cx + wBot / 2 - 2.5 + xShiftBot, yBot);
+                g.lineTo(cx + wBot / 2 + xShiftBot, yBot);
+                g.lineTo(cx + wTop / 2 + xShiftTop, yTop);
+                g.lineTo(cx + wTop / 2 - 2.2 + xShiftTop, yTop);
+                g.closePath();
+                g.fillPath();
+                // AO-Kante rechts aussen (fast schwarz)
+                g.lineStyle(0.7, aoCol, 1);
+                g.lineBetween(cx + wBot / 2 + xShiftBot, yBot, cx + wTop / 2 + xShiftTop, yTop);
+                // Variation: zwei kleine verwitterte Flecken (Hue-shift)
+                const spotYa = yBot - bandH * 0.3;
+                const spotYb = yBot - bandH * 0.7;
+                g.fillStyle(varCol, 0.65);
+                g.fillRect(cx - wBot * 0.25, spotYa, 1.2, 0.8);
+                g.fillRect(cx + wBot * 0.1, spotYb, 0.9, 0.7);
+                // Band-Trennlinie oben (dunkel)
+                g.lineStyle(0.6, aoCol, 1);
+                g.lineBetween(cx - wTop / 2 + xShiftTop, yTop, cx + wTop / 2 + xShiftTop, yTop);
+            }
+
+            // 4) Tuer am Fuss (dunkel, mit rotem Rahmen)
+            const doorW = 4, doorH = 6;
+            const doorCX = cx + towerShiftX * 0.05;
+            g.fillStyle(0x1a0804, 1);
+            g.fillRect(doorCX - doorW / 2, towerBaseY - doorH, doorW, doorH);
+            g.lineStyle(0.6, redSh, 1);
+            g.strokeRect(doorCX - doorW / 2, towerBaseY - doorH, doorW, doorH);
+            // Klinke-Punkt
+            g.fillStyle(lampAmber, 0.9);
+            g.fillRect(doorCX + doorW / 2 - 1.3, towerBaseY - doorH / 2, 0.7, 0.7);
+
+            // 5) Laternengang (Umlauf-Balkon unter der Laterne): Kupfer-Gelaenderring
+            const galleryY = towerTopY;
+            const galleryW = towerTopW + 4;
+            g.fillStyle(copSh, 1);
+            g.fillRect(cx - galleryW / 2 + towerShiftX, galleryY - 2, galleryW, 2);
+            g.fillStyle(copMid, 1);
+            g.fillRect(cx - galleryW / 2 + towerShiftX, galleryY - 3.5, galleryW, 1.5);
+            g.fillStyle(copHi, 0.9);
+            g.fillRect(cx - galleryW / 2 + towerShiftX + 0.5, galleryY - 3.5, galleryW - 1, 0.5);
+            // Gelaender-Pfosten
+            g.lineStyle(0.5, copAO, 1);
+            for (let p = 0; p <= 6; p++) {
+                const px = cx - galleryW / 2 + (galleryW * p / 6) + towerShiftX;
+                g.lineBetween(px, galleryY - 5, px, galleryY - 2);
+            }
+            // Gelaender-Variation (Patina-Fleck)
+            g.fillStyle(copVar, 0.6);
+            g.fillRect(cx - galleryW / 2 + towerShiftX + 2, galleryY - 2.5, 1.8, 0.8);
+
+            // 6) Laternenhaus: Glasraum mit amber Fenster
+            const lampW = towerTopW - 2;
+            const lampH = 9;
+            const lampX0 = cx - lampW / 2 + towerShiftX;
+            const lampY0 = galleryY - 5 - lampH;
+            // Rahmen
+            g.fillStyle(copSh, 1);
+            g.fillRect(lampX0, lampY0, lampW, lampH);
+            // Glas (amber) innen
+            g.fillStyle(lampAmber, 0.95);
+            g.fillRect(lampX0 + 1, lampY0 + 1, lampW - 2, lampH - 2);
+            // Helle Glanzkante oben links
+            g.fillStyle(lampGlow, 0.8);
+            g.fillRect(lampX0 + 1, lampY0 + 1, lampW - 3, 1.2);
+            // Sprossen (3 vertikal)
+            g.lineStyle(0.6, copAO, 1);
+            for (let s = 1; s < 3; s++) {
+                const sx = lampX0 + lampW * s / 3;
+                g.lineBetween(sx, lampY0 + 1, sx, lampY0 + lampH - 1);
+            }
+            // Horizontale Mittelstrebe
+            g.lineBetween(lampX0 + 1, lampY0 + lampH / 2, lampX0 + lampW - 1, lampY0 + lampH / 2);
+
+            // 7) Kupfer-Kuppeldach mit 5-Nuancen-Schattierung
+            const domeW = lampW + 2;
+            const domeH = 7;
+            const domeBaseY = lampY0;
+            const domeTopX = cx + towerShiftX;
+            const domeTopY = domeBaseY - domeH;
+            // Shadow-Haelfte (Osten) - dunkelster Ton
+            g.fillStyle(copSh, 1);
+            g.beginPath();
+            g.moveTo(cx - domeW / 2 + towerShiftX, domeBaseY);
+            g.lineTo(cx + domeW / 2 + towerShiftX, domeBaseY);
+            g.lineTo(domeTopX, domeTopY);
+            g.closePath();
+            g.fillPath();
+            // Mid-Vorderseite (Westen leicht ueberschneidend)
+            g.fillStyle(copMid, 1);
+            g.beginPath();
+            g.moveTo(cx - domeW / 2 + towerShiftX, domeBaseY);
+            g.lineTo(cx + 1 + towerShiftX, domeBaseY);
+            g.lineTo(domeTopX - 0.3, domeTopY);
+            g.closePath();
+            g.fillPath();
+            // Highlight-Kante Sued-West
+            g.lineStyle(1, copHi, 0.9);
+            g.lineBetween(cx - domeW / 2 + towerShiftX, domeBaseY, domeTopX, domeTopY);
+            // AO ganz unten
+            g.lineStyle(0.6, copAO, 1);
+            g.lineBetween(cx - domeW / 2 + towerShiftX, domeBaseY, cx + domeW / 2 + towerShiftX, domeBaseY);
+            // Patina-Fleck (Var)
+            g.fillStyle(copVar, 0.6);
+            g.fillRect(cx - 1 + towerShiftX, domeBaseY - domeH * 0.4, 1.4, 0.9);
+
+            // 8) Spitze mit Kugel und Antenne
+            g.fillStyle(copAO, 1);
+            g.fillRect(domeTopX - 0.5, domeTopY - 4, 1, 4);         // Mast
+            g.fillStyle(copHi, 1);
+            g.fillCircle(domeTopX, domeTopY - 4.5, 1.3);            // Kugel
+            g.fillStyle(copMid, 1);
+            g.fillCircle(domeTopX - 0.3, domeTopY - 4.5, 0.7);      // Schatten-Innen
+
+            // 9) Grundriss
+            g.lineStyle(1, stoneDark, 1);
+            g.strokeRect(x0, y0, w, d);
+
+            // 10) Lichtkegel: separater Graphics-Layer fuer rotierbare Updates.
+            // Wird in update() mit nightFactor als Alpha und rotierendem Winkel
+            // neu gezeichnet. Nur ein Kegel pro Scene.
+            if (!this.hafenspitzeBeam) {
+                this.hafenspitzeBeam = this.add.graphics();
+                this.hafenspitzeBeam.setDepth(70);
+                this.hafenspitzeBeam.lampX = domeTopX;
+                this.hafenspitzeBeam.lampY = (lampY0 + galleryY - 2) / 2;  // Mitte Laternenhaus
+                this.hafenspitzeBeam.angle0 = 0;
+            }
+
+            // 11) Kollider: Sockel (fest, rund-approximiert als Rechteck)
+            const col = this.add.rectangle(cx, cy, w, d);
+            col.setVisible(false);
+            this.buildingColliders.add(col);
+            col.body.setSize(w, d);
+        }
+
+        drawDeutschesHaus(cx, cy) {
+            // Deutsches Haus Flensburg: klassizistischer Portikus mit sechs
+            // ionischen Saeulen, Dreiecksgiebel (Tympanon), breite Eingangs-
+            // treppe und Walmdach dahinter. Sandstein-Beige in 5 Nuancen.
+            const g = this.buildingLayer;
+
+            // --- 5-NUANCEN-PALETTEN ---
+            // Sandstein-Beige (Grundton 0xcbb888) in Hi/Mid/Sh/AO/Var
+            const beigeHi  = 0xe8d09a;   // +15% V, +5% S
+            const beigeMid = 0xcbb888;
+            const beigeSh  = 0x9c8a60;   // -15% V
+            const beigeAO  = 0x5a4a2e;   // -30% V, -10% S
+            const beigeVar = 0xc4ae7c;   // Hue-Shift leicht roetlich
+            // Ochsenblut-Rot Dach (Grundton 0x7a2a1a) in 5 Nuancen
+            const roofHi   = 0xa64028;
+            const roofMid  = 0x7a2a1a;
+            const roofSh   = 0x4c1a0c;
+            const roofAO   = 0x280c06;
+            const roofVar  = 0x7a3824;   // etwas brauner fuer verwitterte Ziegel
+            // Treppenstein (hell, poliert)
+            const stepHi   = 0xf2e8d0;
+            const stepMid  = 0xd4c8a8;
+            const stepSh   = 0x9a8c6c;
+            const stepAO   = 0x5a4e34;
+            const stepVar  = 0xcfc2a0;
+            // Dunkle Fenster-Flaeche
+            const winDark   = 0x1a1612;
+            const winAmber  = 0xffd060;
+            const doorBrown = 0x3a1a08;
+
+            // Grundriss (breit E-W, flach N-S, Portikus zeigt nach Sueden)
+            const w = 58, d = 30;
+            const halfW = w / 2, halfD = d / 2;
+            const x0 = cx - halfW, y0 = cy - halfD;
+            const x1 = cx + halfW, y1 = cy + halfD;
+            const vh = 22;                     // Visuelle Mauerhoehe
+            const dx = -0.35 * vh;
+            const dy = -1.0 * vh;
+
+            // 1) Bodenschatten
+            g.fillStyle(0x000000, 0.5);
+            g.fillRect(x0 + 3, y0 + 4, w + 1, d + 1);
+
+            // 2) Hauptgebaeude-Suedwand (Sandstein-Mid)
+            g.fillStyle(beigeMid, 1);
+            g.beginPath();
+            g.moveTo(x0, y1);
+            g.lineTo(x1, y1);
+            g.lineTo(x1 + dx, y1 + dy);
+            g.lineTo(x0 + dx, y1 + dy);
+            g.closePath();
+            g.fillPath();
+            // Quaderstein-Lagen horizontal
+            g.lineStyle(0.5, beigeAO, 0.55);
+            for (let f = 0.08; f < 1.0; f += 0.1) {
+                const yf = y1 + dy * f;
+                g.lineBetween(x0 + dx * f, yf, x1 + dx * f, yf);
+            }
+            // Vertikale Stossfugen (versetzt)
+            g.lineStyle(0.4, beigeAO, 0.45);
+            for (let f = 0.08; f < 1.0; f += 0.1) {
+                const isOdd = Math.floor(f * 10) % 2;
+                const xStart = x0 + (isOdd ? 5 : 10);
+                for (let xf = xStart; xf < x1 - 2; xf += 10) {
+                    const perspY = y1 + dy * f;
+                    const perspShift = dx * f;
+                    g.lineBetween(xf + perspShift, perspY, xf + perspShift, perspY + dy * 0.1);
+                }
+            }
+            // Highlight-Streifen links (Sonnenseite)
+            g.fillStyle(beigeHi, 0.4);
+            g.beginPath();
+            g.moveTo(x0, y1);
+            g.lineTo(x0 + 3, y1);
+            g.lineTo(x0 + dx + 3, y1 + dy);
+            g.lineTo(x0 + dx, y1 + dy);
+            g.closePath();
+            g.fillPath();
+
+            // 3) Ostwand (schattig - Shadow-Ton)
+            g.fillStyle(beigeSh, 1);
+            g.beginPath();
+            g.moveTo(x1, y0);
+            g.lineTo(x1, y1);
+            g.lineTo(x1 + dx, y1 + dy);
+            g.lineTo(x1 + dx, y0 + dy);
+            g.closePath();
+            g.fillPath();
+            // AO-Kante an der Hauskante hinten
+            g.lineStyle(1, beigeAO, 1);
+            g.lineBetween(x1, y1, x1 + dx, y1 + dy);
+            // Variation (Fleck)
+            g.fillStyle(beigeVar, 0.5);
+            g.fillRect(x1 + dx * 0.4 + 2, y1 + dy * 0.35, 2.5, 1.2);
+
+            // 4) Walmdach dahinter (Mid-Flaeche sichtbar)
+            g.fillStyle(roofMid, 1);
+            g.fillRect(x0 + dx, y0 + dy, w, d);
+            // Firstlinie heller
+            g.fillStyle(roofHi, 0.6);
+            g.fillRect(x0 + dx + w / 2 - 1, y0 + dy + 2, 2, d - 4);
+            // Shadow-Kante
+            g.lineStyle(1, roofSh, 1);
+            g.strokeRect(x0 + dx, y0 + dy, w, d);
+            // Dachziegel-Linien (Shindel)
+            g.lineStyle(0.4, roofSh, 0.65);
+            for (let yy = y0 + dy + 2; yy < y0 + dy + d - 1; yy += 2) {
+                g.lineBetween(x0 + dx + 1, yy, x1 + dx - 1, yy);
+            }
+            // AO am Dachfuss
+            g.lineStyle(0.6, roofAO, 1);
+            g.lineBetween(x0 + dx, y0 + dy + d, x1 + dx, y0 + dy + d);
+            // Variation (verwitterte Ziegel-Flecken)
+            g.fillStyle(roofVar, 0.5);
+            g.fillRect(x0 + dx + 8, y0 + dy + 6, 3, 2);
+            g.fillRect(x0 + dx + w - 15, y0 + dy + 10, 4, 2);
+
+            // 5) Portikus: 6 ionische Saeulen vor der Suedfassade
+            // Saeulen stehen auf der Treppe und tragen das Tympanon
+            const colN = 6;
+            const portH = 26;                        // Saeulenhoehe
+            const portTopY = y1 - portH;             // Oberkante Saeulen
+            const portBaseY = y1 + 3;                // Untere Basis-Platte (reicht ueber Fassade)
+            const colR = 1.4;                        // Halbe Saeulenbreite
+            const sideMargin = 4;
+            const colSpacing = (w - 2 * sideMargin) / (colN - 1);
+            // Basis-Platte unter den Saeulen (dritte Stufe)
+            g.fillStyle(stepMid, 1);
+            g.fillRect(x0 + 2, portBaseY - 1, w - 4, 2);
+            g.fillStyle(stepHi, 0.7);
+            g.fillRect(x0 + 2, portBaseY - 1, w - 4, 0.6);
+            g.fillStyle(stepSh, 0.6);
+            g.fillRect(x0 + 2, portBaseY + 0.4, w - 4, 0.6);
+
+            // Alle Saeulen durchlaufen
+            for (let i = 0; i < colN; i++) {
+                const ccx = x0 + sideMargin + i * colSpacing;
+                // Schaft (Mid, mit Flueting-Linien)
+                g.fillStyle(beigeMid, 1);
+                g.fillRect(ccx - colR, portTopY + 2, colR * 2, portH - 4);
+                // Highlight-Linie links (Sonne)
+                g.fillStyle(beigeHi, 0.85);
+                g.fillRect(ccx - colR, portTopY + 2, 0.5, portH - 4);
+                // Shadow-Linie rechts
+                g.fillStyle(beigeSh, 0.9);
+                g.fillRect(ccx + colR - 0.6, portTopY + 2, 0.6, portH - 4);
+                // AO-Kante ganz rechts
+                g.fillStyle(beigeAO, 0.9);
+                g.fillRect(ccx + colR - 0.2, portTopY + 2, 0.2, portH - 4);
+                // Variation: zarte Flueting-Linien
+                g.fillStyle(beigeVar, 0.4);
+                g.fillRect(ccx - 0.3, portTopY + 4, 0.2, portH - 8);
+                g.fillRect(ccx + 0.3, portTopY + 5, 0.2, portH - 9);
+                // Ionisches Kapitell (Volutenpaar - 3x1 breiter als Schaft)
+                g.fillStyle(beigeHi, 1);
+                g.fillRect(ccx - colR - 0.8, portTopY, (colR + 0.8) * 2, 2);
+                g.fillStyle(beigeSh, 1);
+                g.fillRect(ccx - colR - 0.8, portTopY + 1.3, (colR + 0.8) * 2, 0.7);
+                // Volutenpunkte (2 kleine dunkle Kreise)
+                g.fillStyle(beigeAO, 1);
+                g.fillRect(ccx - colR - 0.3, portTopY + 0.6, 0.4, 0.4);
+                g.fillRect(ccx + colR - 0.1, portTopY + 0.6, 0.4, 0.4);
+                // Basis (Plinthe + Torus)
+                g.fillStyle(beigeSh, 1);
+                g.fillRect(ccx - colR - 0.5, portTopY + portH - 2, (colR + 0.5) * 2, 2);
+                g.fillStyle(beigeMid, 1);
+                g.fillRect(ccx - colR - 0.3, portTopY + portH - 1.8, (colR + 0.3) * 2, 0.8);
+                g.fillStyle(beigeHi, 0.7);
+                g.fillRect(ccx - colR - 0.3, portTopY + portH - 1.8, (colR + 0.3) * 2, 0.3);
+            }
+
+            // 6) Architrav (horizontaler Balken ueber Saeulen)
+            const archY = portTopY - 3;
+            g.fillStyle(beigeMid, 1);
+            g.fillRect(x0 + 2, archY, w - 4, 3);
+            g.fillStyle(beigeHi, 0.8);
+            g.fillRect(x0 + 2, archY, w - 4, 0.7);
+            g.fillStyle(beigeSh, 0.9);
+            g.fillRect(x0 + 2, archY + 2.3, w - 4, 0.7);
+            // AO unter Architrav (schattet Saeulenkoepfe)
+            g.lineStyle(0.5, beigeAO, 1);
+            g.lineBetween(x0 + 2, archY + 3, x1 - 2, archY + 3);
+
+            // 7) Dreiecksgiebel (Tympanon) oben
+            const tympBaseY = archY;
+            const tympApexX = cx;
+            const tympApexY = tympBaseY - 11;
+            // Sandstein-Mid-Flaeche
+            g.fillStyle(beigeMid, 1);
+            g.beginPath();
+            g.moveTo(x0 + 3, tympBaseY);
+            g.lineTo(x1 - 3, tympBaseY);
+            g.lineTo(tympApexX, tympApexY);
+            g.closePath();
+            g.fillPath();
+            // Highlight-Kante linke Dachflaeche (Sonne)
+            g.lineStyle(1, beigeHi, 0.9);
+            g.lineBetween(x0 + 3, tympBaseY, tympApexX, tympApexY);
+            // Shadow-Kante rechte Dachflaeche
+            g.lineStyle(1, beigeSh, 1);
+            g.lineBetween(x1 - 3, tympBaseY, tympApexX, tympApexY);
+            // AO entlang Basis
+            g.lineStyle(0.6, beigeAO, 0.9);
+            g.lineBetween(x0 + 3, tympBaseY, x1 - 3, tympBaseY);
+            // Rot-Ziegel-Kante oben am Giebel (Ortgang)
+            g.lineStyle(1, roofMid, 1);
+            g.lineBetween(x0 + 3, tympBaseY, tympApexX, tympApexY);
+            // Variation: Giebel-Medaillon in der Mitte (Akroter-Punkt)
+            g.fillStyle(beigeAO, 0.85);
+            g.fillCircle(tympApexX, tympBaseY - 5, 1.3);
+            g.fillStyle(beigeVar, 0.9);
+            g.fillCircle(tympApexX, tympBaseY - 5, 0.7);
+
+            // 8) Eingangstreppe (3 Stufen) unter dem Portikus
+            const stepsN = 3;
+            for (let s = 0; s < stepsN; s++) {
+                const sy = y1 + 3 + s * 1.2;
+                const sw = w - 4 - s * 2;
+                const sx = cx - sw / 2;
+                // Mid
+                g.fillStyle(stepMid, 1);
+                g.fillRect(sx, sy, sw, 1.2);
+                // Hi-Oberkante (Lichtkante)
+                g.fillStyle(stepHi, 0.85);
+                g.fillRect(sx, sy, sw, 0.4);
+                // Shadow-Kante vorne
+                g.fillStyle(stepSh, 0.85);
+                g.fillRect(sx, sy + 0.8, sw, 0.4);
+                // AO ganz vorne
+                g.lineStyle(0.3, stepAO, 1);
+                g.lineBetween(sx, sy + 1.2, sx + sw, sy + 1.2);
+                // Variation Fleck
+                g.fillStyle(stepVar, 0.5);
+                g.fillRect(sx + sw * 0.3, sy + 0.3, 1.2, 0.5);
+            }
+
+            // 9) Grosse Rechteck-Fenster zwischen den Saeulen (an der Fassade dahinter)
+            // Die Fassade liegt hinter den Saeulen - Fenster sind dunkel mit Amber-Schein
+            const winY = portTopY + 5;
+            const winH = 12;
+            for (let i = 0; i < colN - 1; i++) {
+                const wcx = x0 + sideMargin + (i + 0.5) * colSpacing;
+                const wW = colSpacing - 4;
+                if (wW < 2) continue;
+                // Mittleres Feld: Tuere
+                if (i === Math.floor((colN - 1) / 2)) {
+                    // Dunkelbraune Flueegel-Tuere
+                    g.fillStyle(doorBrown, 1);
+                    g.fillRect(wcx - wW / 2, portTopY + 4, wW, portH - 5);
+                    // Tuer-Rahmen (Hi links, Sh rechts)
+                    g.fillStyle(beigeHi, 0.6);
+                    g.fillRect(wcx - wW / 2 - 0.4, portTopY + 4, 0.4, portH - 5);
+                    g.fillStyle(beigeSh, 0.8);
+                    g.fillRect(wcx + wW / 2, portTopY + 4, 0.4, portH - 5);
+                    // Tuerfuellung (Felder)
+                    g.lineStyle(0.3, 0x1a0804, 1);
+                    g.strokeRect(wcx - wW / 2 + 0.8, portTopY + 6, wW - 1.6, 4);
+                    g.strokeRect(wcx - wW / 2 + 0.8, portTopY + 12, wW - 1.6, 4);
+                    // Goldene Klinke
+                    g.fillStyle(0xf0c040, 1);
+                    g.fillRect(wcx + wW / 2 - 1.3, portTopY + 10, 0.6, 0.6);
+                } else {
+                    // Fenster: dunkler Hintergrund, Amber-Innenschein, Rahmen aus Beige-Sh
+                    g.fillStyle(winDark, 1);
+                    g.fillRect(wcx - wW / 2, winY, wW, winH);
+                    // Amber-Schein (angedeutetes Licht hinter Fenster)
+                    g.fillStyle(winAmber, 0.25);
+                    g.fillRect(wcx - wW / 2 + 0.5, winY + 0.5, wW - 1, winH - 1);
+                    // Sprossen (Kreuz)
+                    g.lineStyle(0.5, beigeSh, 1);
+                    g.lineBetween(wcx, winY, wcx, winY + winH);
+                    g.lineBetween(wcx - wW / 2, winY + winH / 2, wcx + wW / 2, winY + winH / 2);
+                    // Rahmen
+                    g.lineStyle(0.5, beigeAO, 1);
+                    g.strokeRect(wcx - wW / 2, winY, wW, winH);
+                    // Fensterbank (Hi-Kante)
+                    g.fillStyle(beigeHi, 0.9);
+                    g.fillRect(wcx - wW / 2 - 0.3, winY + winH, wW + 0.6, 0.5);
+                }
+            }
+
+            // 10) Grundriss
+            g.lineStyle(1, beigeAO, 1);
+            g.strokeRect(x0, y0, w, d);
+
+            // 11) Kollider
+            const col = this.add.rectangle(cx, cy, w, d);
+            col.setVisible(false);
+            this.buildingColliders.add(col);
+            col.body.setSize(w, d);
+        }
+
         varyColor(base, amount) {
             const c = Phaser.Display.Color.IntegerToColor(base);
             const r = Phaser.Math.Clamp(c.red + amount, 0, 255);
@@ -6134,6 +6678,48 @@
             this.updateDayNight(delta);
             // Water Cooldown
             if (this.waterCooldown > 0) this.waterCooldown -= delta/16;
+
+            // Hafenspitze-Leuchtfeuer: rotierender Lichtkegel (6 s Umdrehung)
+            // nur sichtbar waehrend Daemmerung/Nacht.
+            if (this.hafenspitzeBeam) {
+                const b = this.hafenspitzeBeam;
+                b.clear();
+                const nf = this.nightFactor || 0;
+                if (nf > 0.08) {
+                    const ang = ((time || 0) * 0.001) * (Math.PI * 2 / 6);  // 6 s pro Umdrehung
+                    const len = 110;
+                    const half = Math.PI / 14;    // schmaler Kegel
+                    const ax = b.lampX, ay = b.lampY;
+                    const x1 = ax + Math.cos(ang - half) * len;
+                    const y1 = ay + Math.sin(ang - half) * len;
+                    const x2 = ax + Math.cos(ang + half) * len;
+                    const y2 = ay + Math.sin(ang + half) * len;
+                    // Aeusseres Dreieck (schwach, warmes Weiss)
+                    b.fillStyle(0xfff4c0, 0.18 * nf);
+                    b.beginPath();
+                    b.moveTo(ax, ay);
+                    b.lineTo(x1, y1);
+                    b.lineTo(x2, y2);
+                    b.closePath();
+                    b.fillPath();
+                    // Inneres schmales Dreieck (heller Kern)
+                    const halfI = half * 0.35;
+                    const ix1 = ax + Math.cos(ang - halfI) * len * 0.9;
+                    const iy1 = ay + Math.sin(ang - halfI) * len * 0.9;
+                    const ix2 = ax + Math.cos(ang + halfI) * len * 0.9;
+                    const iy2 = ay + Math.sin(ang + halfI) * len * 0.9;
+                    b.fillStyle(0xffffff, 0.45 * nf);
+                    b.beginPath();
+                    b.moveTo(ax, ay);
+                    b.lineTo(ix1, iy1);
+                    b.lineTo(ix2, iy2);
+                    b.closePath();
+                    b.fillPath();
+                    // Rotes Positionslicht an der Laterne (konstant)
+                    b.fillStyle(0xff3020, 0.9 * Math.min(1, nf * 2));
+                    b.fillCircle(ax, ay, 1.6);
+                }
+            }
 
             const left  = this.cursors.left.isDown  || this.wasd.left.isDown;
             const right = this.cursors.right.isDown || this.wasd.right.isDown;
