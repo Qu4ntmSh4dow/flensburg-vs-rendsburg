@@ -9852,14 +9852,55 @@
                     fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
                 }).setOrigin(0.5).setDepth(96).setScale(1 / CAMERA_ZOOM);
 
-                // Baustellen-Bahnhof: Gleise horizontal hinter dem Gebaeude
-                if (poi.kind === 'bahnhof' && this.textures.exists('gleis')) {
-                    // 2 parallele Gleis-Reihen suedlich (Bahnsteig-Seite)
-                    for (let g = 0; g < 2; g++) {
-                        for (let gx = -4; gx <= 4; gx++) {
-                            const r = this.add.image(p.x + gx * 32, p.y + 10 + g * 14, 'gleis');
-                            r.setDepth(1);
-                            this.decorLayer.add(r);
+                // Bahnhof: Vorplatz (vor dem Gebaeude, Suedseite),
+                // dahinter 2 Bahnsteige mit je 2 Gleisen + 1 stehender Regio-Zug (4 Waggons)
+                // nur fuer Flensburg (city FL), Rendsburg behaelt alten Minimal-Setup.
+                if (poi.kind === 'bahnhof') {
+                    const isFL = (city && city.name === 'FLENSBURG');
+
+                    // === VORPLATZ (vor dem Gebaeude, Suedseite) ===
+                    if (this.textures.exists('bahnhof_vorplatz')) {
+                        for (let vx = -2; vx <= 2; vx++) {
+                            for (let vy = 1; vy <= 2; vy++) {
+                                const vp = this.add.image(p.x + vx * 32, p.y + vy * 24 + 4, 'bahnhof_vorplatz');
+                                vp.setDepth(2);
+                                this.decorLayer.add(vp);
+                            }
+                        }
+                    }
+
+                    // === BAHNSTEIGE NOERDLICH (hinter dem Gebaeude) ===
+                    // 2 Bahnsteige a 2 Gleise, je 4 Gleis-Tiles
+                    if (this.textures.exists('gleis') && this.textures.exists('bahnsteig')) {
+                        const trackRows = isFL ? 4 : 2;  // 2 Bahnsteige a 2 Gleise = 4 Reihen
+                        const platformSpacing = 14;
+                        for (let tr = 0; tr < trackRows; tr++) {
+                            const ty = p.y - 70 + tr * platformSpacing;
+                            // Gleis
+                            for (let gx = -4; gx <= 4; gx++) {
+                                const r = this.add.image(p.x + gx * 32, ty, 'gleis');
+                                r.setDepth(3);
+                                this.decorLayer.add(r);
+                            }
+                            // Bahnsteig alle 2 Gleise (zwischen Gleis 0+1 und Gleis 2+3)
+                            if (tr === 0 || tr === 2) {
+                                for (let bx = -4; bx <= 4; bx++) {
+                                    const bs = this.add.image(p.x + bx * 24, ty + 7, 'bahnsteig');
+                                    bs.setDepth(4);
+                                    this.decorLayer.add(bs);
+                                }
+                            }
+                        }
+
+                        // === STEHENDER REGIO-ZUG (4 Waggons a 20x10) auf Gleis 1 ===
+                        if (isFL && this.textures.exists('regiozug_waggon')) {
+                            const trainY = p.y - 70 + 0;  // auf erstem Gleis
+                            for (let w = 0; w < 4; w++) {
+                                const waggon = this.add.image(p.x - 40 + w * 22, trainY, 'regiozug_waggon');
+                                waggon.setDepth(5);
+                                waggon.setOrigin(0.5, 0.5);
+                                this.decorLayer.add(waggon);
+                            }
                         }
                     }
                 }
