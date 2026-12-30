@@ -1021,6 +1021,59 @@
                 }
             });
 
+            // ===========================================================
+            // Zebrastreifen an Kreuzungen (Tag 8 morgens)
+            // Idee: OSM teilt Ways an Kreuzungen; ein geteilter Node mit
+            // >= 3 Way-Referenzen ist ein echter Knotenpunkt. Fuer jede
+            // Zufahrt wird ein Zebrastreifen senkrecht zur Fahrtrichtung
+            // kurz vor dem Knoten gezeichnet. Nur auf drivable Strassen.
+            // ===========================================================
+            const drivableTypesForZebra = ['motorway','trunk','primary','secondary','tertiary','residential','unclassified'];
+            const nodeMap = new Map();
+            const nkey = (p) => p.lat.toFixed(5) + ',' + p.lon.toFixed(5);
+            highways.forEach(w => {
+                if (!drivableTypesForZebra.includes(w.tags.highway)) return;
+                if (!w.geometry || w.geometry.length < 2) return;
+                const rwidth = roadWidths[w.tags.highway] || 4;
+                w.geometry.forEach((p, idx) => {
+                    const key = nkey(p);
+                    if (!nodeMap.has(key)) nodeMap.set(key, []);
+                    nodeMap.get(key).push({ way: w, idx, rwidth });
+                });
+            });
+
+            nodeMap.forEach((refs) => {
+                // mind. 3 Zufahrten (echte Kreuzung oder T-Kreuzung mit Abzweig)
+                if (refs.length < 3) return;
+                const sample = refs[0];
+                const node = sample.way.geometry[sample.idx];
+                const center = latLonToXY(node.lat, node.lon, city);
+                const avgRwidth = refs.reduce((s, r) => s + r.rwidth, 0) / refs.length;
+                // nur Kreuzungen auf relevanten Strassen, kein Mini-Kreuzchen
+                if (avgRwidth < 7) return;
+                const back = Math.max(avgRwidth * 1.1, 8);
+                const seenDirs = [];
+                refs.forEach(r => {
+                    if (r.rwidth < 7) return;  // Mini-Zufahrt bekommt keinen Zebrastreifen
+                    const way = r.way;
+                    let neighbor = null;
+                    if (r.idx + 1 < way.geometry.length) neighbor = way.geometry[r.idx + 1];
+                    else if (r.idx > 0) neighbor = way.geometry[r.idx - 1];
+                    if (!neighbor) return;
+                    const n = latLonToXY(neighbor.lat, neighbor.lon, city);
+                    let dx = n.x - center.x, dy = n.y - center.y;
+                    const len = Math.hypot(dx, dy);
+                    if (len < 4) return;
+                    dx /= len; dy /= len;
+                    // Dubletten vermeiden (zwei Ways teilen dieselbe Richtung = selbe Strasse)
+                    if (seenDirs.some(d => d.x * dx + d.y * dy > 0.92)) return;
+                    seenDirs.push({ x: dx, y: dy });
+                    const cx = center.x + dx * back;
+                    const cy = center.y + dy * back;
+                    this.drawZebraCrossing(this.roadLayer, cx, cy, dx, dy, r.rwidth);
+                });
+            });
+
             // Fussgaengerzonen und Plaetze mit Kopfsteinpflaster-Dots
             highways.filter(w => ['pedestrian', 'footway'].includes(w.tags.highway)).forEach(w => {
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
@@ -3913,6 +3966,84 @@
                 gfx.beginPath();
                 gfx.moveTo(p1.x + darkNx * halfW, p1.y + darkNy * halfW);
                 gfx.lineTo(p2.x + darkNx * halfW, p2.y + darkNy * halfW);
+                gfx.strokePath();
+            }
+        }
+
+        // Zebrastreifen: dark frame + hellgrauer Versatz-Schatten + weisse
+        // Streifen. Mindestens drei Farbtoene (schwarzgrau, mittelgrau,
+        // weiss) damit die Flaeche nicht platt wirkt.
+        drawZebraCrossing(gfx, cx, cy, dirX, dirY, roadWidth) {
+            const perpX = -dirY, perpY = dirX;
+            const stripeLen = Math.max(5, roadWidth - 1.5);  // quer zur Fahrbahn
+            const stripeW = 1.3;                              // laengs zur Fahrbahn
+            const gap = 1.3;
+            const nStripes = 6;
+            const totalLen = nStripes * stripeW + (nStripes - 1) * gap;
+            const halfStripe = stripeLen / 2;
+            const frameHalf = totalLen / 2 + 0.7;
+            const toWorld = (lx, ly) => ({
+                x: cx + dirX * lx + perpX * ly,
+                y: cy + dirY * lx + perpY * ly
+            });
+            // 1) Dunkler Unterrahmen (versiegelter Asphalt)
+            gfx.fillStyle(0x121212, 0.9);
+            const bg = [
+                toWorld(-frameHalf, -halfStripe - 0.7),
+                toWorld( frameHalf, -halfStripe - 0.7),
+                toWorld( frameHalf,  halfStripe + 0.7),
+                toWorld(-frameHalf,  halfStripe + 0.7)
+            ];
+            gfx.beginPath();
+            gfx.moveTo(bg[0].x, bg[0].y);
+            bg.slice(1).forEach(p => gfx.lineTo(p.x, p.y));
+            gfx.closePath();
+            gfx.fillPath();
+
+            // 2) Hellgraue Schattenstreifen leicht nach SE versetzt (Tiefe)
+            for (let i = 0; i < nStripes; i++) {
+                const base = -totalLen / 2 + i * (stripeW + gap);
+                const shade = [
+                    toWorld(base + 0.3, -halfStripe + 0.4),
+                    toWorld(base + stripeW + 0.3, -halfStripe + 0.4),
+                    toWorld(base + stripeW + 0.3,  halfStripe + 0.4),
+                    toWorld(base + 0.3,  halfStripe + 0.4)
+                ];
+                gfx.fillStyle(0x6a6358, 0.9);
+                gfx.beginPath();
+                gfx.moveTo(shade[0].x, shade[0].y);
+                shade.slice(1).forEach(p => gfx.lineTo(p.x, p.y));
+                gfx.closePath();
+                gfx.fillPath();
+            }
+
+            // 3) Weisse Zebrastreifen
+            for (let i = 0; i < nStripes; i++) {
+                const base = -totalLen / 2 + i * (stripeW + gap);
+                const stripe = [
+                    toWorld(base, -halfStripe),
+                    toWorld(base + stripeW, -halfStripe),
+                    toWorld(base + stripeW,  halfStripe),
+                    toWorld(base,  halfStripe)
+                ];
+                gfx.fillStyle(0xf2efe4, 1);
+                gfx.beginPath();
+                gfx.moveTo(stripe[0].x, stripe[0].y);
+                stripe.slice(1).forEach(p => gfx.lineTo(p.x, p.y));
+                gfx.closePath();
+                gfx.fillPath();
+            }
+
+            // 4) Sonnenseite: duenner heller Highlight-Kamm auf NW-Rand
+            //    jedes Streifens fuer Pixel-Art-Volumen
+            for (let i = 0; i < nStripes; i++) {
+                const base = -totalLen / 2 + i * (stripeW + gap);
+                gfx.lineStyle(0.5, 0xffffff, 0.75);
+                const a = toWorld(base, -halfStripe);
+                const b = toWorld(base, halfStripe);
+                gfx.beginPath();
+                gfx.moveTo(a.x, a.y);
+                gfx.lineTo(b.x, b.y);
                 gfx.strokePath();
             }
         }
