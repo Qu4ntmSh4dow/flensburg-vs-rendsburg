@@ -5095,15 +5095,16 @@
                 const center = latLonToXY(node.lat, node.lon, city);
                 const avgRwidth = refs.reduce((s, r) => s + r.rwidth, 0) / refs.length;
                 // nur Kreuzungen auf relevanten Strassen, kein Mini-Kreuzchen
-                if (avgRwidth < 7) return;
-                const back = Math.max(avgRwidth * 1.1, 8);
+                // (Pennergame-Mass: residential ab 14, service=10)
+                if (avgRwidth < 14) return;
+                const back = Math.max(avgRwidth * 1.1, 10);
                 const seenDirs = [];
                 // Ampel-Phase pro Kreuzung stabil wuerfeln (Seed aus Node-Lage)
                 const nodeSeed = Math.floor(Math.abs(center.x) * 13 + Math.abs(center.y) * 29) & 0xff;
-                const isBigCrossing = avgRwidth >= 10;
+                const isBigCrossing = avgRwidth >= 20;
                 let ampelPlaceIdx = 0;  // bei jeder Zufahrt eine Ampel platzieren
                 refs.forEach(r => {
-                    if (r.rwidth < 7) return;  // Mini-Zufahrt bekommt keinen Zebrastreifen
+                    if (r.rwidth < 14) return;  // Mini-Zufahrt bekommt keinen Zebrastreifen
                     const way = r.way;
                     let neighbor = null;
                     if (r.idx + 1 < way.geometry.length) neighbor = way.geometry[r.idx + 1];
@@ -5122,18 +5123,18 @@
                     this.drawZebraCrossing(this.roadLayer, cx, cy, dx, dy, r.rwidth);
 
                     // Fahrradweg-Rot an der Zufahrt bei grossen Strassen
-                    // (ab rwidth >= 10). Beginnt am Zebra und laeuft in die
-                    // Zufahrt rein (dirX, dirY zeigt weg vom Knoten).
-                    if (r.rwidth >= 10) {
+                    // (ab rwidth >= 20, primary/secondary). Beginnt am Zebra
+                    // und laeuft in die Zufahrt rein (dirX, dirY zeigt weg vom Knoten).
+                    if (r.rwidth >= 20) {
                         this.drawBikeLaneAtIntersection(
                             this.roadLayer, cx, cy, dx, dy, r.rwidth
                         );
                     }
 
-                    // Ampel an grosse Kreuzungen (avgRwidth >= 10). Platzierung
+                    // Ampel an grosse Kreuzungen (avgRwidth >= 20). Platzierung
                     // kurz hinter dem Zebra auf der Rechts-aussen-Seite der
                     // Zufahrt, damit sie wie eine echte Ampelmast-Ampel wirkt.
-                    if (isBigCrossing && r.rwidth >= 9) {
+                    if (isBigCrossing && r.rwidth >= 18) {
                         const perpX = -dy, perpY = dx;
                         const sideOff = r.rwidth / 2 + 3;  // rechts aussen
                         const forwardOff = 2;
@@ -5180,7 +5181,7 @@
                 const type = w.tags.highway;
                 if (!['motorway','trunk','primary','secondary','tertiary','residential','unclassified'].includes(type)) return;
                 const width = roadWidths[type] || 4;
-                if (width < 6) return;  // zu schmale Strassen bekommen keinen Gully
+                if (width < 10) return;  // zu schmale Strassen bekommen keinen Gully (Service und groesser)
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
                 for (let i = 1; i < pts.length; i++) {
                     const dx = pts[i].x - pts[i-1].x;
@@ -9863,7 +9864,7 @@
                     }
                 }
                 // Nebenstrassen: Litfasssaeule auf Buergersteig alle paar Segmente
-                if (r.width <= 7 && countLit < maxLit && rand() < 0.35) {
+                if (r.width <= 14 && countLit < maxLit && rand() < 0.35) {
                     const idx = Math.min(n - 2, Math.max(0, Math.floor(rand() * (n - 1))));
                     const a = r.pts[idx], b = r.pts[idx + 1];
                     if (okPt(a) && okPt(b)) {
@@ -9882,7 +9883,7 @@
                     }
                 }
                 // Hauptstrassen: Vorfahrt-/Pfeilschilder an Enden (Zufahrten)
-                if (r.width >= 8 && countSchilder < maxSchilder) {
+                if (r.width >= 16 && countSchilder < maxSchilder) {
                     [0, n - 1].forEach(ei => {
                         if (rand() >= 0.55) return;
                         const a = r.pts[ei];
@@ -9902,7 +9903,7 @@
                     });
                 }
                 // Jede 5. Nebenstrasse bekommt eine Baken-Reihe (2 Stueck)
-                if (r.width <= 5 && countBaken < maxBaken && rand() < 0.08) {
+                if (r.width <= 10 && countBaken < maxBaken && rand() < 0.08) {
                     for (let i = 0; i < 2; i++) {
                         const idx = Math.min(n - 2, Math.max(0, Math.floor(rand() * (n - 1))));
                         const a = r.pts[idx], b = r.pts[idx + 1];
