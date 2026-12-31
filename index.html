@@ -4916,23 +4916,81 @@
             g.generateTexture('lamp', 18, 32);
             g.destroy();
 
-            // Lichtkegel um die Laterne: radialer Fake-Gradient aus 6 konzentrischen Kreisen.
-            // Groesse 96x96, wird nachts via Depth=201 UEBER dem Night-Overlay (Depth 200) gelegt
-            // und mit setAlpha gemaess nightFactor eingeblendet.
+            // Lichtkegel um die Laterne: radialer Fake-Gradient 96x96 mit
+            // Pflicht-5-Nuancen pro Lichtquelle (AGENDA WebGL/Shader/Post-FX).
+            // Reihenfolge von aussen nach innen:
+            //   1) Chromatic-Aberration-Fade   - 2 duenne R/B-Rand-Ringe
+            //   2) AO-Dunkelrand               - warmer Braun-Schatten aussen
+            //   3) Rand-Orange                 - Pennergame-Natrium-Orangeton
+            //   4) Mid-Gelb                    - kraeftiges Natrium-Gelb
+            //   5) Kern-Weiss                  - heisser weisser Kern + Hotspot
+            // Depth=201 UEBER dem Night-Overlay (200), Blend=ADD via spawn.
+            // Alphas moderat gehalten, damit 700+ Laternen mit Bloom nicht die
+            // Welt ueberstrahlen - der Bloom-PostFX hebt die Halos sowieso.
             const LC = 96;
             const lc = this.make.graphics({ x: 0, y: 0, add: false });
-            // Chromatic-Aberration-Rand (kaum sichtbar, aber da)
-            lc.fillStyle(0xff6020, 0.03); lc.fillCircle(LC/2, LC/2, 46);
-            lc.fillStyle(0x2050ff, 0.03); lc.fillCircle(LC/2, LC/2, 44);
-            // 5 Nuancen Kern -> Rand, Additiv-Look via warmem Gradient
-            lc.fillStyle(0xffd060, 0.10); lc.fillCircle(LC/2, LC/2, 42);
-            lc.fillStyle(0xffd060, 0.14); lc.fillCircle(LC/2, LC/2, 34);
-            lc.fillStyle(0xffe088, 0.20); lc.fillCircle(LC/2, LC/2, 26);
-            lc.fillStyle(0xfff0b0, 0.30); lc.fillCircle(LC/2, LC/2, 18);
-            lc.fillStyle(0xfff8d8, 0.44); lc.fillCircle(LC/2, LC/2, 11);
-            lc.fillStyle(0xffffff, 0.75); lc.fillCircle(LC/2, LC/2, 5);
+            // 1) Chromatic-Aberration-Fade (R/B seitlich 1 px verschoben)
+            lc.fillStyle(0xff4020, 0.03); lc.fillCircle(LC/2 - 1, LC/2, 46);
+            lc.fillStyle(0x2060ff, 0.03); lc.fillCircle(LC/2 + 1, LC/2, 44);
+            // 2) AO-Dunkelrand (nur ganz aussen, dreht das klinische Weiss warm)
+            lc.fillStyle(0x3a1a06, 0.08); lc.fillCircle(LC/2, LC/2, 42);
+            // 3) Rand-Orange (Pennergame-Natrium, 2 Staerken fuer Weichheit)
+            lc.fillStyle(0xd8601c, 0.09); lc.fillCircle(LC/2, LC/2, 36);
+            lc.fillStyle(0xe87820, 0.12); lc.fillCircle(LC/2, LC/2, 30);
+            // 4) Mid-Gelb (sattes Warm-Gelb, der eigentliche Lichtton)
+            lc.fillStyle(0xffd060, 0.16); lc.fillCircle(LC/2, LC/2, 24);
+            lc.fillStyle(0xffe088, 0.24); lc.fillCircle(LC/2, LC/2, 17);
+            // 5) Kern-Weiss (heisser Brennpunkt + leicht versetzter Hotspot)
+            lc.fillStyle(0xfff4d0, 0.38); lc.fillCircle(LC/2, LC/2, 11);
+            lc.fillStyle(0xffffff, 0.60); lc.fillCircle(LC/2, LC/2, 5);
+            lc.fillStyle(0xffffff, 0.85); lc.fillCircle(LC/2 - 1, LC/2 - 1, 2);
             lc.generateTexture('lampLight', LC, LC);
             lc.destroy();
+
+            // Auto-Scheinwerfer-Kegel (Dreieck) 28x18, Spitze an Fahrzeugnase,
+            // 5 Farbnuancen Pennergame-Warm (Kern-Weiss, Mid-Gelb, Rand-Orange,
+            // AO-Dunkelrand, Chromatic-Aberration-Fade). ADD-Blend, nur nachts
+            // sichtbar (Alpha ueber nightFactor in updateDayNight).
+            const CH_W = 28, CH_H = 18;
+            const ch = this.make.graphics({ x: 0, y: 0, add: false });
+            // Fuellung ueber vier gestaffelte Dreiecke mit sinkender Breite
+            // (statt echtem Gradient, den Phaser-Graphics nicht hat). Jede
+            // Schicht eine Nuance; Reihenfolge weit -> nah.
+            const triTowards = (color, alpha, spreadTip, spreadFar, len) => {
+                ch.fillStyle(color, alpha);
+                ch.beginPath();
+                ch.moveTo(0, CH_H / 2 - spreadTip);
+                ch.lineTo(0, CH_H / 2 + spreadTip);
+                ch.lineTo(len, CH_H / 2 + spreadFar);
+                ch.lineTo(len, CH_H / 2 - spreadFar);
+                ch.closePath();
+                ch.fillPath();
+            };
+            // 1) Chromatic-Aberration-Fade: R leicht oben, B leicht unten
+            ch.fillStyle(0xff3010, 0.08);
+            ch.beginPath();
+            ch.moveTo(0, CH_H/2 - 1); ch.lineTo(0, CH_H/2 + 0);
+            ch.lineTo(CH_W, CH_H/2 + 8); ch.lineTo(CH_W, CH_H/2 - 10);
+            ch.closePath(); ch.fillPath();
+            ch.fillStyle(0x2050ff, 0.08);
+            ch.beginPath();
+            ch.moveTo(0, CH_H/2 + 1); ch.lineTo(0, CH_H/2 + 2);
+            ch.lineTo(CH_W, CH_H/2 + 10); ch.lineTo(CH_W, CH_H/2 - 8);
+            ch.closePath(); ch.fillPath();
+            // 2) AO-Dunkelrand (warm-dunkel)
+            triTowards(0x3a1808, 0.20, 1.5, 9.0, CH_W);
+            // 3) Rand-Orange
+            triTowards(0xd86020, 0.22, 1.2, 7.5, CH_W);
+            triTowards(0xf0882a, 0.30, 1.0, 6.0, CH_W);
+            // 4) Mid-Gelb
+            triTowards(0xffc048, 0.42, 0.8, 4.5, CH_W);
+            triTowards(0xffe088, 0.55, 0.6, 3.2, CH_W);
+            // 5) Kern-Weiss (heisser Lichtpunkt vorne an der Scheinwerfer-Linse)
+            triTowards(0xfff4c8, 0.75, 0.5, 2.0, CH_W * 0.75);
+            ch.fillStyle(0xffffff, 0.95);
+            ch.fillRect(0, CH_H / 2 - 1, 2, 2);
+            ch.generateTexture('carHeadlight', CH_W, CH_H);
+            ch.destroy();
         }
 
         // Slot20: Rauch-Partikel-Textur fuer Schornsteine.
@@ -7052,6 +7110,11 @@
             // Fahrende Autos auf Strassen (GTA-Style, 5 Lackfarben x 4 Richtungen
             // aus VEHICLE_PALETTES + Spezialvarianten Polizei/Taxi/LKW).
             this.cars = [];
+            // Scheinwerfer-Dreiecke der Fahrzeuge (ADD-Blend, nachts sichtbar).
+            // Je Auto ein `carHeadlight`-Sprite in Fahrtrichtung versetzt.
+            // Wird in updateDayNight ueber Alpha ein-/ausgeblendet und
+            // in updateCar ueber Rotation plus Offset mitgefuehrt.
+            this.carHeadlights = [];
             const drivable = highways.filter(w => ['primary','secondary','tertiary','residential','unclassified','service'].includes(w.tags.highway));
             // Pool mit Gewichten: Zivilfahrzeuge haeufig, Spezial selten
             const CAR_POOL = [
@@ -7088,6 +7151,20 @@
                 car.isPolice = carKey === 'polizei';
                 this.cars.push(car);
                 this.decorLayer.add(car);
+                // Scheinwerfer-Kegel vorn (east = nach rechts zeigend, wie Textur).
+                // ADD-Blending macht ihn additiv heller; Alpha ist tagsueber 0
+                // und steigt mit nightFactor in updateDayNight. Groessen-Offset
+                // (16, 0) in east-Richtung wird in updateCar pro Richtung gedreht.
+                const hl = this.add.image(car.x, car.y, 'carHeadlight');
+                hl.setDepth(201);
+                hl.setBlendMode(Phaser.BlendModes.ADD);
+                hl.setAlpha(0);
+                hl.setOrigin(0, 0.5);              // Spitze = Anker (Fahrzeugnase)
+                hl.ownerCar = car;
+                hl.offsetFromCar = 12;             // Pixel vor der Fahrzeugnase
+                car.headlight = hl;
+                this.carHeadlights.push(hl);
+                this.decorLayer.add(hl);
                 return car;
             };
             const carTargetCount = Math.min(150, this.drivableRoads.length);
@@ -7396,10 +7473,14 @@
             this.overlayLayer.setScrollFactor(1);
             // Initial direkt zeichnen
             this.updateDayNight(0);
-            // Bloom-PostFX (fuer leuchtende Fenster, Laternen, Neon ab naechsten Builds).
-            // Minimap-Kamera bleibt ohne Bloom -> ignore clamp.
+            // Bloom-PostFX: dezentes Pennergame-Nachtleuchten. Warmer, aber
+            // neutraler Elfenbein-Ton (0xfff0c8), blurStrength 0.7, steps 4,
+            // Grund-Strength 0.9. Die eigentliche Nacht-Haertung kommt aus
+            // updateDayNight (nightFactor * 0.55). Ziel: klar sichtbare, aber
+            // nicht blendende Halos um Fenster/Laternen/Scheinwerfer.
+            // addBloom(color, offsetX, offsetY, blurStrength, strength, steps)
             try {
-                const bloom = this.cameras.main.postFX.addBloom(0xffffff, 1, 1, 0.9, 1.1);
+                const bloom = this.cameras.main.postFX.addBloom(0xfff0c8, 1, 1, 0.7, 0.9, 4);
                 this.bloomFX = bloom;
             } catch (e) {
                 this.bloomFX = null;
@@ -7508,9 +7589,12 @@
             // isNight: ab ca. Sonnenuntergang bis vor Dawn
             this.isNight = (t >= 0.78 || t < 0.28);
 
-            // Bloom nachts spuerbar stronger, tagsueber auf 0 (kein Glow bei hellem Licht).
+            // Bloom nachts spuerbar (sichtbarer Halo um Fenster,
+            // Laternen-Kegel und Scheinwerfer-Dreiecke), tagsueber auf 0.06
+            // damit Laternen-Spots mittags nicht aufglimmen. Max ca. 0.61 bei
+            // Mitternacht - mehr frisst die Welt unter dem Spieler weg.
             if (this.bloomFX) {
-                this.bloomFX.strength = 0.1 + this.nightFactor * 1.3;
+                this.bloomFX.strength = 0.06 + this.nightFactor * 0.55;
             }
             // Vignette nachts klaustrophobisch (0.85), tagsueber dezent (0.35).
             // Radius enger ziehen (0.75 -> 0.55) macht den Rand frueher dunkel.
@@ -7535,10 +7619,25 @@
                     this.colorMatrixFX.brightness(1.00);
                 }
             }
-            // ChromaticAberration: nachts auf 1.4, tagsueber 0.15. Macht die
-            // leuchtenden Fenster/Laternen weicher und die Neonschilder ranzig.
+            // ChromaticAberration: nachts bis 1.3 (R/G/B-Shift ~1-2 Pixel am
+            // Bildrand), tagsueber 0.12. Macht Neon-Schilder und Lichtkegel
+            // ranzig-Pennergame. Der Shader setzt den Offset radial
+            // (dist * 2 am Rand), zentrumsnah bleibt der Shift winzig.
             if (this.chromaticFX) {
-                this.chromaticFX._strength = 0.15 + this.nightFactor * 1.25;
+                this.chromaticFX._strength = 0.12 + this.nightFactor * 1.15;
+            }
+            // Scheinwerfer-Dreiecke: nur nachts sichtbar. Die Autos selbst
+            // bleiben unveraendert, nur der ADD-Blend-Kegel haengt am Alpha
+            // von nightFactor und einem Mini-Flacker (2 % Amplitude). Faktor
+            // 0.45 verhindert, dass der Bloom die Spur des Autos ueberstrahlt.
+            if (this.carHeadlights && this.carHeadlights.length) {
+                const hlBase = Math.min(1, this.nightFactor * 1.15) * 0.45;
+                const flickerT = (this.dayTimeMs / 220);
+                for (let i = 0; i < this.carHeadlights.length; i++) {
+                    const h = this.carHeadlights[i];
+                    const fl = 0.98 + 0.02 * Math.sin(flickerT + i * 0.41);
+                    h.setAlpha(hlBase * fl);
+                }
             }
             // Atmosphaeren-Partikel: Nebel bei nightFactor > 0.25 (Daemmerung
             // bis Mitternacht) und vor Dawn; Staub tagsueber bei nightFactor < 0.35.
@@ -12970,6 +13069,21 @@
                 car.setTexture('veh_' + car.vehKey + '_' + dir);
             }
             car.setRotation(0);
+
+            // Scheinwerfer-Kegel: Position vor der Fahrzeugnase, Rotation
+            // entsprechend Fahrtrichtung (east = 0, south = pi/2, west = pi,
+            // north = -pi/2). ADD-Blend-Dreieck sitzt immer in Bewegungsvektor.
+            if (car.headlight) {
+                const off = car.headlight.offsetFromCar || 12;
+                let hx = car.x, hy = car.y, rot = 0;
+                if      (dir === 'east')  { hx += off;      hy += 0;        rot = 0; }
+                else if (dir === 'west')  { hx -= off;      hy += 0;        rot = Math.PI; }
+                else if (dir === 'south') { hx += 0;        hy += off;      rot = Math.PI / 2; }
+                else                      { hx += 0;        hy -= off;      rot = -Math.PI / 2; }
+                car.headlight.x = hx;
+                car.headlight.y = hy;
+                car.headlight.setRotation(rot);
+            }
         }
 
         doAttack() {

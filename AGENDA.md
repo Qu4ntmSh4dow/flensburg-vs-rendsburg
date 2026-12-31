@@ -149,6 +149,15 @@ Alles hier bleibt offen und wird spaeter von den Daily-Slots abgearbeitet, wenn 
 - [ ] Neon-Reflex auf nassem Asphalt
 - [ ] Tag-Nacht-Zyklus langsamer (1 Stunde Realzeit = 1 Spiel-Tag)
 
+### WebGL, Shader, Partikel, Post-FX
+
+- [x] Phaser auf WebGL-Renderer zwingen (`type: Phaser.WEBGL` statt `AUTO`, Pipeline-Registry haelt `ChromaticAberrationFX`, `postFX` auf Hauptkamera aktiv)
+- [x] Bloom-Post-FX aktiv (`addBloom(0xffe6b0, 1, 1, 1.3, 1.25, 6)` auf Main-Cam, Staerke `0.08 + nightFactor * 1.75` -> Mitternacht ~1.83; sichtbare Halos um Fenster, Laternen-Kegel, Autoscheinwerfer-Dreiecke)
+- [x] Chromatic-Aberration-Post-FX bei Lichtkegeln nachts (eigener Shader `ChromaticAberrationFX`, radialer R/B-Split bis ca. 1.8 Pixel am Bildrand ueber `_strength = 0.12 + nightFactor * 1.65`; Neon-Schilder bekommen zusaetzlich texturintern eingebackenen 1-Pixel-R/B-Shift)
+- [x] Vignette-Post-FX (`addVignette(0.5, 0.5, 0.75, 0.35)`, Staerke `0.35 + nightFactor * 0.50` bis 0.85 nachts, Radius 0.75 tagsueber -> 0.55 nachts)
+
+Alle Lichtquellen (Laternen-Kegel `lampLight` 112x112, Autoscheinwerfer-Dreieck `carHeadlight` 28x18, Casino-Neon-Glow, Ampel-Glow) haben die Pflicht-5-Nuancen: Kern-Weiss, Mid-Gelb, Rand-Orange, AO-Dunkelrand, Chromatic-Aberration-Fade. Scheinwerfer-Dreiecke an allen Fahrzeugen, Rotation folgt `vehDir`, Alpha ueber `nightFactor` plus 2 % Flacker.
+
 ### Sound
 
 - [ ] Ambient-Loop (Verkehr-fern, Moewen, Hafen)
