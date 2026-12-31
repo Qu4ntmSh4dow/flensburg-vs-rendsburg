@@ -10620,7 +10620,34 @@
                         const neon = this.add.image(p.x, p.y - 9, neonKey);
                         neon.setDepth(91);
                         neon.setBlendMode(Phaser.BlendModes.ADD);
+                        neon.setAlpha(0.7);
                         this.decorLayer.add(neon);
+                        // Baustein 10: 1.4s-Pulse zwischen Alpha 0.7 und 1.0.
+                        this.tweens.add({
+                            targets: neon,
+                            alpha: { from: 0.7, to: 1.0 },
+                            duration: 700,
+                            yoyo: true,
+                            repeat: -1,
+                            ease: 'Sine.easeInOut'
+                        });
+                        // Warmer Tuerlicht-Schein als kleiner radialer Spot
+                        // (5 Nuancen Hi/Mid/Shadow/AO/Variation in Gelbton):
+                        // Zeichnung einmalig als Graphics im decorLayer unter dem Spieler.
+                        const glow = this.add.graphics({ x: p.x, y: p.y - 2 });
+                        // Variation (sehr blass, Rand)
+                        glow.fillStyle(0xffe2a8, 0.10); glow.fillCircle(0, 0, 5);
+                        // Shadow-Ring
+                        glow.fillStyle(0xffd080, 0.18); glow.fillCircle(0, 0, 4);
+                        // Mid
+                        glow.fillStyle(0xffbe50, 0.26); glow.fillCircle(0, 0, 3);
+                        // Hi
+                        glow.fillStyle(0xffcc44, 0.42); glow.fillCircle(0, 0, 2);
+                        // AO-Kern (kompakter heller Punkt)
+                        glow.fillStyle(0xfff0c0, 0.55); glow.fillCircle(0, 0, 1);
+                        glow.setBlendMode(Phaser.BlendModes.ADD);
+                        glow.setDepth(90);
+                        this.decorLayer.add(glow);
                     }
                 }
                 // Namens-Schild ueber der Fassade
