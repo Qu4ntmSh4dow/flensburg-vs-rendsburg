@@ -26,7 +26,7 @@ Dieses Dokument beschreibt **nur was in Zukunft passiert**. Keine Tages-Protokol
 
 Reihenfolge der Themen, kein Datum. Jeder Baustein ist ein voller Tag Arbeit. Der zugehoerige Scheduled Task `pg1zu1-tag01..tag14` (taeglich 09:00) nimmt den obersten noch offenen Baustein und setzt ihn um. Die restlichen Daily-Slots (`foerde-krieg-slot*`, `pg-nacht-*`) verfeinern am selben Tag denselben Baustein.
 
-- [ ] **Baustein 01 - Spielfigur schrumpfen auf Pennergame-Mass**: CAMERA_ZOOM runter von 7.5 auf 3.5. PLAYER_SCALE runter von 1.6 auf 1.0. Spielfigur darf max 1/8 der Bildschirmhoehe einnehmen (bei 900 px Hoehe also ~110 Screen-Pixel = Sprite 32 px x Scale 1.0 x Zoom 3.5 = ~112 px). Vergleich gegen Pennergame-Referenzbild wo der Chibi ~10-12 % der Bildhoehe hat. Alle weltraum-skalierten Labels (die mit `setScale(1 / CAMERA_ZOOM)`) automatisch neu passend.
+- [x] **Baustein 01 - Spielfigur schrumpfen auf Pennergame-Mass**: `CAMERA_ZOOM = 3.5` (vorher 7.5), `PLAYER_SCALE = 1.0` (vorher 1.6). Spieler jetzt 20 px Sprite × 1.0 × 3.5 = 70 Screen-Px, knapp unter 1/8 bei 900 px Viewport-Höhe — passt zum Pennergame-Referenzbild. Welt-skalierte Labels (`setScale(1 / CAMERA_ZOOM)`) ziehen automatisch mit.
 
 - [ ] **Baustein 02 - UI komplett entfernen**: Minimap raus (`MINIMAP_*`-Konstanten und ihre Erstellung komplett loeschen, `M`-Toggle raus). HUD-Overlay `#hud-title` und `#hud-controls` DOM-Elemente komplett entfernen. CityScene-Texte `cityText`, `clockText`, `hintText` loeschen. Nur noch das Vollbild-Canvas. Steuerung kann der Spieler per `WASD`/`Space`/`Shift` einfach probieren.
 

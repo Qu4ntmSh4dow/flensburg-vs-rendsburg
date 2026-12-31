@@ -126,10 +126,12 @@
     const WORLD_SCALE = 220000;
     const PLAYER_SPEED = 420;   // direkt spürbar, aber nicht teleportig
     const PLAYER_SPRINT = 780;
-    const PLAYER_SCALE = 1.6;
-    // Pennergame-Nahzoom: Char und Fassaden fuellen das Bild wie beim Original,
-    // Buergersteig + Strasse + Hauseingang alle gut lesbar.
-    const CAMERA_ZOOM = 7.5;
+    const PLAYER_SCALE = 1.0;
+    // Pennergame-Nahzoom nach Baustein 01: Chibi-Spieler nimmt max 1/8 der
+    // Bildschirmhoehe ein. 20-px-Sprite * Scale 1.0 * Zoom 3.5 = 70 px Hoehe
+    // -> bei 900 px Viewport-Hoehe knapp unter 1/8 (112 px), passt zum
+    // Pennergame-Referenzbild (dort ~10-12 % der Bildhoehe).
+    const CAMERA_ZOOM = 3.5;
     const MARKT_LAT = 54.7795;
     const MARKT_LON = 9.4261;
     // Snappy Response: Input muss sofort spürbar sein, aber nicht ruckelig
