@@ -4901,10 +4901,14 @@
             }
 
             // Strassen (GTA-Style: dunkler Asphalt, gestrichelte Mittellinie)
+            // Pennergame-Mass (AGENDA Baustein 03): breitere Fahrbahnen, damit
+            // bei CAMERA_ZOOM=3.5 (Baustein 01) Fahrzeuge und Figur sichtbar
+            // auf der Strasse Platz haben. primary/secondary=22, tertiary=18,
+            // residential=14, service=10. Buergersteig daneben jeweils +12.
             const roadWidths = {
-                motorway: 14, trunk: 12, primary: 11, secondary: 10,
-                tertiary: 9, residential: 7, unclassified: 7,
-                service: 4, pedestrian: 5, footway: 2, path: 2, cycleway: 3
+                motorway: 26, trunk: 24, primary: 22, secondary: 22,
+                tertiary: 18, residential: 14, unclassified: 14,
+                service: 10, pedestrian: 8, footway: 4, path: 4, cycleway: 6
             };
 
             // Fahrbare Strassen fuer Auto-Spawn merken
@@ -4922,7 +4926,7 @@
                 const type = w.tags.highway;
                 const width = roadWidths[type] || 4;
                 const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
-                const isMajor = width >= 8;
+                const isMajor = width >= 16;
                 const isDrivable = ['motorway','trunk','primary','secondary','tertiary','residential','unclassified','service'].includes(type);
                 if (isDrivable) this.drivableRoads.push({ pts, type, width });
 
@@ -4938,11 +4942,11 @@
                 this.roadLayer.strokePath();
 
                 // PENNERGAME-BUERGERSTEIG: breiter heller Plattenstreifen links und rechts
-                // der Fahrbahn. Wird ab width >= 5 gezeichnet (Fahrstrassen) damit
-                // Gehwege wie im Pennergame-Screenshot sichtbar sind. Doppelte Breite
-                // der Fahrbahn = Buergersteig links+rechts gleich dick wie Spur.
-                if (isDrivable && width >= 5) {
-                    const sidewalkWidth = width + 10;
+                // der Fahrbahn. Wird ab width >= 10 gezeichnet (Service-Strasse und
+                // groesser, Baustein 03) damit Gehwege wie im Pennergame-Screenshot
+                // sichtbar sind. sidewalkWidth = width + 12 (AGENDA Baustein 03).
+                if (isDrivable && width >= 10) {
+                    const sidewalkWidth = width + 12;
                     // Dunkle Bordstein-Grundkante (Fuss)
                     this.roadLayer.lineStyle(sidewalkWidth + 2, 0x1a1612, 1);
                     this.strokePolyline(this.roadLayer, pts);
@@ -4980,15 +4984,15 @@
                 this.strokePolyline(this.roadLayer, pts);
 
                 // V5: Fahrbahnmarkierungen offensiver.
-                // Doppel-Mittellinie bei grossen Strassen (width>=11), sonst
-                // einfache Mittellinie ab width>=8 (statt 9) mit hoeherer Alpha.
-                if (width >= 11) {
-                    this.drawDoubleDashedLine(this.roadLayer, pts, 1, 0xf0d040, 0.85, 8, 6, 1.5);
-                } else if (width >= 8) {
+                // Pennergame-Mass (Baustein 03): Doppel-Mittellinie auf primary/
+                // secondary (>=22), einfache gelbe Mittellinie auf tertiary (>=18),
+                // weisse Seitenlinien ab residential (>=14).
+                if (width >= 20) {
+                    this.drawDoubleDashedLine(this.roadLayer, pts, 1, 0xf0d040, 0.85, 8, 6, 2.5);
+                } else if (width >= 16) {
                     this.drawDashedLine(this.roadLayer, pts, 1, 0xf0d040, 0.85, 8, 6);
                 }
-                // Weisse Seitenlinien schon ab width>=7 (statt 10), alpha 0.5 (statt 0.3)
-                if (width >= 7) {
+                if (width >= 12) {
                     this.drawDashedLine(this.roadLayer, pts, 1, 0xd8d8d8, 0.5, 12, 4);
                 }
 
@@ -4996,7 +5000,7 @@
                 // Strassen (width >= 7), Pflaster-Noise auf Fuss-/Fussgaenger-
                 // Wegen. Die Linien werden hier als weisse Striche in die
                 // Alphamaske gezeichnet und der TileSprite spaeter maskiert.
-                if (width >= 7 && pts.length >= 2) {
+                if (width >= 10 && pts.length >= 2) {
                     asphaltMaskGfx.lineStyle(width, 0xffffff, 1);
                     asphaltMaskGfx.beginPath();
                     asphaltMaskGfx.moveTo(pts[0].x, pts[0].y);
@@ -5468,6 +5472,79 @@
                         }
                     }
 
+                    // Pennergame-Graffiti-Tag auf 20 % der Waende: Spray-
+                    // Buchstaben in 3 Farbvarianten (gruen 0x58c050, pink
+                    // 0xd040a0, senfgelb 0xd8a830), seedet pro buildingId,
+                    // platziert mittig-Hoehe auf der zur Kamera zeigenden Wand.
+                    // Groesse 8x6 bis 16x10 Welt-Pixel. 1-Pixel-Schatten unter
+                    // jedem Buchstaben + 1-3 Spray-Drips darunter.
+                    if (wallLenPx >= 10 && wallHPx >= 7) {
+                        const grafHash = ((idx * 2654435761) ^ (i * 374761393)) >>> 0;
+                        if ((grafHash % 100) < 20) {
+                            const GRAF_COLORS = [0x58c050, 0xd040a0, 0xd8a830];
+                            const grafCol = GRAF_COLORS[grafHash % 3];
+                            const grafShade = this.varyColor(grafCol, -42);
+                            // Breite 8-16, Hoehe 6-10, skaliert an Wandgroesse.
+                            const grafW = Math.min(wallLenPx * 0.55, 8 + ((grafHash >> 3) % 9));
+                            const grafH = Math.min(wallHPx * 0.5,   6 + ((grafHash >> 7) % 5));
+                            // Mittig-Hoehe, mittig-Breite auf der Wand.
+                            const grafCx = p1.x + edx * 0.5 + dx3d * 0.5;
+                            const grafCy = p1.y + edy * 0.5 + dy3d * 0.5;
+                            const letterW = (grafW - 2) / 3;
+                            const letterH = grafH;
+                            const lx0 = grafCx - grafW * 0.5;
+                            const ly0 = grafCy - grafH * 0.5;
+                            const TAG_PATTERNS = [
+                                // Buchstabe 1: klobiges "F"
+                                [[0, 0, 0.3, 1], [0, 0, 1, 0.3], [0, 0.4, 0.75, 0.25]],
+                                // Buchstabe 2: klobiges "L" / "C"
+                                [[0, 0, 0.3, 1], [0, 0.7, 1, 0.3], [0, 0, 1, 0.3]],
+                                // Buchstabe 3: klobiges "X" / "K"
+                                [[0, 0, 0.3, 1], [0.35, 0.4, 0.3, 0.3], [0.7, 0, 0.3, 0.3], [0.7, 0.7, 0.3, 0.3]],
+                                // Buchstabe 4: klobiges "T"
+                                [[0, 0, 1, 0.3], [0.35, 0.3, 0.3, 0.7]],
+                                // Buchstabe 5: klobiges "H"
+                                [[0, 0, 0.3, 1], [0.7, 0, 0.3, 1], [0.3, 0.4, 0.4, 0.3]]
+                            ];
+                            for (let li = 0; li < 3; li++) {
+                                const pattern = TAG_PATTERNS[(grafHash >> (li * 3 + 2)) % TAG_PATTERNS.length];
+                                const bx = lx0 + li * (letterW + 0.5);
+                                // Schatten (Spray-Umrand) 1-Pixel versetzt
+                                this.buildingLayer.fillStyle(grafShade, 0.85);
+                                for (let k = 0; k < pattern.length; k++) {
+                                    const r = pattern[k];
+                                    this.buildingLayer.fillRect(
+                                        bx + r[0] * letterW + 0.35,
+                                        ly0 + r[1] * letterH + 0.35,
+                                        r[2] * letterW,
+                                        r[3] * letterH
+                                    );
+                                }
+                                // Hauptfarbe (Spray)
+                                this.buildingLayer.fillStyle(grafCol, 0.95);
+                                for (let k = 0; k < pattern.length; k++) {
+                                    const r = pattern[k];
+                                    this.buildingLayer.fillRect(
+                                        bx + r[0] * letterW,
+                                        ly0 + r[1] * letterH,
+                                        r[2] * letterW,
+                                        r[3] * letterH
+                                    );
+                                }
+                            }
+                            // 1-3 Spray-Drips unterm Tag als duenne Linien.
+                            for (let d = 0; d < 3; d++) {
+                                if (((grafHash >> (d * 3 + 4)) & 7) < 4) {
+                                    const dripX = lx0 + ((grafHash >> (d * 4 + 1)) % 10) * (grafW / 10);
+                                    const dripY = ly0 + grafH - 0.2;
+                                    const dripH = 0.6 + ((grafHash >> (d * 5 + 3)) & 3) * 0.3;
+                                    this.buildingLayer.fillStyle(grafCol, 0.8);
+                                    this.buildingLayer.fillRect(dripX, dripY, 0.4, dripH);
+                                }
+                            }
+                        }
+                    }
+
                     // Fenster-Raster auf dieser Wand mit Rahmen, Fensterbank,
                     // Sprossen und Fensterlaeden. Tag 5 abends: Giebelfassaden-
                     // Detaillierung. Mehr Pixel-Detail als vorige Version:
@@ -5578,6 +5655,36 @@
                                         // 1-px-AO-Schatten direkt unter Keil (knackig)
                                         win.fillStyle(keySh, 1);
                                         win.fillRect(wx - 0.95, wy - 1.15, 1.9, 0.12);
+                                    }
+
+                                    // Pennergame vernagelte Erdgeschoss-Fenster:
+                                    // 10 % der Fenster. 3 horizontale Holzbretter
+                                    // 0x6a4020 ueber Glas, dunkle Maserung + helles
+                                    // Highlight auf der Oberkante, schwarze 1-Pixel
+                                    // Nagelkoepfe an den Ecken.
+                                    const boardedHash = ((idx * 1374761393) ^ (xi * 9176) ^ (f * 2654435761)) >>> 0;
+                                    if (isGround && (boardedHash % 100) < 10) {
+                                        const boardCol = 0x6a4020;
+                                        const boardHi  = 0x8a5030;
+                                        const boardSh  = 0x3a1a08;
+                                        const nailCol  = 0x000000;
+                                        for (let b = 0; b < 3; b++) {
+                                            const by = wy - 0.9 + b * 0.78;
+                                            // Brett-Grundton (0x6a4020)
+                                            win.fillStyle(boardCol, 1);
+                                            win.fillRect(wx - 0.95, by, 2.2, 0.55);
+                                            // 1-px Highlight-Oberkante
+                                            win.fillStyle(boardHi, 1);
+                                            win.fillRect(wx - 0.95, by, 2.2, 0.12);
+                                            // 1-px Shadow-Unterkante (Maserung)
+                                            win.fillStyle(boardSh, 1);
+                                            win.fillRect(wx - 0.95, by + 0.4, 2.2, 0.13);
+                                            // 2 Nagelkoepfe (schwarz, 1-Pixel) an den
+                                            // Brett-Enden - links+rechts je Brett.
+                                            win.fillStyle(nailCol, 1);
+                                            win.fillRect(wx - 0.82, by + 0.2, 0.22, 0.22);
+                                            win.fillRect(wx + 1.0,  by + 0.2, 0.22, 0.22);
+                                        }
                                     }
                                 }
 
@@ -6061,6 +6168,121 @@
                     }
                 }
             });
+
+            // Pennergame-Waescheleinen zwischen Mehrfamilienhaeusern ueber
+            // schmalen Innenhoefen. Zweiter Pass: sammelt die Zentren aller
+            // residential-Gebaeude mit >= 3 Etagen, sucht naechste Nachbarn
+            // im Abstand 14-32 Pixel und zieht eine 1-Pixel-graue Schnur
+            // mit 3-5 Waesche-Patches (T-Shirts/Hosen/Laken) in Zufallsfarben.
+            // Depth: default (buildingLayer) - liegt ueber Gebaeudewaenden.
+            const _laundryCenters = [];
+            buildings.forEach((w, idx) => {
+                const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
+                if (pts.length < 4 || !this.isClosed(pts)) return;
+                const bounds = this.polygonBounds(pts);
+                const bw = bounds.maxX - bounds.minX;
+                const bh = bounds.maxY - bounds.minY;
+                if (bw < 10 || bh < 10) return;
+                let levels = parseInt(w.tags['building:levels']);
+                if (!levels || isNaN(levels)) levels = 3;
+                const btag = (w.tags.building || '').toLowerCase();
+                const residential = (
+                    btag === 'apartments' || btag === 'residential' ||
+                    btag === 'house'      || btag === 'terrace'     ||
+                    btag === 'dormitory'  || (!btag && levels >= 3)
+                );
+                const excluded = (
+                    btag === 'industrial' || btag === 'warehouse' ||
+                    btag === 'church'     || btag === 'cathedral' ||
+                    btag === 'hangar'     || btag === 'train_station' ||
+                    btag === 'hospital'
+                );
+                if (excluded || !residential || levels < 3) return;
+                _laundryCenters.push({
+                    idx,
+                    cx: (bounds.minX + bounds.maxX) / 2,
+                    cy: (bounds.minY + bounds.maxY) / 2,
+                    bounds
+                });
+            });
+            const CLOTHES_COLORS = [
+                0xd04030, // Pennergame-Rot (T-Shirt)
+                0x3060b0, // Jeans-Blau
+                0xf0ede0, // Weisses Laken
+                0x30a060, // Gruenes Hemd
+                0xf0a020, // Orange Hose
+                0x8030a0, // Violett
+                0xd0c030  // Senfgelb
+            ];
+            const _ropeUsed = new Set();
+            for (let a = 0; a < _laundryCenters.length; a++) {
+                if (_ropeUsed.has(a)) continue;
+                const A = _laundryCenters[a];
+                let bestB = -1, bestDist = Infinity;
+                for (let b = 0; b < _laundryCenters.length; b++) {
+                    if (b === a || _ropeUsed.has(b)) continue;
+                    const B = _laundryCenters[b];
+                    const d = Math.hypot(B.cx - A.cx, B.cy - A.cy);
+                    if (d >= 14 && d <= 32 && d < bestDist) {
+                        bestDist = d;
+                        bestB = b;
+                    }
+                }
+                if (bestB < 0) continue;
+                const B = _laundryCenters[bestB];
+                const seed = ((A.idx * 1013904223) ^ (B.idx * 2654435761)) >>> 0;
+                // Nicht jedes passende Paar - ca. 60 % Trefferquote.
+                if ((seed % 100) >= 60) continue;
+                // Wand-Oberkante der Haeuser (ueber footprint-Center, Richtung Dach).
+                // dy3d bei Standard-Hoehe ~ -14, so dass cy-8 knapp unter Dach liegt.
+                const ay = A.cy - 8;
+                const by = B.cy - 8;
+                const ropeDroop = 2;
+                const steps = 14;
+                // Grau-Seil, 1-Pixel breit, mit Durchhang (Sinusform).
+                this.buildingLayer.fillStyle(0x7a7568, 0.9);
+                for (let s = 0; s <= steps; s++) {
+                    const t = s / steps;
+                    const rx = A.cx + (B.cx - A.cx) * t;
+                    const base = ay + (by - ay) * t;
+                    const droop = Math.sin(t * Math.PI) * ropeDroop;
+                    this.buildingLayer.fillRect(Math.floor(rx), Math.floor(base + droop), 1, 1);
+                }
+                // 3-5 Waesche-Patches an gleichmaessigen Positionen.
+                const numPatches = 3 + (seed % 3);
+                for (let p = 0; p < numPatches; p++) {
+                    const pt = (p + 1) / (numPatches + 1);
+                    const px = A.cx + (B.cx - A.cx) * pt;
+                    const base = ay + (by - ay) * pt;
+                    const droop = Math.sin(pt * Math.PI) * ropeDroop;
+                    const py = base + droop + 1;
+                    const colIdx = (seed >> (p * 3 + 2)) % CLOTHES_COLORS.length;
+                    const pCol = CLOTHES_COLORS[colIdx];
+                    const shape = (seed >> (p * 2 + 5)) % 3;
+                    const pX = Math.floor(px);
+                    const pY = Math.floor(py);
+                    this.buildingLayer.fillStyle(pCol, 1);
+                    if (shape === 0) {
+                        // T-Shirt 3x4 + 2 Aermel-Pixel
+                        this.buildingLayer.fillRect(pX - 1, pY, 3, 4);
+                        this.buildingLayer.fillRect(pX - 2, pY + 1, 1, 1);
+                        this.buildingLayer.fillRect(pX + 2, pY + 1, 1, 1);
+                    } else if (shape === 1) {
+                        // Hose 2x5 mit Bein-Spalte
+                        this.buildingLayer.fillRect(pX - 1, pY, 2, 5);
+                        this.buildingLayer.fillStyle(this.varyColor(pCol, -32), 1);
+                        this.buildingLayer.fillRect(pX, pY + 2, 1, 3);
+                    } else {
+                        // Laken 4x3
+                        this.buildingLayer.fillRect(pX - 2, pY, 4, 3);
+                    }
+                    // Dunkler Clip ueber jedem Patch (an der Leine)
+                    this.buildingLayer.fillStyle(0x2a2a2a, 1);
+                    this.buildingLayer.fillRect(pX, pY - 1, 1, 1);
+                }
+                _ropeUsed.add(a);
+                _ropeUsed.add(bestB);
+            }
 
             // Slot20: Rauch-Partikel-Emitter pro Schornstein.
             // Phaser 3.60+ API: this.add.particles(x, y, texture, config).

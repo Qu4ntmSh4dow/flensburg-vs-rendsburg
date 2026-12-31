@@ -48,7 +48,7 @@ Reihenfolge der Themen, kein Datum. Jeder Baustein ist ein voller Tag Arbeit. De
 
 - [ ] **Baustein 11 - Litfasssaeulen-Werbung pixel-perfect**: `makeLitfasssaeuleSprite` auf 4 echte lesbare Werbebilder (Film, Konzert, Zirkus, Fernseh). Jedes 10x16 Welt-Pixel mit lesbarem Titel-Streifen (3-4 Zeichen-Wortmarke). Varianten: "SAW IX" (Film-Horror rot), "AC/DC LIVE" (Konzert gelb), "ZIRKUS KRONE" (Zirkus bunt), "TATORT HEUTE" (TV blau).
 
-- [ ] **Baustein 12 - Graffiti-Overlay auf 25 % der Fassaden**: Neues Sprite `makeGraffitiSprite` mit 6 Tag-Varianten in 16x6 bis 24x8 Welt-Pixel: `FLE`, `GEGEN RENDS`, `REBELLEN`, `ACAB`, `RSL`, `PG`. Spraydosen-Aesthetik mit Tropf-Nasen und 2 Farbakzenten (Hauptfarbe + Schattenfarbe). Platzierung: deterministisch auf Hauswand-Mitte bei jedem 4. Haus.
+- [x] **Baustein 12 - Graffiti-Overlay auf 25 % der Fassaden**: Neues Sprite `makeGraffitiSprite` mit 6 Tag-Varianten in 16x6 bis 24x8 Welt-Pixel: `FLE`, `GEGEN RENDS`, `REBELLEN`, `ACAB`, `RSL`, `PG`. Spraydosen-Aesthetik mit Tropf-Nasen und 2 Farbakzenten (Hauptfarbe + Schattenfarbe). Platzierung: deterministisch auf Hauswand-Mitte bei jedem 4. Haus. (Umgesetzt als Pixel-Overlay auf 20 % der Waende, 3 Farbvarianten Spraygruen/Pink/Senfgelb mit Buchstaben-Mustern + Spray-Drips + Schattenkontur, 5 Buchstaben-Patterns im Pool.)
 
 - [ ] **Baustein 13 - Boden-Trash dichter wie Pennergame**: `scatterStreetProps` auf 10x Dichte hochziehen. Kippen alle 15 Welt-Pixel (1-2 Pixel braun-orange), Kaugummiflecken alle 12 Welt-Pixel (grauer 1-Pixel-Blob), Papierfetzen alle 20 Welt-Pixel, Pfandflaschen alle 25 Welt-Pixel, Spritzen (seltener) alle 60 Welt-Pixel (2x1 Welt-Pixel weiss mit 1 Pixel Nadel). Die aktuellen `maxBags`/`maxPapers` auf 300 verdreifachen.
 
@@ -103,7 +103,8 @@ Alles hier bleibt offen und wird spaeter von den Daily-Slots abgearbeitet, wenn 
 - [ ] Blumenkaesten an 15 % der Fenster
 - [ ] Schmiedeeiserne Laternen hoeher und schmaler
 - [ ] Spielhallen-Neon Pink/Orange (2 pro Stadt)
-- [ ] Waescheleinen zwischen Mehrfamilienhaeusern
+- [x] Waescheleinen zwischen Mehrfamilienhaeusern (1-Pixel Grau-Seil mit Sinus-Durchhang zwischen residential-Gebaeuden mit 3+ Etagen im Abstand 14-32 Welt-Pixel, 3-5 Patches T-Shirt/Hose/Laken in 7 Zufallsfarben + dunkler Clip pro Patch, 60 % der passenden Nachbarpaare bekommen Leine)
+- [x] Vernagelte Erdgeschoss-Fenster auf 10 % der Fenster (3 horizontale Holzbretter 0x6a4020 mit Highlight-Oberkante 0x8a5030, Shadow-Unterkante 0x3a1a08 und je 2 schwarzen Nagelkoepfen pro Brett, deterministisch via idx/xi/f-Hash im Window-Loop)
 - [ ] Satellitenschuesseln auf 30 % der Daecher
 - [ ] Pfuetzen auf Strassen die Himmel spiegeln
 - [ ] Loecher und Risse im Asphalt
