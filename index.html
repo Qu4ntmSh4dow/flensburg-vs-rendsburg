@@ -11232,18 +11232,26 @@
                         this.decorLayer.add(glow);
                     }
                 }
-                // Namens-Schild ueber der Fassade
-                const yOff = (poi.kind === 'bahnhof') ? 58
-                          : (poi.kind === 'fischbude' ? 32
-                          : (poi.kind === 'gosch' ? 34
-                          : (poi.kind === 'mcdonalds' || poi.kind === 'rockcafe' ? 34
-                          : (poi.kind === 'kneipe' ? 32
-                          : (poi.kind === 'doener' ? 30
-                          : (poi.kind === 'kiosk' ? 26 : 42))))));
-                this.add.text(p.x, p.y - yOff, poi.name, {
-                    fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
-                    fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
-                }).setOrigin(0.5).setDepth(96).setScale(1 / CAMERA_ZOOM);
+                // Baustein 06: Pennergame-Pixel-Namensschild direkt an die
+                // Hauswand oben (1 Welt-Pixel unter der Dachkante), kein
+                // Arial-Welt-Text mehr. Positionierung aus Sprite-Hoehe (img.height),
+                // feste Overrides fuer Sonderfaelle (Bahnhof extragross, Fischbude
+                // niedrig). 5-Nuancen-Palette pro POI-Typ ueber drawPoiNameSign.
+                const spriteH = (img && img.height) ? img.height : 24;
+                let signY;
+                if (poi.kind === 'bahnhof') {
+                    signY = p.y - spriteH * 0.82;
+                } else if (poi.kind === 'kiosk') {
+                    signY = p.y - spriteH * 0.78;
+                } else if (poi.kind === 'fischbude' || poi.kind === 'doener') {
+                    signY = p.y - spriteH * 0.80;
+                } else {
+                    signY = p.y - spriteH * 0.84;
+                }
+                const signG = this.add.graphics({ x: 0, y: 0 });
+                this.drawPoiNameSign(signG, p.x, signY, poi.name, poi.kind);
+                signG.setDepth(96);
+                this.decorLayer.add(signG);
 
                 // Bahnhof: Vorplatz (vor dem Gebaeude, Suedseite),
                 // dahinter 2 Bahnsteige mit je 2 Gleisen + 1 stehender Regio-Zug (4 Waggons)
@@ -12543,6 +12551,143 @@
                         g.fillRect(dx + c * pw, dy + r * ph, pw, ph);
                     }
                 }
+            }
+        }
+
+        // Baustein 06: Pennergame-Pixelfont fuer POI-Namensschilder.
+        // Volles 3x5-Alphabet in UPPERCASE plus Satzzeichen und Leerzeichen.
+        // 'X' = gefuellter Dot, '.' = leer. Fuenf Zeilen pro Zeichen.
+        static LETTER_PATTERNS = {
+            'A': ['.X.','X.X','XXX','X.X','X.X'],
+            'B': ['XX.','X.X','XX.','X.X','XX.'],
+            'C': ['XXX','X..','X..','X..','XXX'],
+            'D': ['XX.','X.X','X.X','X.X','XX.'],
+            'E': ['XXX','X..','XX.','X..','XXX'],
+            'F': ['XXX','X..','XX.','X..','X..'],
+            'G': ['XXX','X..','X.X','X.X','XXX'],
+            'H': ['X.X','X.X','XXX','X.X','X.X'],
+            'I': ['XXX','.X.','.X.','.X.','XXX'],
+            'J': ['XXX','..X','..X','X.X','XXX'],
+            'K': ['X.X','X.X','XX.','X.X','X.X'],
+            'L': ['X..','X..','X..','X..','XXX'],
+            'M': ['X.X','XXX','XXX','X.X','X.X'],
+            'N': ['X.X','XXX','XXX','XXX','X.X'],
+            'O': ['XXX','X.X','X.X','X.X','XXX'],
+            'P': ['XX.','X.X','XX.','X..','X..'],
+            'Q': ['XXX','X.X','X.X','XXX','..X'],
+            'R': ['XX.','X.X','XX.','X.X','X.X'],
+            'S': ['XXX','X..','XXX','..X','XXX'],
+            'T': ['XXX','.X.','.X.','.X.','.X.'],
+            'U': ['X.X','X.X','X.X','X.X','XXX'],
+            'V': ['X.X','X.X','X.X','X.X','.X.'],
+            'W': ['X.X','X.X','XXX','XXX','X.X'],
+            'X': ['X.X','X.X','.X.','X.X','X.X'],
+            'Y': ['X.X','X.X','.X.','.X.','.X.'],
+            'Z': ['XXX','..X','.X.','X..','XXX'],
+            ' ': ['...','...','...','...','...'],
+            "'": ['.X.','.X.','...','...','...'],
+            '-': ['...','...','XXX','...','...'],
+            '.': ['...','...','...','...','.X.'],
+            '&': ['.X.','X.X','.X.','X.X','.XX']
+        };
+
+        // Zeichnet ein einzelnes 3x5-Pixel-Zeichen (Ziffer, Buchstabe, Satz).
+        // Faellt auf Digit-Patterns zurueck wenn ein Ziffernzeichen uebergeben wird.
+        drawTinyChar(g, dx, dy, ch, pw, ph) {
+            const letter = CityScene.LETTER_PATTERNS[ch];
+            let pattern = letter;
+            if (!pattern) {
+                const n = +ch;
+                if (Number.isInteger(n) && n >= 0 && n <= 9) pattern = CityScene.DIGIT_PATTERNS[n];
+            }
+            if (!pattern) return;
+            for (let r = 0; r < 5; r++) {
+                const row = pattern[r];
+                for (let c = 0; c < 3; c++) {
+                    if (row[c] === 'X') {
+                        g.fillRect(dx + c * pw, dy + r * ph, pw, ph);
+                    }
+                }
+            }
+        }
+
+        // Baustein 06 Palette: 5-Nuancen-Schema pro POI-Typ (Hi/Mid/Sh/AO/Var)
+        // plus Textfarbe mit Kontrast. Alle Hex-Werte angezogen aus der
+        // Pennergame-Reeperbahn-Aesthetik (Weinrot/Senfgelb/DB-Rot/Dunkel-Marine).
+        static POI_SIGN_PALETTES = {
+            kneipe:      { hi: 0xd04030, mid: 0xa82418, sh: 0x7a1810, ao: 0x4a0808, varCol: 0xb83820, text: 0xf0ecd8 },
+            club:        { hi: 0xd04030, mid: 0xa82418, sh: 0x7a1810, ao: 0x4a0808, varCol: 0xb83820, text: 0xf0ecd8 },
+            pub:         { hi: 0xd04030, mid: 0xa82418, sh: 0x7a1810, ao: 0x4a0808, varCol: 0xb83820, text: 0xf0ecd8 },
+            bar:         { hi: 0xd04030, mid: 0xa82418, sh: 0x7a1810, ao: 0x4a0808, varCol: 0xb83820, text: 0xf0ecd8 },
+            kultur:      { hi: 0xd04030, mid: 0xa82418, sh: 0x7a1810, ao: 0x4a0808, varCol: 0xb83820, text: 0xf0ecd8 },
+            mcdonalds:   { hi: 0xffe060, mid: 0xffcc00, sh: 0xc89800, ao: 0x7a5800, varCol: 0xffd820, text: 0x2a1a08 },
+            bahnhof:     { hi: 0xe02838, mid: 0xc01020, sh: 0x800810, ao: 0x400810, varCol: 0xd02830, text: 0xf0ecd8 },
+            doener:      { hi: 0xff3040, mid: 0xe30a17, sh: 0xa80810, ao: 0x580408, varCol: 0xef3040, text: 0xf0ecd8 },
+            kiosk:       { hi: 0xf0c860, mid: 0xd8a040, sh: 0xa07828, ao: 0x4a3010, varCol: 0xe8b858, text: 0x2a1a08 },
+            rockcafe:    { hi: 0x3a3a4a, mid: 0x1a1a24, sh: 0x0a0a10, ao: 0x040408, varCol: 0x2a2a38, text: 0xf0ecd8 },
+            tipico:      { hi: 0x3860a8, mid: 0x1e4078, sh: 0x142850, ao: 0x080a1a, varCol: 0x2850a0, text: 0xf0ecd8 },
+            fischbude:   { hi: 0x60a8f0, mid: 0x3080e0, sh: 0x204898, ao: 0x081840, varCol: 0x4890f0, text: 0xf0ecd8 },
+            gosch:       { hi: 0xe02838, mid: 0xc01020, sh: 0x800810, ao: 0x400810, varCol: 0xd02830, text: 0xf0ecd8 },
+            geschlossen: { hi: 0x8a5030, mid: 0x6a4020, sh: 0x3a1a08, ao: 0x1a0804, varCol: 0x7a4828, text: 0xf0ecd8 }
+        };
+
+        // Kuerzt lange POI-Namen auf max 12 Zeichen: Umlaute aufgeloest
+        // (Ae/Oe/Ue), Apostroph entfernt, Artikel (ZUR/ZUM/DER/DIE) raus,
+        // sonst laengstes verbleibendes Wort. Alles UPPERCASE fuer Pixel-Font.
+        shortenPoiName(name) {
+            if (!name) return '';
+            const stop = { 'ZUR': 1, 'ZUM': 1, 'DIE': 1, 'DAS': 1, 'DER': 1, 'DEN': 1 };
+            let s = String(name).toUpperCase()
+                .replace(/\u00C4/g, 'A').replace(/\u00D6/g, 'O').replace(/\u00DC/g, 'U').replace(/\u00DF/g, 'S')
+                .replace(/AE/g, 'A').replace(/OE/g, 'O').replace(/UE/g, 'U')
+                .replace(/'/g, '').trim();
+            if (s.length <= 12) return s;
+            const words = s.split(/\s+/).filter(w => !stop[w]);
+            if (words.length === 0) return s.slice(0, 12);
+            const joined = words.join(' ');
+            if (joined.length <= 12) return joined;
+            const sorted = words.slice().sort((a, b) => b.length - a.length);
+            return sorted[0].slice(0, 12);
+        }
+
+        // Baustein 06: Pixel-Schild 24x8 Welt-Pixel (dynamisch bis 36) an die
+        // Hauswand oben. Rendert in das uebergebene Graphics 'g' zentriert
+        // auf (cx, cy). Palette aus POI_SIGN_PALETTES, Text im 3x5-Pixelfont.
+        drawPoiNameSign(g, cx, cy, text, kind) {
+            const PAL = CityScene.POI_SIGN_PALETTES[kind] || CityScene.POI_SIGN_PALETTES.kneipe;
+            const name = this.shortenPoiName(text);
+            if (!name) return;
+            const pw = 0.75, ph = 0.75;
+            const charW = 3 * pw;
+            const gap = 0.5;
+            const padX = 1.2;
+            const textW = name.length * charW + Math.max(0, name.length - 1) * gap;
+            const signW = Math.min(36, Math.max(10, textW + 2 * padX));
+            const signH = 8;
+            const x0 = cx - signW / 2;
+            const y0 = cy - signH / 2;
+            // AO-Schlagschatten 2 Welt-Pixel unterhalb (knackiger Kontrast an Fassade).
+            g.fillStyle(PAL.ao, 0.7);
+            g.fillRect(x0 + 0.6, y0 + signH, signW - 0.4, 1.4);
+            // Aussen-Rahmen Shadow (unten + rechts) als 1 Welt-Pixel breiter Rand.
+            g.fillStyle(PAL.sh, 1);
+            g.fillRect(x0, y0, signW, signH);
+            // Mid-Fuellung mittig (halber Welt-Pixel Abstand zum Shadow-Rand).
+            g.fillStyle(PAL.mid, 1);
+            g.fillRect(x0 + 0.5, y0 + 0.5, signW - 1, signH - 1.4);
+            // Variations-Patina links unten (0.75er Alpha, Pennergame-Dreck).
+            g.fillStyle(PAL.varCol, 0.8);
+            g.fillRect(x0 + 0.5, y0 + signH - 1.6, 2, 0.7);
+            // 1 Welt-Pixel Hi-Kante oben + links (Pixel-Depth).
+            g.fillStyle(PAL.hi, 1);
+            g.fillRect(x0 + 0.5, y0 + 0.4, signW - 1, 0.5);
+            g.fillRect(x0 + 0.4, y0 + 0.4, 0.5, signH - 1.4);
+            // Text mittig (horizontale und vertikale Mitte des Mid-Rechtecks).
+            g.fillStyle(PAL.text, 1);
+            const textStart = cx - textW / 2;
+            const textY = cy - (5 * ph) / 2 + 0.15;
+            for (let i = 0; i < name.length; i++) {
+                this.drawTinyChar(g, textStart + i * (charW + gap), textY, name[i], pw, ph);
             }
         }
 
