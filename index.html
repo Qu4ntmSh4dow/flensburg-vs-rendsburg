@@ -2249,50 +2249,497 @@
         }
 
         makePartyNpcSprite() {
-            // 3 tanzende Pennergame-Chibi-NPCs, 2 Frames je (A/B).
-            // 14x18 Pixel, warme Erd-Palette, Flasche in Hand, Mantel mit
-            // Hi/Mid/Sh/AO/Variation. Reihenfolge: party_npc_a0..b2.
-            const skin = 0xe8b088, skinSh = 0xa06a40;
-            const outfits = [
-                // Jackett: Hi, Mid, Sh, AO, Var; Pants: Mid, Sh; Muetze: Mid
-                { jh:0x8a4a28, jm:0x5a2e18, js:0x3a1a0f, ja:0x1a0906, jv:0x9c6a30,
-                  pm:0x2a1a1a, ps:0x100a0a, cap:0x2a2010 },
-                { jh:0x3a6a9a, jm:0x1e4078, js:0x0f2450, ja:0x06142c, jv:0x5090bc,
-                  pm:0x14202a, ps:0x080c10, cap:0xd02828 },
-                { jh:0x7a2a7a, jm:0x4a104a, js:0x30082e, ja:0x18041a, jv:0xa548a8,
-                  pm:0x201028, ps:0x0a060e, cap:0x4a2a4a }
+            // 15 Pennergame-Chibi-NPCs, 2 Frames je (A/B).
+            // 14x18 Welt-Pixel Basis-Bounding-Box, jede Variante mit eigener
+            // Haut- und Haarfarbe plus Pflicht-5-Nuancen (Hi/Mid/Sh/AO/Var)
+            // auf dem Jackett oder Mantel. Reihenfolge party_npc_0..14, jeweils
+            // Suffix _0 und _1 fuer die beiden Tanz-/Idle-Frames.
+            // Varianten (idx):
+            //   00 rentnerin  - lila Mantel + Rollator-Griff vorne
+            //   01 punkrot    - Lederjacke + roter Iro + Nieten
+            //   02 punkgruen  - Lederjacke + gruener Iro + Nieten
+            //   03 obdach     - abgetragener Mantel + Flasche + Zottelbart
+            //   04 anzug      - Business-Grauanzug + Krawatte + Aktenkoffer
+            //   05 tourist    - Hawaii-Hemd + Kamera + Sonnenhut
+            //   06 betrunken  - taumelnder Trinker + Pilsener in Hand
+            //   07 rad        - Fahrradfahrer + Fahrrad + Helm
+            //   08 kind       - Mini 10 px + rotes T-Shirt + blaue Hose
+            //   09 omakopf    - Kopftuch + Einkaufsnetz + geblumter Rock
+            //   10 polizist   - blaue Uniform + Muetze + Schulterklappen
+            //   11 postbote   - gelbe Post-Jacke + Umhaenge-Tasche
+            //   12 bauarb     - Warnweste orange + Helm gelb + Spitzhacke
+            //   13 student    - Rucksack + Hoodie + Kaffeebecher
+            //   14 dealer     - schwarze Kapuze + Bauchtasche + dunkle Hose
+            const r = (g, x, y, w, h, c, a) => { g.fillStyle(c, a == null ? 1 : a); g.fillRect(x, y, w, h); };
+            // 5 Haut-Varianten (Hi/Mid/Sh), 5 Haar-Varianten (Hi/Mid/Sh)
+            const SKINS = [
+                { hi: 0xf5d4a8, mid: 0xe8b088, sh: 0xa06a40 },   // hell
+                { hi: 0xe8c090, mid: 0xcc8e60, sh: 0x8a5230 },   // mittel
+                { hi: 0xc8945c, mid: 0x9a6a3c, sh: 0x603a18 },   // olive
+                { hi: 0xf0e0c8, mid: 0xdcc098, sh: 0x806040 },   // blass
+                { hi: 0x8a5a38, mid: 0x5a3820, sh: 0x2a1810 }    // dunkel
             ];
-            outfits.forEach((o, idx) => {
-                for (let f = 0; f < 2; f++) {
-                    const g = this.make.graphics({ x:0, y:0, add:false });
-                    // Bodenschatten
-                    g.fillStyle(0x000000, 0.42); g.fillEllipse(7, 17, 11, 3);
-                    // Beine (Tanz: f=0 links vor, f=1 rechts vor)
-                    const lx = f===0 ? 4 : 5, rx = f===0 ? 8 : 7;
-                    g.fillStyle(o.pm, 1); g.fillRect(lx, 12, 2, 5); g.fillRect(rx, 12, 2, 5);
-                    g.fillStyle(o.ps, 1); g.fillRect(lx, 16, 2, 1); g.fillRect(rx, 16, 2, 1);
-                    // Mantel/Jacket
-                    g.fillStyle(o.jm, 1); g.fillRect(3, 7, 8, 6);
-                    g.fillStyle(o.jh, 1); g.fillRect(3, 7, 8, 1); g.fillRect(3, 7, 1, 6);
-                    g.fillStyle(o.js, 1); g.fillRect(10, 7, 1, 6); g.fillRect(3, 12, 8, 1);
-                    g.fillStyle(o.ja, 1); g.fillRect(3, 13, 8, 1);
-                    g.fillStyle(o.jv, 0.7); g.fillRect(5, 9, 1, 1); g.fillRect(8, 11, 1, 1);
-                    // Arme (tanzend, f wechselt Richtung)
+            const HAIRS = [
+                { hi: 0x3a2a20, mid: 0x1a1a1a, sh: 0x080608 },   // schwarz
+                { hi: 0x7a4a28, mid: 0x4a2a18, sh: 0x2a1408 },   // braun
+                { hi: 0xf0d470, mid: 0xc89848, sh: 0x806030 },   // blond
+                { hi: 0xcccccc, mid: 0x9a9a9a, sh: 0x5a5a5a },   // grau
+                { hi: 0xe85820, mid: 0xb02810, sh: 0x6a1808 }    // rot
+            ];
+            // Drawer-Objekt pro Variante liefert ein 14x18 Sprite pro Frame
+            // (frame 0 / 1 schaltet Beine-Swap + Arm-Tanz + ggf. Prop-Pose).
+            // Skin- und Hair-Index per Variante gesetzt, damit jede Figur
+            // charakterlich konsistent bleibt.
+            const VARIANTS = [
+                { key: 'rentnerin', skin: 3, hair: 3, draw: (g, f, SK, HR) => {
+                    // Rollator-Griff + lila Mantel + Dutt
+                    r(g, 3, 17, 10, 1, 0x000000, 0.4);
+                    // Beine (Strumpfhose)
+                    const legSwap = f===0 ? 0 : 1;
+                    r(g, 5, 12, 2, 5, 0xaa9890); r(g, 8, 12, 2, 5, 0xaa9890);
+                    r(g, 5, 16 - legSwap, 2, 1, 0x3a2820); r(g, 8, 16 + legSwap, 2, 1, 0x3a2820);
+                    // Mantel 5-Nuancen lila (Hi 0xb27ec8 / Mid 0x7a3a98 / Sh 0x4a1868 / AO 0x24082a / Var 0x9460b0)
+                    r(g, 3, 7, 9, 6, 0x7a3a98);
+                    r(g, 3, 7, 9, 1, 0xb27ec8);
+                    r(g, 3, 7, 1, 6, 0xb27ec8);
+                    r(g, 11, 7, 1, 6, 0x4a1868);
+                    r(g, 3, 12, 9, 1, 0x24082a);
+                    r(g, 5, 9, 1, 1, 0x9460b0, 0.9); r(g, 8, 10, 1, 1, 0x9460b0, 0.9);
+                    // Arme
+                    r(g, 1, 8, 2, 4, 0x7a3a98); r(g, 11, 8, 2, 4, 0x7a3a98);
+                    r(g, 1, 11, 2, 1, SK.mid); r(g, 11, 11, 2, 1, SK.mid);
+                    // Kopf + Dutt
+                    r(g, 4, 2, 6, 5, SK.mid); r(g, 9, 2, 1, 5, SK.sh); r(g, 4, 6, 6, 1, SK.sh);
+                    r(g, 4, 1, 6, 2, HR.mid); r(g, 5, 0, 4, 1, HR.mid);
+                    r(g, 6, -1, 2, 1, HR.hi);   // Dutt oben
+                    r(g, 4, 1, 1, 1, HR.sh);
+                    // Augen + Brille
+                    r(g, 5, 4, 1, 1, 0x000000); r(g, 8, 4, 1, 1, 0x000000);
+                    r(g, 5, 4, 4, 1, 0x3a3a3a, 0.4);
+                    // Rollator (Vier-Rad-Griff vorne), waehrend Frame 1 1px vor
+                    const rollOff = f;
+                    r(g, 3, 13 + rollOff, 8, 1, 0xa0a0a8);  // Querstrebe
+                    r(g, 3, 13 + rollOff, 1, 3, 0x7a7a80);  // linker Holm
+                    r(g, 10, 13 + rollOff, 1, 3, 0x7a7a80); // rechter Holm
+                    r(g, 2, 15 + rollOff, 1, 1, 0x1a1a1a); r(g, 11, 15 + rollOff, 1, 1, 0x1a1a1a);
+                } },
+                { key: 'punkrot', skin: 0, hair: 4, draw: (g, f, SK, HR) => {
+                    r(g, 3, 17, 10, 1, 0x000000, 0.4);
+                    const legSwap = f===0 ? 0 : 1;
+                    r(g, 5, 12, 2, 5, 0x1a1a1a); r(g, 8, 12, 2, 5, 0x1a1a1a);
+                    r(g, 5, 16 - legSwap, 2, 1, 0x060606); r(g, 8, 16 + legSwap, 2, 1, 0x060606);
+                    // Lederjacke 5-Nuancen schwarz (Hi 0x2a2a30 / Mid 0x0a0a0e / Sh 0x040408 / AO 0x000000 / Var 0x16161c)
+                    r(g, 3, 7, 9, 6, 0x0a0a0e);
+                    r(g, 3, 7, 9, 1, 0x2a2a30);
+                    r(g, 3, 7, 1, 6, 0x2a2a30);
+                    r(g, 11, 7, 1, 6, 0x040408);
+                    r(g, 3, 12, 9, 1, 0x000000);
+                    // Nieten
+                    r(g, 4, 8, 1, 1, 0xc8c8d0); r(g, 7, 8, 1, 1, 0xc8c8d0); r(g, 10, 8, 1, 1, 0xc8c8d0);
+                    r(g, 5, 10, 1, 1, 0x16161c);
+                    // Arme Lederjacke
                     const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
-                    g.fillStyle(o.jm, 1);
-                    g.fillRect(1, 7+armL, 2, 4); g.fillRect(11, 7+armR, 2, 4);
-                    g.fillStyle(skin, 1); g.fillRect(1, 11+armL, 2, 1); g.fillRect(11, 11+armR, 2, 1);
-                    // Kopf
-                    g.fillStyle(skin, 1); g.fillRect(4, 2, 6, 5);
-                    g.fillStyle(skinSh, 1); g.fillRect(9, 2, 1, 5); g.fillRect(4, 6, 6, 1);
-                    // Muetze
-                    g.fillStyle(o.cap, 1); g.fillRect(3, 1, 8, 2); g.fillRect(4, 0, 6, 1);
-                    g.fillStyle(0xffffff, 0.35); g.fillRect(4, 1, 2, 1);
-                    // Augen
-                    g.fillStyle(0x000000, 1); g.fillRect(5, 4, 1, 1); g.fillRect(8, 4, 1, 1);
-                    // Flasche in rechter Hand
-                    g.fillStyle(0x2a1814, 1); g.fillRect(11, 11+armR, 2, 3);
-                    g.fillStyle(0xe8b840, 1); g.fillRect(11, 12+armR, 2, 1);
+                    r(g, 1, 7 + armL, 2, 4, 0x0a0a0e); r(g, 11, 7 + armR, 2, 4, 0x0a0a0e);
+                    r(g, 1, 11 + armL, 2, 1, SK.mid); r(g, 11, 11 + armR, 2, 1, SK.mid);
+                    // Kopf + Iro rot
+                    r(g, 4, 2, 6, 5, SK.mid); r(g, 9, 2, 1, 5, SK.sh); r(g, 4, 6, 6, 1, SK.sh);
+                    // Iro: 3 hohe Spitzen rot (Hi/Mid/Sh schon aus HAIRS)
+                    r(g, 5, -1, 1, 3, HR.mid); r(g, 7, -2, 1, 4, HR.mid); r(g, 8, -1, 1, 3, HR.mid);
+                    r(g, 7, -2, 1, 1, HR.hi); r(g, 5, -1, 1, 1, HR.hi);
+                    r(g, 4, 1, 6, 1, HR.sh);
+                    // Augen + Nasenring
+                    r(g, 5, 4, 1, 1, 0x000000); r(g, 8, 4, 1, 1, 0x000000);
+                    r(g, 7, 5, 1, 1, 0xc8c8d0);
+                    // Flasche in rechter Hand (Bier)
+                    r(g, 11, 11 + armR, 2, 3, 0x2a1814);
+                    r(g, 11, 12 + armR, 2, 1, 0xe85020);
+                } },
+                { key: 'punkgruen', skin: 2, hair: 1, draw: (g, f, SK, HR) => {
+                    r(g, 3, 17, 10, 1, 0x000000, 0.4);
+                    const legSwap = f===0 ? 0 : 1;
+                    r(g, 5, 12, 2, 5, 0x1a1a1a); r(g, 8, 12, 2, 5, 0x1a1a1a);
+                    r(g, 5, 16 - legSwap, 2, 1, 0x060606); r(g, 8, 16 + legSwap, 2, 1, 0x060606);
+                    // Lederjacke identisch zu punkrot
+                    r(g, 3, 7, 9, 6, 0x0a0a0e);
+                    r(g, 3, 7, 9, 1, 0x2a2a30);
+                    r(g, 3, 7, 1, 6, 0x2a2a30);
+                    r(g, 11, 7, 1, 6, 0x040408);
+                    r(g, 3, 12, 9, 1, 0x000000);
+                    r(g, 4, 8, 1, 1, 0xc8c8d0); r(g, 7, 9, 1, 1, 0xc8c8d0); r(g, 10, 8, 1, 1, 0xc8c8d0);
+                    const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
+                    r(g, 1, 7 + armL, 2, 4, 0x0a0a0e); r(g, 11, 7 + armR, 2, 4, 0x0a0a0e);
+                    r(g, 1, 11 + armL, 2, 1, SK.mid); r(g, 11, 11 + armR, 2, 1, SK.mid);
+                    r(g, 4, 2, 6, 5, SK.mid); r(g, 9, 2, 1, 5, SK.sh); r(g, 4, 6, 6, 1, SK.sh);
+                    // Iro gruen (Hi 0x60e858 / Mid 0x2ea828 / Sh 0x166018)
+                    r(g, 5, -1, 1, 3, 0x2ea828); r(g, 7, -2, 1, 4, 0x2ea828); r(g, 8, -1, 1, 3, 0x2ea828);
+                    r(g, 7, -2, 1, 1, 0x60e858); r(g, 5, -1, 1, 1, 0x60e858);
+                    r(g, 4, 1, 6, 1, 0x166018);
+                    r(g, 5, 4, 1, 1, 0x000000); r(g, 8, 4, 1, 1, 0x000000);
+                    // Lippenring
+                    r(g, 6, 6, 1, 1, 0xc8c8d0);
+                } },
+                { key: 'obdach', skin: 2, hair: 3, draw: (g, f, SK, HR) => {
+                    r(g, 3, 17, 10, 1, 0x000000, 0.42);
+                    const legSwap = f===0 ? 0 : 1;
+                    // Verschlissene Hose mit Loch
+                    r(g, 5, 12, 2, 5, 0x3a2a1a); r(g, 8, 12, 2, 5, 0x3a2a1a);
+                    r(g, 6, 14, 1, 1, 0x1a1008);   // Loch
+                    r(g, 5, 16 - legSwap, 2, 1, 0x1a1008); r(g, 8, 16 + legSwap, 2, 1, 0x1a1008);
+                    // Abgetragener Mantel braun (Hi 0x7a5a30 / Mid 0x4a3218 / Sh 0x28180a / AO 0x100805 / Var 0x5a3c20)
+                    r(g, 3, 7, 9, 6, 0x4a3218);
+                    r(g, 3, 7, 9, 1, 0x7a5a30);
+                    r(g, 3, 7, 1, 6, 0x7a5a30);
+                    r(g, 11, 7, 1, 6, 0x28180a);
+                    r(g, 3, 12, 9, 1, 0x100805);
+                    // Flecken
+                    r(g, 5, 9, 2, 1, 0x5a3c20, 0.9); r(g, 8, 11, 1, 1, 0x5a3c20, 0.9);
+                    r(g, 6, 10, 1, 1, 0x28180a); // Loch im Mantel
+                    const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
+                    r(g, 1, 7 + armL, 2, 4, 0x4a3218); r(g, 11, 7 + armR, 2, 4, 0x4a3218);
+                    r(g, 1, 11 + armL, 2, 1, SK.mid); r(g, 11, 11 + armR, 2, 1, SK.mid);
+                    // Zottelbart + Haare grau
+                    r(g, 4, 2, 6, 5, SK.mid); r(g, 9, 2, 1, 5, SK.sh); r(g, 4, 6, 6, 1, SK.sh);
+                    r(g, 4, 1, 6, 2, HR.mid); r(g, 3, 2, 1, 3, HR.mid);
+                    r(g, 10, 2, 1, 3, HR.mid);
+                    r(g, 4, 6, 6, 1, HR.sh); r(g, 4, 7, 6, 1, HR.mid, 0.7);  // Bart
+                    r(g, 5, 4, 1, 1, 0x000000); r(g, 8, 4, 1, 1, 0x000000);
+                    // Flasche in Hand
+                    r(g, 11, 11 + armR, 2, 3, 0x2a1814);
+                    r(g, 11, 12 + armR, 2, 1, 0xe8b840);
+                } },
+                { key: 'anzug', skin: 1, hair: 1, draw: (g, f, SK, HR) => {
+                    r(g, 3, 17, 10, 1, 0x000000, 0.4);
+                    const legSwap = f===0 ? 0 : 1;
+                    // Anzug-Hose grau
+                    r(g, 5, 12, 2, 5, 0x2a2a30); r(g, 8, 12, 2, 5, 0x2a2a30);
+                    r(g, 5, 16 - legSwap, 2, 1, 0x060608); r(g, 8, 16 + legSwap, 2, 1, 0x060608);
+                    // Jackett 5-Nuancen grau (Hi 0x6a6a74 / Mid 0x3a3a44 / Sh 0x1e1e28 / AO 0x0a0a12 / Var 0x4e4e58)
+                    r(g, 3, 7, 9, 6, 0x3a3a44);
+                    r(g, 3, 7, 9, 1, 0x6a6a74);
+                    r(g, 3, 7, 1, 6, 0x6a6a74);
+                    r(g, 11, 7, 1, 6, 0x1e1e28);
+                    r(g, 3, 12, 9, 1, 0x0a0a12);
+                    r(g, 5, 10, 1, 1, 0x4e4e58, 0.8);
+                    // Krawatte
+                    r(g, 7, 7, 1, 5, 0xc02020);
+                    r(g, 7, 7, 1, 1, 0xf04040);
+                    // Weisses Hemd Kragen
+                    r(g, 6, 7, 3, 1, 0xf0f0e8);
+                    const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
+                    r(g, 1, 7 + armL, 2, 4, 0x3a3a44); r(g, 11, 7 + armR, 2, 4, 0x3a3a44);
+                    r(g, 1, 11 + armL, 2, 1, SK.mid); r(g, 11, 11 + armR, 2, 1, SK.mid);
+                    // Kopf + Scheitel
+                    r(g, 4, 2, 6, 5, SK.mid); r(g, 9, 2, 1, 5, SK.sh); r(g, 4, 6, 6, 1, SK.sh);
+                    r(g, 4, 1, 6, 2, HR.mid); r(g, 4, 1, 1, 2, HR.sh);
+                    r(g, 5, 1, 1, 1, HR.hi);
+                    r(g, 5, 4, 1, 1, 0x000000); r(g, 8, 4, 1, 1, 0x000000);
+                    // Aktenkoffer in rechter Hand
+                    r(g, 11, 12 + armR, 3, 3, 0x3a1a0a);
+                    r(g, 11, 12 + armR, 3, 1, 0x5a2a14);
+                    r(g, 12, 11 + armR, 1, 1, 0xc0a040);
+                } },
+                { key: 'tourist', skin: 0, hair: 2, draw: (g, f, SK, HR) => {
+                    r(g, 3, 17, 10, 1, 0x000000, 0.4);
+                    const legSwap = f===0 ? 0 : 1;
+                    // Bermuda-Shorts
+                    r(g, 5, 12, 2, 3, 0x6090c8); r(g, 8, 12, 2, 3, 0x6090c8);
+                    // Nackte Waden
+                    r(g, 5, 15, 2, 2, SK.mid); r(g, 8, 15, 2, 2, SK.mid);
+                    r(g, 5, 16 - legSwap, 2, 1, 0xd0b08c); r(g, 8, 16 + legSwap, 2, 1, 0xd0b08c);  // Sandalen
+                    // Hawaii-Hemd 5-Nuancen rot (Hi 0xf8a860 / Mid 0xe85028 / Sh 0x8a1808 / AO 0x3a0804 / Var 0xffcc40)
+                    r(g, 3, 7, 9, 6, 0xe85028);
+                    r(g, 3, 7, 9, 1, 0xf8a860);
+                    r(g, 3, 7, 1, 6, 0xf8a860);
+                    r(g, 11, 7, 1, 6, 0x8a1808);
+                    r(g, 3, 12, 9, 1, 0x3a0804);
+                    // Blumen-Prints
+                    r(g, 5, 9, 1, 1, 0xffcc40); r(g, 8, 10, 1, 1, 0xffcc40); r(g, 6, 11, 1, 1, 0xffcc40);
+                    r(g, 4, 11, 1, 1, 0x60d060); r(g, 9, 9, 1, 1, 0x60d060);
+                    const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
+                    r(g, 1, 7 + armL, 2, 4, 0xe85028); r(g, 11, 7 + armR, 2, 4, 0xe85028);
+                    r(g, 1, 11 + armL, 2, 1, SK.mid); r(g, 11, 11 + armR, 2, 1, SK.mid);
+                    r(g, 4, 2, 6, 5, SK.mid); r(g, 9, 2, 1, 5, SK.sh); r(g, 4, 6, 6, 1, SK.sh);
+                    // Sonnenhut beige mit Krempe
+                    r(g, 3, 1, 8, 2, 0xd8c890); r(g, 4, 0, 6, 1, 0xf0e4b8);
+                    r(g, 2, 2, 10, 1, 0xa88a58);
+                    // Kamera um Hals
+                    r(g, 6, 8, 3, 2, 0x1a1a1a); r(g, 7, 8, 1, 1, 0x5a9ac0);
+                    r(g, 5, 4, 4, 1, 0x1a1a1a);  // Sonnenbrille
+                } },
+                { key: 'betrunken', skin: 4, hair: 1, draw: (g, f, SK, HR) => {
+                    const sway = f===0 ? 0 : 1;
+                    r(g, 3, 17, 10, 1, 0x000000, 0.4);
+                    // Hose, Gewicht verlagert
+                    r(g, 4 + sway, 12, 2, 5, 0x2a2018); r(g, 8 + sway, 12, 2, 5, 0x2a2018);
+                    r(g, 4 + sway, 16, 2, 1, 0x100808); r(g, 8 + sway, 16, 2, 1, 0x100808);
+                    // Hemd 5-Nuancen karo-rot (Hi 0xc06040 / Mid 0x8a3020 / Sh 0x4a0f08 / AO 0x200404 / Var 0xa84820)
+                    r(g, 3 + sway, 7, 9, 6, 0x8a3020);
+                    r(g, 3 + sway, 7, 9, 1, 0xc06040);
+                    r(g, 3 + sway, 7, 1, 6, 0xc06040);
+                    r(g, 11 + sway, 7, 1, 6, 0x4a0f08);
+                    r(g, 3 + sway, 12, 9, 1, 0x200404);
+                    // Karo-Muster
+                    r(g, 5 + sway, 9, 1, 2, 0xa84820); r(g, 8 + sway, 10, 1, 2, 0xa84820);
+                    const armR = f===0 ? 2 : 1;  // Flasche schwenkt
+                    r(g, 1 + sway, 9, 2, 4, 0x8a3020); r(g, 11 + sway, 7 + armR, 2, 4, 0x8a3020);
+                    r(g, 1 + sway, 12, 2, 1, SK.mid); r(g, 11 + sway, 11 + armR, 2, 1, SK.mid);
+                    r(g, 4 + sway, 2, 6, 5, SK.mid); r(g, 9 + sway, 2, 1, 5, SK.sh); r(g, 4 + sway, 6, 6, 1, SK.sh);
+                    r(g, 4 + sway, 1, 6, 2, HR.mid); r(g, 4 + sway, 1, 1, 2, HR.sh);
+                    // Rote Nase + halbe Augen
+                    r(g, 6 + sway, 5, 2, 1, 0xc83030);
+                    r(g, 5 + sway, 4, 1, 1, 0x000000); r(g, 8 + sway, 4, 1, 1, 0x000000);
+                    // Flasche hoch (Flensburger)
+                    r(g, 11 + sway, 10 + armR, 2, 4, 0x2a1814);
+                    r(g, 11 + sway, 11 + armR, 2, 1, 0xe8b840);
+                    r(g, 11 + sway, 9 + armR, 2, 1, 0xa08858);
+                } },
+                { key: 'rad', skin: 1, hair: 0, draw: (g, f, SK, HR) => {
+                    r(g, 2, 17, 11, 1, 0x000000, 0.35);
+                    // Fahrrad-Raeder (2x 4x4 Kreise), Pedal-Rotation
+                    r(g, 1, 14, 4, 4, 0x1a1a1a); r(g, 2, 15, 2, 2, 0x5a5a5a);
+                    r(g, 9, 14, 4, 4, 0x1a1a1a); r(g, 10, 15, 2, 2, 0x5a5a5a);
+                    r(g, 4, 16, 6, 1, 0x3a3a3a);   // Rahmen quer
+                    r(g, 6, 11, 1, 5, 0x3a3a3a);   // Sattelrohr
+                    // Pedale wechseln je Frame
+                    if (f===0) { r(g, 3, 16, 1, 1, 0xd0a040); r(g, 10, 16, 1, 1, 0xd0a040); }
+                    else       { r(g, 3, 17, 1, 1, 0xd0a040); r(g, 10, 14, 1, 1, 0xd0a040); }
+                    // Lenker
+                    r(g, 2, 11, 1, 3, 0x3a3a3a);
+                    // Beine in Pedal-Pose
+                    r(g, 5, 10, 2, 4, 0x1a4078); r(g, 8, 10, 2, 4, 0x1a4078);
+                    r(g, 5, 13 - f, 2, 1, 0x060818); r(g, 8, 13 + f, 2, 1, 0x060818);
+                    // Trikot 5-Nuancen tuerkis (Hi 0x60d8d0 / Mid 0x208880 / Sh 0x0a4a48 / AO 0x041e1c / Var 0x40a898)
+                    r(g, 3, 5, 9, 5, 0x208880);
+                    r(g, 3, 5, 9, 1, 0x60d8d0);
+                    r(g, 3, 5, 1, 5, 0x60d8d0);
+                    r(g, 11, 5, 1, 5, 0x0a4a48);
+                    r(g, 3, 9, 9, 1, 0x041e1c);
+                    r(g, 6, 7, 1, 1, 0x40a898); r(g, 9, 8, 1, 1, 0x40a898);
+                    // Arme zum Lenker
+                    r(g, 2, 8, 2, 3, 0x208880); r(g, 11, 8, 2, 3, 0x208880);
+                    r(g, 2, 10, 2, 1, SK.mid); r(g, 11, 10, 2, 1, SK.mid);
+                    r(g, 4, 1, 6, 4, SK.mid); r(g, 9, 1, 1, 4, SK.sh);
+                    // Fahrradhelm 5-Nuancen weiss (Hi 0xffffff / Mid 0xe0e0e0 / Sh 0xa0a0a0 / AO 0x606060 / Var 0xc8c8c8)
+                    r(g, 3, 0, 8, 2, 0xe0e0e0);
+                    r(g, 3, 0, 8, 1, 0xffffff);
+                    r(g, 3, 2, 8, 1, 0x606060);
+                    r(g, 4, 1, 1, 1, 0xc8c8c8);
+                    r(g, 5, 3, 1, 1, 0x000000); r(g, 8, 3, 1, 1, 0x000000);
+                } },
+                { key: 'kind', skin: 0, hair: 2, draw: (g, f, SK, HR) => {
+                    r(g, 4, 17, 6, 1, 0x000000, 0.4);
+                    // Mini-Chibi 10 px hoch, Beine kurz
+                    const legSwap = f===0 ? 0 : 1;
+                    r(g, 5, 13, 2, 4, 0x204890); r(g, 8, 13, 2, 4, 0x204890);
+                    r(g, 5, 16 - legSwap, 2, 1, 0xf0f0f0); r(g, 8, 16 + legSwap, 2, 1, 0xf0f0f0);
+                    // T-Shirt 5-Nuancen rot (Hi 0xf86048 / Mid 0xc02820 / Sh 0x7a0e08 / AO 0x3a0404 / Var 0xe84028)
+                    r(g, 4, 8, 7, 5, 0xc02820);
+                    r(g, 4, 8, 7, 1, 0xf86048);
+                    r(g, 4, 8, 1, 5, 0xf86048);
+                    r(g, 10, 8, 1, 5, 0x7a0e08);
+                    r(g, 4, 12, 7, 1, 0x3a0404);
+                    r(g, 6, 10, 1, 1, 0xe84028);
+                    const armL = f===0 ? 0 : 1, armR = f===0 ? 1 : 0;
+                    r(g, 3, 8 + armL, 1, 3, 0xc02820); r(g, 11, 8 + armR, 1, 3, 0xc02820);
+                    r(g, 3, 10 + armL, 1, 1, SK.mid); r(g, 11, 10 + armR, 1, 1, SK.mid);
+                    // Grosser Kopf
+                    r(g, 4, 3, 6, 5, SK.mid); r(g, 9, 3, 1, 5, SK.sh); r(g, 4, 7, 6, 1, SK.sh);
+                    r(g, 4, 2, 6, 2, HR.mid); r(g, 5, 1, 4, 1, HR.mid);
+                    r(g, 4, 2, 1, 1, HR.sh);
+                    r(g, 5, 5, 1, 1, 0x000000); r(g, 8, 5, 1, 1, 0x000000);
+                    // Lollipop in Hand
+                    if (armR === 0) { r(g, 12, 7, 2, 2, 0xff6fb0); r(g, 12, 9, 1, 2, 0x8a5a30); }
+                } },
+                { key: 'omakopf', skin: 3, hair: 3, draw: (g, f, SK, HR) => {
+                    r(g, 3, 17, 10, 1, 0x000000, 0.4);
+                    const legSwap = f===0 ? 0 : 1;
+                    // Geblumter Rock
+                    r(g, 4, 12, 7, 5, 0x6a3890);
+                    r(g, 4, 12, 7, 1, 0x9458b8);
+                    r(g, 5, 14, 1, 1, 0xf8d0f0); r(g, 8, 13, 1, 1, 0xf8d0f0);
+                    r(g, 5, 16 - legSwap, 2, 1, 0x1a1a1a); r(g, 8, 16 + legSwap, 2, 1, 0x1a1a1a);
+                    // Mantel/Jacke 5-Nuancen beige (Hi 0xe8d8a8 / Mid 0xb0a080 / Sh 0x706048 / AO 0x3a2e20 / Var 0xc8b890)
+                    r(g, 3, 7, 9, 5, 0xb0a080);
+                    r(g, 3, 7, 9, 1, 0xe8d8a8);
+                    r(g, 3, 7, 1, 5, 0xe8d8a8);
+                    r(g, 11, 7, 1, 5, 0x706048);
+                    r(g, 3, 11, 9, 1, 0x3a2e20);
+                    r(g, 6, 9, 1, 1, 0xc8b890);
+                    const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
+                    r(g, 1, 7 + armL, 2, 4, 0xb0a080); r(g, 11, 7 + armR, 2, 4, 0xb0a080);
+                    r(g, 1, 10 + armL, 2, 1, SK.mid); r(g, 11, 10 + armR, 2, 1, SK.mid);
+                    r(g, 4, 2, 6, 5, SK.mid); r(g, 9, 2, 1, 5, SK.sh); r(g, 4, 6, 6, 1, SK.sh);
+                    // Kopftuch lila
+                    r(g, 3, 1, 8, 3, 0x6a3890); r(g, 4, 0, 6, 1, 0x6a3890);
+                    r(g, 4, 1, 1, 2, 0x9458b8);
+                    r(g, 6, 2, 1, 1, 0xf8d0f0); r(g, 9, 2, 1, 1, 0xf8d0f0);  // Weisse Pkt
+                    r(g, 5, 4, 1, 1, 0x000000); r(g, 8, 4, 1, 1, 0x000000);
+                    // Einkaufsnetz in rechter Hand
+                    r(g, 11, 11 + armR, 3, 4, 0xa0a098);
+                    r(g, 11, 11 + armR, 3, 1, 0xc8c8c0);
+                    r(g, 12, 12 + armR, 1, 1, 0xd8c030);  // Zitrone
+                    r(g, 11, 13 + armR, 1, 1, 0xc83020);  // Tomate
+                } },
+                { key: 'polizist', skin: 1, hair: 0, draw: (g, f, SK, HR) => {
+                    r(g, 3, 17, 10, 1, 0x000000, 0.4);
+                    const legSwap = f===0 ? 0 : 1;
+                    // Uniformhose 5-Nuancen dunkel-blau (Hi 0x204060 / Mid 0x0c1a30 / Sh 0x040a18 / AO 0x010204 / Var 0x183050)
+                    r(g, 5, 12, 2, 5, 0x0c1a30); r(g, 8, 12, 2, 5, 0x0c1a30);
+                    r(g, 5, 12, 1, 5, 0x204060); r(g, 8, 12, 1, 5, 0x204060);
+                    r(g, 5, 16 - legSwap, 2, 1, 0x010204); r(g, 8, 16 + legSwap, 2, 1, 0x010204);
+                    // Hemd hellblau + dunkle Weste
+                    r(g, 3, 7, 9, 6, 0x183050);
+                    r(g, 3, 7, 9, 1, 0x3a608a);
+                    r(g, 3, 7, 1, 6, 0x3a608a);
+                    r(g, 11, 7, 1, 6, 0x040a18);
+                    r(g, 3, 12, 9, 1, 0x010204);
+                    // Schulterklappen Silber + Dienstmarke
+                    r(g, 3, 7, 2, 1, 0xc8c8d0); r(g, 10, 7, 2, 1, 0xc8c8d0);
+                    r(g, 4, 9, 1, 1, 0xd8c030); r(g, 4, 10, 1, 1, 0xd8c030);  // Marke
+                    // Guertel + Funk
+                    r(g, 3, 11, 9, 1, 0x0a0a10);
+                    r(g, 10, 10, 1, 2, 0x1a1a1a);  // Funkgeraet
+                    const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
+                    r(g, 1, 7 + armL, 2, 4, 0x183050); r(g, 11, 7 + armR, 2, 4, 0x183050);
+                    r(g, 1, 11 + armL, 2, 1, SK.mid); r(g, 11, 11 + armR, 2, 1, SK.mid);
+                    r(g, 4, 2, 6, 5, SK.mid); r(g, 9, 2, 1, 5, SK.sh); r(g, 4, 6, 6, 1, SK.sh);
+                    // Polizei-Muetze dunkelblau mit silberner Schirm-Oberkante
+                    r(g, 3, 1, 8, 2, 0x0c1a30); r(g, 4, 0, 6, 1, 0x0c1a30);
+                    r(g, 3, 2, 8, 1, 0x010204);
+                    r(g, 6, 1, 2, 1, 0xd8c030);
+                    r(g, 5, 4, 1, 1, 0x000000); r(g, 8, 4, 1, 1, 0x000000);
+                    r(g, 5, 4, 4, 1, 0x1a1a1a, 0.3);  // Sonnenbrille
+                } },
+                { key: 'postbote', skin: 1, hair: 2, draw: (g, f, SK, HR) => {
+                    r(g, 3, 17, 10, 1, 0x000000, 0.4);
+                    const legSwap = f===0 ? 0 : 1;
+                    // Dunkelblaue Hose
+                    r(g, 5, 12, 2, 5, 0x1a2a3a); r(g, 8, 12, 2, 5, 0x1a2a3a);
+                    r(g, 5, 16 - legSwap, 2, 1, 0x060a10); r(g, 8, 16 + legSwap, 2, 1, 0x060a10);
+                    // Gelbe Post-Jacke 5-Nuancen (Hi 0xfff470 / Mid 0xe8c040 / Sh 0x947018 / AO 0x3a2808 / Var 0xffe888)
+                    r(g, 3, 7, 9, 6, 0xe8c040);
+                    r(g, 3, 7, 9, 1, 0xfff470);
+                    r(g, 3, 7, 1, 6, 0xfff470);
+                    r(g, 11, 7, 1, 6, 0x947018);
+                    r(g, 3, 12, 9, 1, 0x3a2808);
+                    r(g, 6, 10, 1, 1, 0xffe888);
+                    // Reflex-Streifen
+                    r(g, 3, 10, 9, 1, 0xf0f0e0, 0.6);
+                    // Post-Horn-Logo
+                    r(g, 6, 8, 2, 1, 0x1a1a1a);
+                    const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
+                    r(g, 1, 7 + armL, 2, 4, 0xe8c040); r(g, 11, 7 + armR, 2, 4, 0xe8c040);
+                    r(g, 1, 11 + armL, 2, 1, SK.mid); r(g, 11, 11 + armR, 2, 1, SK.mid);
+                    r(g, 4, 2, 6, 5, SK.mid); r(g, 9, 2, 1, 5, SK.sh); r(g, 4, 6, 6, 1, SK.sh);
+                    // Kappe
+                    r(g, 3, 1, 8, 2, 0xe8c040); r(g, 4, 0, 6, 1, 0xfff470);
+                    r(g, 5, 4, 1, 1, 0x000000); r(g, 8, 4, 1, 1, 0x000000);
+                    // Umhaenge-Tasche quer
+                    r(g, 3, 11, 9, 2, 0xa07038);
+                    r(g, 2, 8, 1, 4, 0xa07038);
+                    r(g, 3, 11, 9, 1, 0xc08860);
+                } },
+                { key: 'bauarb', skin: 2, hair: 1, draw: (g, f, SK, HR) => {
+                    r(g, 3, 17, 10, 1, 0x000000, 0.4);
+                    const legSwap = f===0 ? 0 : 1;
+                    // Arbeitshose grau
+                    r(g, 5, 12, 2, 5, 0x3a3830); r(g, 8, 12, 2, 5, 0x3a3830);
+                    r(g, 5, 16 - legSwap, 2, 1, 0x1a1810); r(g, 8, 16 + legSwap, 2, 1, 0x1a1810);
+                    // Warnweste orange 5-Nuancen (Hi 0xff8c20 / Mid 0xe85a08 / Sh 0x8a2800 / AO 0x3a1004 / Var 0xffb040)
+                    r(g, 3, 7, 9, 6, 0xe85a08);
+                    r(g, 3, 7, 9, 1, 0xff8c20);
+                    r(g, 3, 7, 1, 6, 0xff8c20);
+                    r(g, 11, 7, 1, 6, 0x8a2800);
+                    r(g, 3, 12, 9, 1, 0x3a1004);
+                    r(g, 6, 10, 1, 1, 0xffb040);
+                    // Reflex-Streifen weiss
+                    r(g, 3, 9, 9, 1, 0xf0f0f0, 0.7);
+                    r(g, 3, 11, 9, 1, 0xf0f0f0, 0.5);
+                    const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
+                    r(g, 1, 7 + armL, 2, 4, 0xe85a08); r(g, 11, 7 + armR, 2, 4, 0xe85a08);
+                    r(g, 1, 11 + armL, 2, 1, SK.mid); r(g, 11, 11 + armR, 2, 1, SK.mid);
+                    r(g, 4, 2, 6, 5, SK.mid); r(g, 9, 2, 1, 5, SK.sh); r(g, 4, 6, 6, 1, SK.sh);
+                    // Helm gelb
+                    r(g, 3, 1, 8, 2, 0xe8c040); r(g, 4, 0, 6, 1, 0xfff470);
+                    r(g, 3, 3, 8, 1, 0x947018);
+                    r(g, 5, 4, 1, 1, 0x000000); r(g, 8, 4, 1, 1, 0x000000);
+                    // Spitzhacke in der Hand (Griff schraeg)
+                    const pickDx = (f===0 ? 0 : 1);
+                    r(g, 11 + pickDx, 11 + armR, 1, 4, 0x8a4820);
+                    r(g, 10 + pickDx, 10 + armR, 3, 1, 0xa0a0a0);
+                    r(g, 9 + pickDx, 10 + armR, 1, 1, 0x707070);
+                } },
+                { key: 'student', skin: 0, hair: 2, draw: (g, f, SK, HR) => {
+                    r(g, 3, 17, 10, 1, 0x000000, 0.4);
+                    const legSwap = f===0 ? 0 : 1;
+                    // Jeans
+                    r(g, 5, 12, 2, 5, 0x3860a0); r(g, 8, 12, 2, 5, 0x3860a0);
+                    r(g, 5, 14, 2, 1, 0x1a4080);
+                    r(g, 5, 16 - legSwap, 2, 1, 0xc8b878); r(g, 8, 16 + legSwap, 2, 1, 0xc8b878);
+                    // Hoodie 5-Nuancen grau (Hi 0x9898a0 / Mid 0x606068 / Sh 0x30303a / AO 0x121218 / Var 0x7a7a84)
+                    r(g, 3, 7, 9, 6, 0x606068);
+                    r(g, 3, 7, 9, 1, 0x9898a0);
+                    r(g, 3, 7, 1, 6, 0x9898a0);
+                    r(g, 11, 7, 1, 6, 0x30303a);
+                    r(g, 3, 12, 9, 1, 0x121218);
+                    r(g, 6, 10, 1, 1, 0x7a7a84);
+                    // Kaenguru-Tasche
+                    r(g, 4, 11, 7, 1, 0x30303a);
+                    const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
+                    r(g, 1, 7 + armL, 2, 4, 0x606068); r(g, 11, 7 + armR, 2, 4, 0x606068);
+                    r(g, 1, 11 + armL, 2, 1, SK.mid); r(g, 11, 11 + armR, 2, 1, SK.mid);
+                    r(g, 4, 2, 6, 5, SK.mid); r(g, 9, 2, 1, 5, SK.sh); r(g, 4, 6, 6, 1, SK.sh);
+                    r(g, 4, 1, 6, 2, HR.mid); r(g, 5, 0, 4, 1, HR.mid);
+                    r(g, 4, 1, 1, 1, HR.sh);
+                    r(g, 5, 4, 1, 1, 0x000000); r(g, 8, 4, 1, 1, 0x000000);
+                    // Rucksack hinter dem Ruecken (rechts peekt raus)
+                    r(g, 12, 8, 1, 4, 0x206040);
+                    r(g, 12, 8, 1, 1, 0x40a870);
+                    // Kaffeebecher in rechter Hand
+                    r(g, 11, 12 + armR, 2, 2, 0xf0f0e0);
+                    r(g, 11, 12 + armR, 2, 1, 0xc8a080);
+                } },
+                { key: 'dealer', skin: 2, hair: 0, draw: (g, f, SK, HR) => {
+                    r(g, 3, 17, 10, 1, 0x000000, 0.42);
+                    const legSwap = f===0 ? 0 : 1;
+                    // Dunkle Jogginghose
+                    r(g, 5, 12, 2, 5, 0x18181c); r(g, 8, 12, 2, 5, 0x18181c);
+                    r(g, 5, 15, 2, 1, 0x2a2a30);  // weisser Streifen im Querschnitt tiefer
+                    r(g, 5, 16 - legSwap, 2, 1, 0x060608); r(g, 8, 16 + legSwap, 2, 1, 0x060608);
+                    r(g, 5, 16, 2, 1, 0xffffff, 0.2); r(g, 8, 16, 2, 1, 0xffffff, 0.2);  // Sneaker-Sohle
+                    // Kapuzen-Pullover schwarz 5-Nuancen (Hi 0x303038 / Mid 0x101014 / Sh 0x060608 / AO 0x000000 / Var 0x20202a)
+                    r(g, 3, 7, 9, 6, 0x101014);
+                    r(g, 3, 7, 9, 1, 0x303038);
+                    r(g, 3, 7, 1, 6, 0x303038);
+                    r(g, 11, 7, 1, 6, 0x060608);
+                    r(g, 3, 12, 9, 1, 0x000000);
+                    r(g, 6, 10, 1, 1, 0x20202a);
+                    // Kapuze ueber Kopf
+                    r(g, 3, 1, 8, 4, 0x101014);
+                    r(g, 4, 0, 6, 1, 0x101014);
+                    r(g, 3, 2, 1, 2, 0x303038);
+                    r(g, 10, 2, 1, 2, 0x060608);
+                    // Nur Mund und Augen im Dunkel
+                    r(g, 4, 3, 6, 3, SK.sh);  // Schatten im Kapuzen-Inneren
+                    r(g, 5, 4, 1, 1, 0xffffff); r(g, 8, 4, 1, 1, 0xffffff);
+                    r(g, 6, 5, 2, 1, 0x3a0808);
+                    const armL = f===0 ? -1 : 1, armR = f===0 ? 1 : -1;
+                    r(g, 1, 7 + armL, 2, 4, 0x101014); r(g, 11, 7 + armR, 2, 4, 0x101014);
+                    r(g, 1, 11 + armL, 2, 1, SK.mid); r(g, 11, 11 + armR, 2, 1, SK.mid);
+                    // Bauchtasche
+                    r(g, 4, 10, 7, 2, 0x1a1a24);
+                    r(g, 4, 10, 7, 1, 0x3a3a48);
+                    // Zigarette
+                    r(g, 0, 11 + armL, 2, 1, 0xf0f0e0);
+                    r(g, 0, 11 + armL, 1, 1, 0xff6020);
+                } }
+            ];
+            VARIANTS.forEach((v, idx) => {
+                const SK = SKINS[v.skin];
+                const HR = HAIRS[v.hair];
+                for (let f = 0; f < 2; f++) {
+                    const g = this.make.graphics({ x: 0, y: 0, add: false });
+                    v.draw(g, f, SK, HR);
                     g.generateTexture('party_npc_' + idx + '_' + f, 14, 18);
                     g.destroy();
                 }
@@ -10954,7 +11401,11 @@
                             const r = 16 + (n % 2) * 3;
                             const nx = p.x + Math.cos(ang) * r;
                             const ny = p.y - 1 + Math.sin(ang) * r * 0.4;
-                            const outfit = n % 3;
+                            // Fressgaeste bei Gosch: deterministische Auswahl aus 15 Outfits
+                            // per POI-Index, aber immer die ruhigen, touristen-tauglichen Typen
+                            // (Tourist, Postbote, Student, Oma, Rentner) damit die Szene stimmig bleibt.
+                            const GOSCH_PICK = [5, 11, 13, 9, 0];
+                            const outfit = GOSCH_PICK[(idx + n) % GOSCH_PICK.length];
                             const npc = this.add.sprite(nx, ny, 'party_npc_' + outfit + '_0');
                             npc.setDepth(94);
                             npc.setOrigin(0.5, 0.95);
@@ -11007,7 +11458,12 @@
                     const r = 14 + (n % 2) * 4;
                     const nx = p.x + Math.cos(ang) * r;
                     const ny = p.y - 2 + Math.sin(ang) * r * 0.4;
-                    const outfit = (idx + n) % 3;
+                    // Random aus 15 Outfits mit Nightlife-Bias: punkrot/punkgruen/
+                    // obdach/betrunken/dealer tauchen doppelt im Pool auf, damit die
+                    // Clubszene nicht komplett von Rentnern dominiert wird.
+                    const NIGHT_POOL = [1, 1, 2, 2, 3, 3, 6, 6, 14, 14, 0, 4, 5, 7, 8, 9, 10, 11, 12, 13];
+                    const seedN = ((idx * 2654435761) ^ (n * 374761393)) >>> 0;
+                    const outfit = NIGHT_POOL[seedN % NIGHT_POOL.length];
                     const npc = this.add.sprite(nx, ny, 'party_npc_' + outfit + '_0');
                     npc.setDepth(95);
                     npc.setOrigin(0.5, 0.95);
