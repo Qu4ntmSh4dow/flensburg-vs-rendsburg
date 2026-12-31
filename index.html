@@ -6228,11 +6228,14 @@
             // Pseudo-3D-Gebaeude im Pennergame-Stil: Side-Walls + versetztes Dach.
             // Sonne scheint von Suedosten (unten/rechts) -> Dach wird nach
             // Nordwesten versetzt (oben/links), Suedost-Wand sichtbar.
-            // AGENDA "Isometrische Verstaerkung": Dach-Offset dramatischer, vorher
-            // -0.35 / -1.0 (fast Top-Down). Jetzt -0.5 / -1.3 fuer sichtbarere
-            // Side-Walls und tieferes 2.5D-Gefuehl aus 30-Grad-Pseudoperspektive.
-            const SUN_OFFSET_X = -0.5;   // Dach weiter nach West (war -0.35)
-            const SUN_OFFSET_Y = -1.3;   // Dach weiter nach Nord (war -1.0)
+            // Baustein 04 (Pennergame-Giebel): Dach-Offset-Vektor bei 2-Stockwerke-
+            // Haeusern auf (-6, -10) Welt-Pixel setzen. Mit vh=10 (Mindest-vh unten)
+            // und SUN_OFFSET_X=-0.6, SUN_OFFSET_Y=-1.0 ergibt das exakt dx=-6, dy=-10
+            // und zeigt eine volle Westfassade wie beim POLIZEI-Haus im Pennergame-
+            // Referenzbild. Vorher -0.5 / -1.3 bei vh=7 (levels*3.5) = dx=-3.5, dy=-9.1,
+            // Westwand war schmaler Keil.
+            const SUN_OFFSET_X = -0.6;   // Dach-Offset-Vektor X (war -0.5, Baustein 04)
+            const SUN_OFFSET_Y = -1.0;   // Dach-Offset-Vektor Y (war -1.3, Baustein 04)
 
             // 1) Schatten (am Boden, nach Suedosten)
             buildings.forEach(w => {
@@ -6260,10 +6263,16 @@
                 if (!levels || isNaN(levels)) {
                     levels = Math.max(2, Math.min(5, Math.floor(Math.sqrt(bw * bh) / 18) + 2));
                 }
-                // AGENDA "Isometrische Verstaerkung": Side-Walls 1,4x hoeher (vorher
-                // min(16, levels*2.5)), damit die Pseudo-3D-Fassaden nicht mehr als
-                // flache Balken wirken. Deckel bei 22 Pixel halt Reihenhaeuser in Form.
-                const vh = Math.min(22, levels * 3.5);
+                // Baustein 04 - Side-Wall-Trapez verstaerken auf 50 % Hausbreite.
+                // Mindest-vh=14 Welt-Pixel bei <2 Stockwerken (Fassade muss sichtbar
+                // bleiben). Bei 2 Stockwerken vh=10, kombiniert mit SUN_OFFSET
+                // (-0.6, -1.0) ergibt sich Dach-Offset-Vektor (-6, -10) exakt wie
+                // in der AGENDA gefordert. Darueber Linear bis Deckel 22 Welt-Pixel
+                // (Reihenhaeuser bleiben in Form). Vorher levels*3.5 -> bei levels=2
+                // nur vh=7, Westwand kaum sichtbar.
+                const vh = (levels < 2)
+                    ? 14
+                    : Math.min(22, 10 + (levels - 2) * 3);
                 const dx3d = SUN_OFFSET_X * vh;
                 const dy3d = SUN_OFFSET_Y * vh;
 
