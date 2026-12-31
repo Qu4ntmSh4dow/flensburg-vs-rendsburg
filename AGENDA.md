@@ -176,7 +176,7 @@ Alle Lichtquellen (Laternen-Kegel `lampLight` 112x112, Autoscheinwerfer-Dreieck 
 
 ### Python-Pipeline
 
-- [ ] Fassaden-Varianten-Generator ueber Perlin-Seeds pro Haus
+- [x] Fassaden-Varianten-Generator ueber Perlin-Seeds pro Haus (`pipeline/facades_per_building.py`, vektorisiertes numpy, default `--sub 4` -> 64 128x128-Haeuser aus 16 Basis-Paletten. Pro Haus eigener Perlin-Seed `base_seed*1000 + sub_idx*7919`, perlin_scale 0.75..1.35x, perlin_amp 0.70..1.45x, Moos 0.60..1.55x, Verwitterung 0.70..1.40x, Hue-Jitter +-9 Grad auf Variation, Lightness-Jitter +-6 % auf Mid, brick_h 3..5, brick_w 8..10, row_offset 3..5. Ausgabe: `data/facades/facades_per_building_fl_atlas.png` 24 FL-Haeuser Hex `0x8c4428/0x944a2c/0x823e24/0xa06c3a/0x6c2818/0xd8c8a0`, `facades_per_building_rd_atlas.png` 24 RD-Haeuser Hex `0x9c7640/0xa87a44/0x6e5a3a/0x8a3e24/0x74602e/0xc8c4b4`, `facades_per_building_shop_atlas.png` 8 Shops Hex `0x948e7c/0x4e5a54`, `facades_per_building_fachwerk_atlas.png` 8 Fachwerk Hex `0xbaa870/0xae9c66` plus `facades_per_building_meta.json` Mapping. Mit `--write-pngs` zusaetzlich 64 Einzel-PNGs in `data/facades/per_building/`. Laufzeit 2.3 s auf Python 3.12 + numpy 2.6 + Pillow 13.)
 - [ ] Dach-Varianten-Generator (Schindel, Flach, Giebel) als PNG
 - [ ] Palette-Extraktion aus Satellitenbild
 - [ ] Automatisches Pennergame-Referenzbild-Vergleich (SSIM-Score vs Pennergame-Reeperbahn-Screenshot)
