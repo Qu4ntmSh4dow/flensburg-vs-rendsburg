@@ -54,6 +54,12 @@ Reihenfolge der Themen, kein Datum. Jeder Baustein ist ein voller Tag Arbeit. De
 
 - [ ] **Baustein 14 - Kamera-Ruhe**: Camera-Lerp von aktuell variierend auf fest 0.15 setzen. Kein dynamisches Zoomen mehr. `CAMERA_ZOOM` steht fest auf 3.5 (aus Baustein 01). Keine Snap-Moves beim Teleporten (stattdessen 400 ms Fade-Out plus Reposition plus Fade-In). Sanfte Pennergame-Kamera.
 
+- [x] **Pennergame-Spieler-Sprite**: `makePlayerSprite` komplett ersetzt durch 18x20-Chibi mit grossem Kopf (10x8 oben), kurzen Beinen (6x6 unten), Trenchcoat-Braun 0x5a3a20 Mantel mit Shadow 0x2a1810 und Hi 0x7c5230, Schiebermuetze grau 0x3a3a40, Haut hell 0xd8a878 mit Shadow 0xa87050 und 1-Pixel-Augen. Linke Hand haelt Pilsener-Flaschenstummel 0x2a1814 mit Gold-Etikett-Hi 0xe8b840. 4 Frames pro Richtung (down/up/side), Beine wechseln zwischen 2 Positionen fuer Walk-Cycle.
+
+- [x] **Penner-NPCs**: 5 Penner-Chibi-Charaktere (16x22) ueber `makePennerNpcSprites`: Rentner (grauer Mantel, Fedora, Gehstock), Rocker (schwarze Lederjacke mit Nieten, lange schwarze Haare), Alte Dame (lila Kopftuch mit weissen Punkten, Einkaufsnetz), Jugendlicher (gruener Kapuzenpulli, Skateboard unter dem Arm), Veteran (Olivjacke M65-Stil mit 4 Brusttaschen, Militaermuetze mit Goldstern, Hundeleine mit schwarzem Mini-Hund). Spawn: 15 Penner-NPCs pro Stadt auf Buergersteigen (14-20 Px seitlich der Fahrbahn), Sinus-Pendelbewegung +-20 Welt-Pixel entlang Strassen-Tangente, 2-Frame-Walk-Cycle alle 320 ms. Zusaetzlich 25 % Chance pro Exerzierplatz-Bank fuer sitzenden Penner mit Idle-Animation.
+
+- [x] **Einkaufswagen**: 14x12 Drahtgitter-Korb-Sprite `makeShoppingCartSprite` als `shopping_cart`: Korbrahmen oben + unten + seitlich + 2 horizontale Streben + 4 vertikale Draht-Streben (Mid 0x7a7a84 / Sh 0x3a3a44 / Hi 0xc8c8d0), Griff hinten hoch ragend, 2 schwarze 2x2-Raeder unten, Rost-Pixel 0x7a3020 an 2 Stellen. Inhalt oben rausschauend: 3 Pfandflaschen (2 braun 0x2a1814 + 1 gruen 0x184028) mit Chrom-Kappen 0xc8c8d0 und Flensburger-Gold-Etikett 0xe8b840, zusammengerollte Zeitung. Exakt 2 Penner (Rentner + Oma) pro Stadt bekommen einen Einkaufswagen zugewiesen, der ihnen beim Pendeln folgt.
+
 ---
 
 ## Backlog (nach den 14 Bausteinen)

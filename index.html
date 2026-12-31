@@ -602,6 +602,8 @@
             // + Baustellen-Props fuer die abgebrochene Schiffbruecke-Promenade.
             if (this.makeAllClubFacades)      this.makeAllClubFacades();
             if (this.makePartyNpcSprite)      this.makePartyNpcSprite();
+            if (this.makePennerNpcSprites)    this.makePennerNpcSprites();
+            if (this.makeShoppingCartSprite)  this.makeShoppingCartSprite();
             if (this.makeBauzaunSprite)       this.makeBauzaunSprite();
             if (this.makeSchuttSprite)        this.makeSchuttSprite();
             if (this.makeBaustellenbakeSprite) this.makeBaustellenbakeSprite();
@@ -2294,6 +2296,383 @@
             });
         }
 
+        makePennerNpcSprites() {
+            // 5 Penner-Chibi-NPCs im Pennergame-Stil: 16x22, grosser Kopf, Mantel,
+            // je 2 Frames (Stand A/B) + spiegelbar per setFlipX.
+            // Varianten:
+            //   rentner   - grauer Mantel, Hut, Gehstock
+            //   rocker    - schwarze Lederjacke, lange Haare
+            //   oma       - lila Kopftuch, Einkaufsnetz
+            //   jugend    - Kapuzenpulli, Skateboard
+            //   veteran   - Olivjacke, Militaermuetze, Hundeleine
+            const W = 16, H = 22;
+            const SKIN = { hi: 0xeec8a0, mid: 0xd8a878, sh: 0xa87050, ao: 0x6a4028 };
+            const r = (g, x, y, w, h, c, a) => { g.fillStyle(c, a == null ? 1 : a); g.fillRect(x, y, w, h); };
+
+            // ---------- RENTNER: grauer Mantel + Fedora + Gehstock ----------
+            const drawRentner = (frame) => {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                const legSwap = (frame === 1) ? 1 : 0;
+                // Bodenschatten
+                r(g, 3, 21, 10, 1, 0x000000, 0.42);
+                r(g, 4, 20, 8, 1, 0x000000, 0.2);
+                // Beine (grau-braun Hose)
+                r(g, 6, 15, 2, 5, 0x3a3230);
+                r(g, 9, 15, 2, 5, 0x3a3230);
+                r(g, 6, 19, 2, 1, 0x1a1414);
+                r(g, 9, 19, 2, 1, 0x1a1414);
+                // Schuhe (schwarz-braun)
+                r(g, 5, 19 - legSwap, 3, 1, 0x2a1810);
+                r(g, 9, 19 + legSwap, 3, 1, 0x2a1810);
+                // Mantel: grau mit Shadow + Hi + Guertel
+                r(g, 3, 8, 10, 8, 0x5a5a5a);
+                r(g, 3, 8, 10, 1, 0x7a7a7a);         // Hi Schulter
+                r(g, 3, 15, 10, 1, 0x2a2a2a);        // AO Saum
+                r(g, 12, 8, 1, 8, 0x3a3a3a);         // rechte Flanke
+                r(g, 3, 12, 10, 1, 0x3a3a3a);        // Guertel
+                r(g, 7, 9, 1, 6, 0x3a3a3a);          // Knopfleiste
+                // Arme (Mantel)
+                r(g, 1, 9, 2, 5, 0x5a5a5a);
+                r(g, 13, 9, 2, 5, 0x5a5a5a);
+                r(g, 1, 9, 1, 5, 0x7a7a7a);
+                // Haende: links Gehstock, rechts frei
+                r(g, 13, 13, 2, 2, SKIN.mid);
+                r(g, 1, 13, 2, 2, SKIN.mid);
+                // Gehstock in linker Hand (vertikaler Stab bis Boden)
+                r(g, 0, 14, 1, 7, 0x3a2410);
+                r(g, 0, 13, 2, 1, 0x7a5030);         // Knaufgriff
+                r(g, -1, 20, 3, 1, 0x1a0e04, 0.6);   // Boden-Beruehr-Ring
+                // Kopf (gross)
+                r(g, 3, 2, 10, 6, SKIN.mid);
+                r(g, 12, 3, 1, 5, SKIN.sh);
+                r(g, 3, 7, 10, 1, SKIN.sh);
+                // Weisse Haare am Rand (unter Hut)
+                r(g, 3, 5, 1, 2, 0xd8d8d0);
+                r(g, 12, 5, 1, 2, 0xd8d8d0);
+                // Fedora-Hut: breiter Rand + Kopfteil
+                r(g, 2, 2, 12, 1, 0x1a0e04);           // Rand
+                r(g, 4, 0, 8, 2, 0x2a1810);           // Kopfteil
+                r(g, 4, 0, 8, 1, 0x4a2814);           // Hi oben
+                r(g, 4, 2, 8, 1, 0x7a4828);           // Hutband
+                // Augen + Nase + Mund
+                r(g, 5, 4, 1, 1, 0x1a1a1a);
+                r(g, 10, 4, 1, 1, 0x1a1a1a);
+                r(g, 8, 4, 1, 1, SKIN.sh);            // Nase
+                r(g, 7, 6, 2, 1, 0x7a3020);           // Mund (duenn)
+                // Grauer Schnurrbart
+                r(g, 6, 5, 4, 1, 0xa0a098);
+                return g;
+            };
+
+            // ---------- ROCKER: schwarze Lederjacke + lange schwarze Haare ----------
+            const drawRocker = (frame) => {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                const legSwap = (frame === 1) ? 1 : 0;
+                r(g, 3, 21, 10, 1, 0x000000, 0.42);
+                // Beine (schwarze Jeans, eng)
+                r(g, 6, 14, 2, 6, 0x0a0a10);
+                r(g, 9, 14, 2, 6, 0x0a0a10);
+                r(g, 6, 19, 2, 1, 0x1a1a24);
+                r(g, 9, 19, 2, 1, 0x1a1a24);
+                // Stiefel (schwarz)
+                r(g, 5, 19 - legSwap, 3, 1, 0x1a1414);
+                r(g, 9, 19 + legSwap, 3, 1, 0x1a1414);
+                // Lederjacke (schwarz mit Reflex)
+                r(g, 3, 8, 10, 7, 0x0a0a14);
+                r(g, 3, 8, 10, 1, 0x3a3a44);         // Hi Schulter
+                r(g, 3, 14, 10, 1, 0x05050a);        // AO
+                r(g, 12, 8, 1, 7, 0x05050a);
+                // Reissverschluss (silber)
+                r(g, 7, 9, 2, 5, 0x1a1a24);
+                r(g, 8, 9, 1, 5, 0x7a7a84);
+                // Nieten auf den Schultern (3 silber)
+                r(g, 4, 8, 1, 1, 0xc8c8d0);
+                r(g, 6, 8, 1, 1, 0xc8c8d0);
+                r(g, 10, 8, 1, 1, 0xc8c8d0);
+                // Arme (Lederjacke)
+                r(g, 1, 9, 2, 5, 0x0a0a14);
+                r(g, 13, 9, 2, 5, 0x0a0a14);
+                r(g, 1, 9, 1, 5, 0x3a3a44);
+                // Haende
+                r(g, 1, 13, 2, 2, SKIN.mid);
+                r(g, 13, 13, 2, 2, SKIN.mid);
+                // Kopf
+                r(g, 3, 2, 10, 6, SKIN.mid);
+                r(g, 12, 3, 1, 5, SKIN.sh);
+                r(g, 3, 7, 10, 1, SKIN.sh);
+                // Lange schwarze Haare (Rand unten + hinten)
+                r(g, 2, 2, 1, 7, 0x0a0a10);
+                r(g, 13, 2, 1, 7, 0x0a0a10);
+                r(g, 3, 1, 10, 2, 0x0a0a10);
+                r(g, 4, 3, 1, 3, 0x0a0a10);
+                r(g, 11, 3, 1, 3, 0x0a0a10);
+                // Haare am Reflex
+                r(g, 5, 1, 2, 1, 0x1a1a24);
+                // Augen (finster)
+                r(g, 5, 4, 1, 1, 0x1a1a1a);
+                r(g, 10, 4, 1, 1, 0x1a1a1a);
+                // Augenbrauen
+                r(g, 5, 3, 1, 1, 0x0a0a10);
+                r(g, 10, 3, 1, 1, 0x0a0a10);
+                // Mund + Kinnbart
+                r(g, 7, 6, 2, 1, 0x4a1810);
+                r(g, 7, 7, 2, 1, 0x1a0e04);
+                return g;
+            };
+
+            // ---------- OMA/ALTE DAME: lila Kopftuch + Einkaufsnetz ----------
+            const drawOma = (frame) => {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                const legSwap = (frame === 1) ? 1 : 0;
+                r(g, 3, 21, 10, 1, 0x000000, 0.42);
+                // Beine (dunkle Strumpfhose)
+                r(g, 6, 15, 2, 5, 0x2a1814);
+                r(g, 9, 15, 2, 5, 0x2a1814);
+                // Pantoffeln (graubraun)
+                r(g, 5, 19 - legSwap, 3, 1, 0x4a3020);
+                r(g, 9, 19 + legSwap, 3, 1, 0x4a3020);
+                // Lila Wintermantel
+                r(g, 3, 8, 10, 8, 0x5a2868);
+                r(g, 3, 8, 10, 1, 0x7a3888);         // Hi
+                r(g, 3, 15, 10, 1, 0x2a1030);        // AO
+                r(g, 12, 8, 1, 8, 0x3a1848);         // Flanke
+                // Mantel-Knopfleiste (3 Perlmutt)
+                r(g, 7, 10, 1, 1, 0xf0e8d0);
+                r(g, 7, 12, 1, 1, 0xf0e8d0);
+                r(g, 7, 14, 1, 1, 0xf0e8d0);
+                // Arme
+                r(g, 1, 9, 2, 5, 0x5a2868);
+                r(g, 13, 9, 2, 5, 0x5a2868);
+                // Haende
+                r(g, 13, 13, 2, 2, SKIN.mid);
+                r(g, 1, 13, 2, 2, SKIN.mid);
+                // Einkaufsnetz in rechter Hand (Gitter 4x5)
+                r(g, 13, 15, 4, 5, 0x6a5848, 0.45);
+                r(g, 13, 15, 4, 1, 0x3a3028);
+                r(g, 13, 19, 4, 1, 0x3a3028);
+                r(g, 13, 15, 1, 5, 0x3a3028);
+                r(g, 16, 15, 1, 5, 0x3a3028);
+                r(g, 14, 17, 1, 1, 0x2a4820);       // gruenes Gemuese im Netz
+                r(g, 15, 18, 1, 1, 0xd8a830);       // Zitrone
+                // Kopf
+                r(g, 3, 2, 10, 6, SKIN.mid);
+                r(g, 12, 3, 1, 5, SKIN.sh);
+                r(g, 3, 7, 10, 1, SKIN.sh);
+                // Kopftuch lila (bedeckt oben + seitlich)
+                r(g, 2, 1, 12, 3, 0x7a3888);
+                r(g, 3, 4, 1, 3, 0x7a3888);         // links runter
+                r(g, 12, 4, 1, 3, 0x7a3888);        // rechts runter
+                r(g, 2, 1, 12, 1, 0x9a58a8);        // Hi
+                r(g, 3, 3, 10, 1, 0x5a2868);        // AO
+                // Weisse Punkte auf Kopftuch
+                r(g, 5, 2, 1, 1, 0xf0e8d0);
+                r(g, 9, 2, 1, 1, 0xf0e8d0);
+                r(g, 11, 1, 1, 1, 0xf0e8d0);
+                // Gesicht: gerunzelt
+                r(g, 5, 5, 1, 1, 0x1a1a1a);         // Auge li
+                r(g, 10, 5, 1, 1, 0x1a1a1a);        // Auge re
+                r(g, 7, 6, 2, 1, 0x7a3020);         // Mund
+                r(g, 4, 7, 1, 1, SKIN.ao);          // Falte
+                return g;
+            };
+
+            // ---------- JUGENDLICHER: Hoodie + Skateboard ----------
+            const drawJugend = (frame) => {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                const legSwap = (frame === 1) ? 1 : 0;
+                r(g, 3, 21, 10, 1, 0x000000, 0.42);
+                // Beine (Jeans)
+                r(g, 6, 14, 2, 6, 0x1e3058);
+                r(g, 9, 14, 2, 6, 0x1e3058);
+                r(g, 6, 19, 2, 1, 0x0e1830);
+                r(g, 9, 19, 2, 1, 0x0e1830);
+                // Sneaker (bunt, weiss-rot)
+                r(g, 5, 19 - legSwap, 3, 1, 0xf0e8d0);
+                r(g, 9, 19 + legSwap, 3, 1, 0xf0e8d0);
+                r(g, 5, 20 - legSwap, 3, 1, 0xc82820);
+                r(g, 9, 20 + legSwap, 3, 1, 0xc82820);
+                // Kapuzenpulli (grau-gruen)
+                r(g, 3, 8, 10, 7, 0x3a4a3a);
+                r(g, 3, 8, 10, 1, 0x5a6a5a);         // Hi
+                r(g, 3, 14, 10, 1, 0x1a2a1a);        // AO
+                r(g, 12, 8, 1, 7, 0x2a3a2a);
+                // Kaenguru-Tasche (dunkler)
+                r(g, 5, 11, 6, 3, 0x2a3a2a);
+                r(g, 5, 11, 6, 1, 0x1a2a1a);
+                r(g, 7, 11, 2, 3, 0x0a1a0a);         // Mittelteilung
+                // Arme
+                r(g, 1, 9, 2, 5, 0x3a4a3a);
+                r(g, 13, 9, 2, 5, 0x3a4a3a);
+                // Haende in Taschen -> nur kleine Ansatz
+                r(g, 1, 13, 2, 1, SKIN.mid);
+                r(g, 13, 13, 2, 1, SKIN.mid);
+                // Kopf
+                r(g, 3, 2, 10, 6, SKIN.mid);
+                r(g, 12, 3, 1, 5, SKIN.sh);
+                r(g, 3, 7, 10, 1, SKIN.sh);
+                // Kapuze (Hoodie-Rand oben + hinten)
+                r(g, 2, 1, 12, 2, 0x3a4a3a);
+                r(g, 2, 1, 12, 1, 0x5a6a5a);
+                r(g, 3, 3, 1, 4, 0x3a4a3a);          // Kapuze seitlich li
+                r(g, 12, 3, 1, 4, 0x3a4a3a);         // Kapuze seitlich re
+                // Pony unter der Kapuze
+                r(g, 5, 3, 6, 1, 0x4a3020);
+                // Augen
+                r(g, 5, 4, 1, 1, 0x1a1a1a);
+                r(g, 10, 4, 1, 1, 0x1a1a1a);
+                r(g, 7, 6, 2, 1, 0x7a3020);
+                // Skateboard unter dem rechten Arm (horizontal)
+                r(g, 13, 17, 6, 2, 0x2a1810);
+                r(g, 13, 17, 6, 1, 0x4a2814);        // Hi
+                r(g, 13, 18, 6, 1, 0x1a0e04);        // AO
+                r(g, 14, 19, 1, 1, 0x3a3a3a);        // Rolle links
+                r(g, 17, 19, 1, 1, 0x3a3a3a);        // Rolle rechts
+                return g;
+            };
+
+            // ---------- VETERAN: Olivjacke + Militaermuetze + Hundeleine ----------
+            const drawVeteran = (frame) => {
+                const g = this.make.graphics({ x: 0, y: 0, add: false });
+                const legSwap = (frame === 1) ? 1 : 0;
+                r(g, 3, 21, 10, 1, 0x000000, 0.42);
+                // Militaer-Hose (oliv)
+                r(g, 6, 14, 2, 6, 0x4a5028);
+                r(g, 9, 14, 2, 6, 0x4a5028);
+                r(g, 6, 19, 2, 1, 0x2a3018);
+                r(g, 9, 19, 2, 1, 0x2a3018);
+                // Militaer-Stiefel (schwarz, hoch)
+                r(g, 5, 18 - legSwap, 3, 2, 0x1a1410);
+                r(g, 9, 18 + legSwap, 3, 2, 0x1a1410);
+                // Olivjacke (M65-Style)
+                r(g, 3, 8, 10, 7, 0x3a4028);
+                r(g, 3, 8, 10, 1, 0x5a6038);         // Hi
+                r(g, 3, 14, 10, 1, 0x1a2010);        // AO
+                r(g, 12, 8, 1, 7, 0x2a2e18);
+                // 4 Brusttaschen (Patch-Pockets)
+                r(g, 4, 10, 2, 2, 0x2a2e18);
+                r(g, 10, 10, 2, 2, 0x2a2e18);
+                r(g, 4, 10, 2, 1, 0x4a5028);
+                r(g, 10, 10, 2, 1, 0x4a5028);
+                // Reissverschluss
+                r(g, 7, 9, 2, 5, 0x1a2010);
+                r(g, 8, 9, 1, 5, 0x7a7a4a);
+                // Arme
+                r(g, 1, 9, 2, 5, 0x3a4028);
+                r(g, 13, 9, 2, 5, 0x3a4028);
+                // Haende
+                r(g, 1, 13, 2, 2, SKIN.mid);
+                r(g, 13, 13, 2, 2, SKIN.mid);
+                // Hundeleine (haengt von rechter Hand runter + schwarzer Hund daneben)
+                r(g, 14, 15, 1, 3, 0x7a3020);
+                r(g, 15, 18, 1, 2, 0x7a3020);
+                // Mini-Hund (schwarz, 4x3) rechts unten
+                r(g, 15, 17, 1, 1, 0x1a1a1a);        // Kopf
+                r(g, 14, 18, 1, 1, 0x1a1a1a);
+                r(g, 14, 19, 3, 1, 0x0a0a0a);        // Koerper
+                r(g, 17, 18, 1, 1, 0x1a1a1a);        // Schwanz
+                r(g, 15, 17, 1, 1, 0xc8c8d0);        // Auge
+                // Kopf
+                r(g, 3, 2, 10, 6, SKIN.mid);
+                r(g, 12, 3, 1, 5, SKIN.sh);
+                r(g, 3, 7, 10, 1, SKIN.sh);
+                // Militaer-Muetze (Schirmmuetze, oliv)
+                r(g, 2, 1, 12, 1, 0x1a2010);
+                r(g, 3, 0, 10, 2, 0x4a5028);
+                r(g, 3, 0, 10, 1, 0x6a7038);
+                r(g, 3, 2, 10, 1, 0x1a2010);
+                r(g, 2, 2, 12, 1, 0x1a2010);         // Schirm
+                // Stern-Abzeichen (gold) auf Muetze
+                r(g, 8, 1, 1, 1, 0xe8b840);
+                // Grauer Schnurrbart + Bart
+                r(g, 5, 5, 6, 1, 0xa0a098);
+                r(g, 5, 6, 6, 1, 0x7a7a74);
+                // Augen
+                r(g, 5, 4, 1, 1, 0x1a1a1a);
+                r(g, 10, 4, 1, 1, 0x1a1a1a);
+                // Narbe (klein, dunkelrot) auf rechter Wange
+                r(g, 11, 5, 1, 1, 0x7a2010);
+                return g;
+            };
+
+            const variants = [
+                { key: 'penner_rentner',  draw: drawRentner },
+                { key: 'penner_rocker',   draw: drawRocker },
+                { key: 'penner_oma',      draw: drawOma },
+                { key: 'penner_jugend',   draw: drawJugend },
+                { key: 'penner_veteran',  draw: drawVeteran }
+            ];
+            variants.forEach(v => {
+                for (let f = 0; f < 2; f++) {
+                    const g = v.draw(f);
+                    g.generateTexture(v.key + '_' + f, W, H);
+                    g.destroy();
+                }
+            });
+            BootScene.PENNER_NPC_KEYS = variants.map(v => v.key);
+        }
+
+        makeShoppingCartSprite() {
+            // 14x12 Pennergame-Einkaufswagen von schraeg oben: Drahtgitter-Korb
+            // mit 2 Raedern + Flaschen/Muellstapel oben rausschauend.
+            // Metallfarben: Hi 0xc8c8d0, Mid 0x7a7a84, Sh 0x3a3a44, AO 0x1a1a24, Rost 0x7a3020
+            const W = 14, H = 12;
+            const g = this.make.graphics({ x: 0, y: 0, add: false });
+            const r = (x, y, w, h, c, a) => { g.fillStyle(c, a == null ? 1 : a); g.fillRect(x, y, w, h); };
+            // Boden-Schatten
+            r(2, 11, 10, 1, 0x000000, 0.45);
+            r(1, 10, 12, 1, 0x000000, 0.25);
+            // Korbrahmen (Draht): Umriss + Diagonalen + horizontale Streben
+            // Korpus 11x6 bei (1, 4..9)
+            r(1, 4, 11, 1, 0x7a7a84);           // Oberer Rand
+            r(1, 9, 11, 1, 0x3a3a44);           // Unterer Rand
+            r(1, 4, 1, 6, 0x7a7a84);            // linker Rand
+            r(11, 4, 1, 6, 0x3a3a44);           // rechter Rand
+            // Draht-Gitter: 2 horizontale Streben
+            r(2, 6, 10, 1, 0x7a7a84);
+            r(2, 8, 10, 1, 0x7a7a84);
+            // Vertikale Streben (Draht)
+            for (let x = 3; x < 11; x += 2) {
+                r(x, 5, 1, 4, 0x3a3a44);
+            }
+            // Highlights: oben + oberer Rand
+            r(1, 4, 11, 1, 0xc8c8d0);
+            r(2, 5, 9, 1, 0x7a7a84, 0.6);
+            // Griff am Heck (hinten, hoch)
+            r(0, 3, 2, 1, 0x7a7a84);
+            r(0, 2, 1, 2, 0x7a7a84);
+            r(0, 1, 1, 1, 0xc8c8d0);
+            // Fahrgestell (2 vertikale Stangen)
+            r(2, 9, 1, 2, 0x3a3a44);
+            r(10, 9, 1, 2, 0x3a3a44);
+            // Rost-Flecken
+            r(1, 7, 1, 1, 0x7a3020);
+            r(11, 6, 1, 1, 0x7a3020);
+            // 2 Raeder (schwarz, je 2x2)
+            r(2, 10, 2, 2, 0x1a1a1a);
+            r(10, 10, 2, 2, 0x1a1a1a);
+            r(2, 10, 1, 1, 0x3a3a3a);
+            r(10, 10, 1, 1, 0x3a3a3a);
+            // Inhalt: Flaschen + Kram stapeln sich oben raus
+            // Pfandflaschen (3x, dunkelbraun)
+            r(3, 2, 2, 3, 0x2a1814);            // Flasche 1
+            r(3, 2, 1, 3, 0x4a2820);            // Reflex
+            r(3, 1, 2, 1, 0xc8c8d0);            // Kappe
+            r(6, 1, 2, 4, 0x2a1814);            // Flasche 2 (groesser)
+            r(6, 1, 1, 4, 0x4a2820);
+            r(6, 0, 2, 1, 0xc8c8d0);
+            r(9, 2, 2, 3, 0x184028);            // Flasche 3 (gruen)
+            r(9, 2, 1, 3, 0x2a5a38);
+            r(9, 1, 2, 1, 0xc8c8d0);
+            // Gold-Etikett auf einer Flasche (Flensburger)
+            r(6, 3, 2, 1, 0xe8b840);
+            // Zusammengerollte Zeitung
+            r(4, 4, 2, 1, 0xd8c8a8);
+            r(4, 4, 2, 1, 0xa08858, 0.5);
+
+            g.generateTexture('shopping_cart', W, H);
+            g.destroy();
+        }
+
         makeBauzaunSprite() {
             // Bauzaun rot-weiss gestreift, 24x14 (Bake-Segment).
             // 5 Nuancen: Hi weiss 0xf0ebd8, Mid rot 0xc82820, Sh dunkelrot 0x8a1414,
@@ -2445,32 +2824,58 @@
                         if (icon[yy][xx] === "1") g.fillRect(sx + xx, 16 + yy, 1, 1);
                     }
                 }
-                // Dunkle Holztuer (bauchig, mit Klinke + oberer Rundung)
-                g.fillStyle(0x100804, 1); g.fillRect(W/2-3, H-9, 6, 9);
-                g.fillStyle(0x201008, 1); g.fillRect(W/2-3, H-9, 1, 9);
-                g.fillStyle(woodHi,   0.4); g.fillRect(W/2-3, H-9, 6, 1);
-                // Klinke gold
-                g.fillStyle(0xd8a830, 1); g.fillRect(W/2+1, H-5, 1, 1);
-                // Stein-Schwelle
-                g.fillStyle(0x5a5648, 1); g.fillRect(W/2-4, H-3, 8, 1);
+                // Baustein 10: 4x8 dunkler Tuerrahmen (0x1a0a04) mit 1-Pixel
+                // warmem Lichtschein (0xffcc44) am oberen Rand; schmaler als
+                // zuvor (war 6x9) und bewusst eingerueckt. Klinke bleibt gold.
+                const doorX = Math.floor(W/2) - 2;   // 4-Pixel-Tuer zentriert
+                const doorY = H - 8;                 // 8 Pixel hoch
+                // Tuer-Grundflaeche
+                g.fillStyle(0x1a0a04, 1); g.fillRect(doorX, doorY, 4, 8);
+                // Linke Innenkante leicht angehoben (Holzplatte)
+                g.fillStyle(0x2a1408, 1); g.fillRect(doorX, doorY + 1, 1, 6);
+                // 1-Welt-Pixel warmer Lichtschein oben am Rahmen (0xffcc44)
+                g.fillStyle(0xffcc44, 1); g.fillRect(doorX, doorY, 4, 1);
+                // Zarter zweiter Schein-Pixel seitlich (Spill)
+                g.fillStyle(0xffcc44, 0.45);
+                g.fillRect(doorX - 1, doorY, 1, 1);
+                g.fillRect(doorX + 4, doorY, 1, 1);
+                // Klinke gold (rechte Haelfte der Tuer, mittig)
+                g.fillStyle(0xd8a830, 1); g.fillRect(doorX + 3, doorY + 4, 1, 1);
+                // Stein-Schwelle unter der Tuer
+                g.fillStyle(0x5a5648, 1); g.fillRect(doorX - 1, H - 2, 6, 1);
                 g.generateTexture('kneipe_' + key, W, H);
                 g.destroy();
 
-                // --- Neon-Overlay (16x8) mit Chromatic-Aberration-Rand ---
-                const NW = 16, NH = 8;
+                // --- Baustein 10: Neon-Overlay 20x6 mit Pink/Cyan/Orange-Spray ---
+                // 5 Nuancen Hi/Mid/Shadow/AO/Variation per Farbe erreichen wir ueber
+                // zusaetzliche halbtransparente Glow-Ringe plus Spraypunkte.
+                const NW = 20, NH = 6;
                 const n = this.make.graphics({ x:0, y:0, add:false });
-                const nsx = Math.floor((NW - 12) / 2);  // 2 bei NW=16
-                const draw = (color, offX) => {
-                    n.fillStyle(color, 1);
+                // Zentrierung: 12x4-Icon bei sx=4, sy=1 im 20x6-Feld
+                const nsx = 4, nsy = 1;
+                const spray = (color, offX, offY, alpha) => {
+                    n.fillStyle(color, alpha);
                     for (let yy = 0; yy < 4; yy++) {
                         for (let xx = 0; xx < 12; xx++) {
-                            if (icon[yy][xx] === "1") n.fillRect(nsx + xx + offX, 2 + yy, 1, 1);
+                            if (icon[yy][xx] === "1") n.fillRect(nsx + xx + offX, nsy + yy + offY, 1, 1);
                         }
                     }
                 };
-                draw(0x2060e0, -1);  // blauer Offset links
-                draw(0xff4030,  1);  // roter Offset rechts (Highlight)
-                draw(0xff6060,  0);  // helle Mitte (ADD-blend glimmt rot-weiss)
+                // Grundglow in allen drei Spray-Toenen leicht versetzt (chromatische
+                // Aberration als Neon-Look). Pink links, Cyan Mitte, Orange rechts.
+                spray(0xff40a0, -1,  0, 0.85);   // Pink (Shadow-Spray)
+                spray(0x40e0ff,  0,  0, 1.00);   // Cyan (Hi, Haupt-Spray)
+                spray(0xff8028,  1,  0, 0.85);   // Orange (Variation)
+                // Zusaetzlicher weiss-cyan Innen-Hi fuer Neon-Kern
+                spray(0xcaf6ff,  0,  0, 0.55);   // Hi-Kern
+                // Vertikaler Schein ueber/unter dem Icon (Spraydosen-Dunst)
+                n.fillStyle(0xff40a0, 0.28);
+                for (let xx = 2; xx < NW - 2; xx++) n.fillRect(xx, 0, 1, 1);
+                n.fillStyle(0xff8028, 0.22);
+                for (let xx = 3; xx < NW - 3; xx++) n.fillRect(xx, NH - 1, 1, 1);
+                // 4 Spraydosen-Tropfpunkte (Variation) in Pink/Orange
+                n.fillStyle(0xff40a0, 0.6); n.fillRect(2, 3, 1, 1); n.fillRect(NW - 3, 2, 1, 1);
+                n.fillStyle(0xff8028, 0.6); n.fillRect(3, 1, 1, 1); n.fillRect(NW - 4, 4, 1, 1);
                 n.generateTexture('neon_' + key, NW, NH);
                 n.destroy();
             });
@@ -3507,87 +3912,136 @@
         }
 
         makePlayerSprite() {
-            // 20x28 Pixel-Charakter von oben, 3 Richtungen (down, up, side) x 4 Walk-Frames
-            // Frames: 0 = Stance, 1 = Schritt A (linkes Bein vorn), 2 = Stance, 3 = Schritt B
+            // 18x20 Pennergame-Chibi: grosser Kopf (10x8) + Trenchcoat-Mantel + kurze Beine (6x6)
+            // Mantel-Palette: Trenchcoat-Braun 0x5a3a20 (Mid), Shadow 0x2a1810, Hi 0x7c5230
+            // Muetze: Schiebermuetze grau 0x3a3a40
+            // Haut: hell 0xd8a878, Shadow 0xa87050
+            // Links in der Hand: Flaschenstummel (Pilsener-dunkelbraun 0x2a1814 + Gold-Hi 0xe8b840)
+            // 4 Frames je Richtung (down/up/side): Bein-Swap + Arm-Schwung
+            const W = 18, H = 20;
+            const COAT_HI = 0x7c5230, COAT_MID = 0x5a3a20, COAT_SH = 0x2a1810;
+            const CAP_MID = 0x3a3a40, CAP_HI = 0x5a5a60, CAP_SH = 0x1a1a24;
+            const SKIN = 0xd8a878, SKIN_SH = 0xa87050;
+            const HAIR = 0x2a1810;
+            const BOTTLE_GLASS = 0x2a1814, BOTTLE_HI = 0xe8b840;
+
             const draw = (key, facing, frame) => {
                 const g = this.make.graphics({ x: 0, y: 0, add: false });
-                // Walk-Phase: alternierender Bein-Offset + Arm-Gegenschwung + Schulter-Wiege
-                let legLDy = 0, legRDy = 0, armLDy = 0, armRDy = 0, bodyDx = 0;
-                if (frame === 1) {
-                    legLDy = -1; legRDy =  1; // linkes Bein vor, rechtes zurueck
-                    armLDy =  1; armRDy = -1; // Arme gegenlaeufig
-                    bodyDx = -1;              // Schulter-Wiege
-                } else if (frame === 3) {
-                    legLDy =  1; legRDy = -1;
-                    armLDy = -1; armRDy =  1;
-                    bodyDx =  1;
+                const rect = (x, y, w, h, c, a) => { g.fillStyle(c, a == null ? 1 : a); g.fillRect(x, y, w, h); };
+
+                // Walk-Phase: f=0/2 Stand, f=1 linkes Bein vor, f=3 rechtes Bein vor
+                const legL_dy = (frame === 1) ? -1 : (frame === 3 ? 1 : 0);
+                const legR_dy = (frame === 1) ?  1 : (frame === 3 ? -1 : 0);
+                const armL_dy = (frame === 1) ?  1 : (frame === 3 ? -1 : 0);
+                const armR_dy = (frame === 1) ? -1 : (frame === 3 ?  1 : 0);
+                const bodyDx  = (frame === 1) ? -1 : (frame === 3 ?  1 : 0);
+
+                // Boden-Schatten
+                rect(3, 19, 12, 1, 0x000000, 0.42);
+                rect(4, 18, 10, 1, 0x000000, 0.22);
+
+                // Beine (kurz 6x6): Hose dunkelgrau
+                const pantsMid = 0x1a1a24, pantsSh = 0x08080c;
+                rect(6, 14 + Math.max(0, legL_dy), 3, 4 - Math.max(0, legL_dy), pantsMid);
+                rect(9, 14 + Math.max(0, legR_dy), 3, 4 - Math.max(0, legR_dy), pantsMid);
+                rect(6, 17 + Math.max(0, legL_dy), 3, 1, pantsSh);
+                rect(9, 17 + Math.max(0, legR_dy), 3, 1, pantsSh);
+                // Schuhe (zerschlissene Stiefel)
+                rect(5, 17 + Math.max(0, legL_dy), 4, 1, 0x1a0e04);
+                rect(9, 17 + Math.max(0, legR_dy), 4, 1, 0x1a0e04);
+
+                // Trenchcoat-Mantel: breit 12x8, reicht ueber die Knie, Mitte=Knopfreihe
+                // Mantel beginnt bei y=7 und reicht bis y=14 (ueberlappt kurze Beine oben)
+                rect(3 + bodyDx, 7, 12, 8, COAT_MID);
+                rect(3 + bodyDx, 7, 12, 1, COAT_HI);         // Schulter-Hi
+                rect(3 + bodyDx, 14, 12, 1, COAT_SH);        // AO-Saum
+                rect(14 + bodyDx, 7, 1, 8, COAT_SH);         // rechte Flanke-Shadow
+                // Knopfreihe (nicht von hinten sichtbar)
+                if (facing !== 'up') {
+                    rect(9 + bodyDx, 8, 1, 6, COAT_SH);
+                    rect(9 + bodyDx, 9, 1, 1, BOTTLE_HI);
+                    rect(9 + bodyDx, 12, 1, 1, BOTTLE_HI);
                 }
-                // Schatten (stabil auf Boden, bewegt sich nicht mit)
-                g.fillStyle(0x000000, 0.35);
-                g.fillEllipse(10, 26, 14, 5);
-                // Beine (dunkle Hose)
-                g.fillStyle(0x1a2048, 1);
-                g.fillRect(6, 22 + legLDy, 3, 4);
-                g.fillRect(11, 22 + legRDy, 3, 4);
-                // Schuhe
-                g.fillStyle(0x1a1a1a, 1);
-                g.fillRect(6, 25 + legLDy, 3, 2);
-                g.fillRect(11, 25 + legRDy, 3, 2);
-                // Koerper (blaue Jacke, Flensburger Farbe)
-                g.fillStyle(0x2d5aa0, 1);
-                g.fillRect(4 + bodyDx, 10, 12, 13);
-                // Jacken-Mittelnaht
-                g.fillStyle(0x1a3a70, 1);
-                g.fillRect(9 + bodyDx, 10, 2, 13);
-                // Guertel
-                g.fillStyle(0x3a2a1a, 1);
-                g.fillRect(4 + bodyDx, 20, 12, 2);
-                // Arme (schwingen vor/zurueck -> leichter y-Offset)
-                g.fillStyle(0x2d5aa0, 1);
-                g.fillRect(2 + bodyDx, 12 + armLDy, 2, 8);
-                g.fillRect(16 + bodyDx, 12 + armRDy, 2, 8);
-                // Haende
-                g.fillStyle(0xf5c89b, 1);
-                g.fillRect(2 + bodyDx, 19 + armLDy, 2, 2);
-                g.fillRect(16 + bodyDx, 19 + armRDy, 2, 2);
-                // Kopf
-                g.fillStyle(0xf5c89b, 1);
-                g.fillRect(6 + bodyDx, 3, 8, 8);
-                // Haare (schwarz)
-                g.fillStyle(0x1a1a1a, 1);
-                if (facing === 'up') {
-                    g.fillRect(6 + bodyDx, 3, 8, 8);
-                    g.fillRect(5 + bodyDx, 4, 1, 4);
-                    g.fillRect(14 + bodyDx, 4, 1, 4);
+                // Kragen (hochgeschlagen)
+                rect(5 + bodyDx, 7, 2, 1, COAT_SH);
+                rect(11 + bodyDx, 7, 2, 1, COAT_SH);
+
+                // Arme (Mantel-Aermel), haengen am Koerper, schwingen leicht
+                rect(1 + bodyDx, 8 + armL_dy, 2, 5, COAT_MID);
+                rect(15 + bodyDx, 8 + armR_dy, 2, 5, COAT_MID);
+                rect(1 + bodyDx, 8 + armL_dy, 1, 5, COAT_HI);
+                rect(16 + bodyDx, 8 + armR_dy, 1, 5, COAT_SH);
+
+                // Linke Hand haelt Flaschenstummel (Pilsener-Flasche)
+                // bei facing up: Flasche hinten, nicht sichtbar
+                if (facing !== 'up') {
+                    // Flasche: 2x4, dunkelbraunes Glas + Highlight + Gold-Etikett
+                    rect(1 + bodyDx, 13 + armL_dy, 2, 4, BOTTLE_GLASS);
+                    rect(1 + bodyDx, 13 + armL_dy, 1, 4, 0x4a2820);   // Reflex-links
+                    rect(1 + bodyDx, 14 + armL_dy, 2, 1, BOTTLE_HI);  // Gold-Etikett
+                    rect(1 + bodyDx, 16 + armL_dy, 2, 1, 0x1a0c08);   // Boden
+                }
+                // Rechte Hand (freie Hand)
+                rect(15 + bodyDx, 13 + armR_dy, 2, 2, SKIN);
+                rect(15 + bodyDx, 13 + armR_dy, 1, 1, SKIN);
+                rect(16 + bodyDx, 14 + armR_dy, 1, 1, SKIN_SH);
+
+                // Grosser Kopf (10x8) bei y=0..7
+                // Gesicht: zentriert, Mantel-Kragen hoert bei y=7 auf
+                rect(4 + bodyDx, 1, 10, 6, SKIN);
+                rect(13 + bodyDx, 2, 1, 5, SKIN_SH);      // rechte Wange Shadow
+                rect(4 + bodyDx, 6, 10, 1, SKIN_SH);      // Kinn-AO
+                // Ohren
+                rect(3 + bodyDx, 3, 1, 2, SKIN);
+                rect(14 + bodyDx, 3, 1, 2, SKIN);
+
+                // Haare (unten knapp unter Muetze sichtbar, seitlich)
+                if (facing !== 'up') {
+                    rect(4 + bodyDx, 4, 1, 1, HAIR);
+                    rect(13 + bodyDx, 4, 1, 1, HAIR);
                 } else {
-                    g.fillRect(6 + bodyDx, 3, 8, 4);
-                    g.fillRect(5 + bodyDx, 4, 1, 3);
-                    g.fillRect(14 + bodyDx, 4, 1, 3);
+                    // Von hinten: ganzer Hinterkopf Haar
+                    rect(4 + bodyDx, 3, 10, 3, HAIR);
                 }
-                // Gesicht (nur wenn nicht upward)
-                if (facing === 'down' || facing === 'side') {
-                    g.fillStyle(0x1a1a1a, 1);
-                    if (facing === 'down') {
-                        g.fillRect(7 + bodyDx, 7, 2, 1);
-                        g.fillRect(11 + bodyDx, 7, 2, 1);
-                    } else {
-                        g.fillRect(8 + bodyDx, 7, 2, 1);
-                        g.fillRect(12 + bodyDx, 7, 1, 1);
-                    }
-                    g.fillStyle(0xc06040, 1);
-                    g.fillRect(8 + bodyDx, 9, 4, 1);
+
+                // Schiebermuetze (grosser flacher Schirm oben am Kopf)
+                rect(3 + bodyDx, 0, 12, 1, CAP_SH);       // Oberkante Schatten
+                rect(4 + bodyDx, 0, 10, 2, CAP_MID);      // Hauptkappe
+                rect(4 + bodyDx, 0, 10, 1, CAP_HI);       // Hi-Oberkante
+                rect(3 + bodyDx, 2, 12, 1, CAP_SH);       // Schirm (vorn breit)
+                // Reflex-Pixel auf der Kappe
+                rect(5 + bodyDx, 0, 2, 1, 0x6a6a74);
+
+                // Gesicht (nur bei facing down/side)
+                if (facing === 'down') {
+                    // Augen: 1-Pixel
+                    rect(6 + bodyDx, 4, 1, 1, 0x1a1a1a);
+                    rect(11 + bodyDx, 4, 1, 1, 0x1a1a1a);
+                    // Nase (Reflex)
+                    rect(9 + bodyDx, 4, 1, 1, SKIN_SH);
+                    // Mund (muerrisch)
+                    rect(8 + bodyDx, 5, 2, 1, 0x7a3020);
+                    // 3-Tage-Bart-Stoppeln
+                    rect(5 + bodyDx, 6, 8, 1, 0x3a2410);
+                    rect(4 + bodyDx, 6, 10, 1, SKIN_SH);
+                    rect(5 + bodyDx, 6, 8, 1, 0x3a2410);
+                } else if (facing === 'side') {
+                    // Profil nach rechts
+                    rect(11 + bodyDx, 4, 1, 1, 0x1a1a1a);   // Auge
+                    rect(12 + bodyDx, 4, 1, 1, SKIN_SH);     // Nase
+                    rect(10 + bodyDx, 5, 2, 1, 0x7a3020);
                 }
-                g.generateTexture(key, 20, 28);
+
+                g.generateTexture(key, W, H);
                 g.destroy();
             };
+
             ['down', 'up', 'side'].forEach(facing => {
                 for (let f = 0; f < 4; f++) {
                     draw('player_' + facing + '_' + f, facing, f);
                 }
-                // Alias auf Stance-Frame (0) fuer Code, der noch die alten Keys nutzt
                 draw('player_' + facing, facing, 0);
             });
-            // Default-Alias
             draw('player', 'down', 0);
         }
 
@@ -4484,9 +4938,10 @@
             this.player.setCollideWorldBounds(true);
             this.player.setDepth(100);
             this.player.setScale(PLAYER_SCALE);
-            // Sehr schlanke Hitbox: Spieler ist nur 6x6 effektiv (im Sprite-Koord-System)
+            // Sehr schlanke Hitbox: Spieler ist nur 6x6 effektiv (im Sprite-Koord-System).
+            // Neuer Chibi-Sprite 18x20: Beine sitzen bei y=14..18, Mitte x=6..12.
             this.player.body.setSize(6, 6);
-            this.player.body.setOffset(7, 18);
+            this.player.body.setOffset(6, 13);
             this.playerFacing = 'down';
 
             // Kollisionen Spieler <-> Gebaeude (hart)
@@ -5486,8 +5941,8 @@
                             const grafCol = GRAF_COLORS[grafHash % 3];
                             const grafShade = this.varyColor(grafCol, -42);
                             // Breite 8-16, Hoehe 6-10, skaliert an Wandgroesse.
-                            const grafW = Math.min(wallLenPx * 0.55, 8 + ((grafHash >> 3) % 9));
-                            const grafH = Math.min(wallHPx * 0.5,   6 + ((grafHash >> 7) % 5));
+                            const grafW = Math.min(wallLenPx * 0.55, 8 + ((grafHash >>> 3) % 9));
+                            const grafH = Math.min(wallHPx * 0.5,   6 + ((grafHash >>> 7) % 5));
                             // Mittig-Hoehe, mittig-Breite auf der Wand.
                             const grafCx = p1.x + edx * 0.5 + dx3d * 0.5;
                             const grafCy = p1.y + edy * 0.5 + dy3d * 0.5;
@@ -5508,7 +5963,7 @@
                                 [[0, 0, 0.3, 1], [0.7, 0, 0.3, 1], [0.3, 0.4, 0.4, 0.3]]
                             ];
                             for (let li = 0; li < 3; li++) {
-                                const pattern = TAG_PATTERNS[(grafHash >> (li * 3 + 2)) % TAG_PATTERNS.length];
+                                const pattern = TAG_PATTERNS[(grafHash >>> (li * 3 + 2)) % TAG_PATTERNS.length];
                                 const bx = lx0 + li * (letterW + 0.5);
                                 // Schatten (Spray-Umrand) 1-Pixel versetzt
                                 this.buildingLayer.fillStyle(grafShade, 0.85);
@@ -6640,6 +7095,87 @@
                 ped.walkT = Math.random() * 1000; // Phase gestreut
                 this.peds.push(ped);
             }
+
+            // Penner-NPCs auf Buergersteigen: 15 je Stadt, 5 Varianten,
+            // bewegen sich 20 Welt-Pixel vor und zurueck (updatePennerNpcs).
+            // 2 davon sind Rentner oder alte Dame mit Einkaufswagen im Schlepptau.
+            this.pennerNpcs = [];
+            if (BootScene.PENNER_NPC_KEYS) {
+                const PENNER_KEYS = BootScene.PENNER_NPC_KEYS; // ['penner_rentner','penner_rocker','penner_oma','penner_jugend','penner_veteran']
+                const cartEligible = ['penner_rentner', 'penner_oma'];
+                const pennerCount = 15;
+                let cartsPlaced = 0;
+                for (let i = 0; i < pennerCount; i++) {
+                    const w = drivable[Math.floor(Math.random() * drivable.length)];
+                    const pts = w.geometry.map(p => latLonToXY(p.lat, p.lon, city));
+                    if (pts.length < 2) continue;
+                    const pIdx = Math.floor(Math.random() * pts.length);
+                    const sideSign = Math.random() < 0.5 ? -1 : 1;
+                    const offset = sideSign * (14 + Math.random() * 6); // auf dem Buergersteig
+                    const dx = (pts[Math.min(pIdx+1, pts.length-1)].x - pts[Math.max(pIdx-1, 0)].x);
+                    const dy = (pts[Math.min(pIdx+1, pts.length-1)].y - pts[Math.max(pIdx-1, 0)].y);
+                    const len = Math.hypot(dx, dy) || 1;
+                    const nx = (-dy / len), ny = (dx / len); // Senkrechte zur Strasse (Buergersteig-Richtung)
+                    const tx = dx / len, ty = dy / len;       // Tangente (Laufrichtung)
+                    const px = pts[pIdx].x + nx * offset;
+                    const py = pts[pIdx].y + ny * offset;
+                    if (this.isInBuildingCollider(px, py)) continue;
+                    // Seed fuer deterministische Variante
+                    const seed = ((i * 1374761393) ^ (pts.length * 2654435761)) >>> 0;
+                    let variant = PENNER_KEYS[seed % PENNER_KEYS.length];
+                    // Die ersten 2 cart-Faehigen (Rentner/Oma) bekommen Einkaufswagen
+                    let withCart = false;
+                    if (cartsPlaced < 2) {
+                        variant = cartEligible[cartsPlaced % 2];
+                        withCart = true;
+                        cartsPlaced++;
+                    }
+                    const sprite = this.add.image(px, py, variant + '_0');
+                    sprite.setDepth(55);
+                    // Flip 50/50 damit nicht alle in dieselbe Richtung schauen
+                    if ((seed >>> 4) & 1) sprite.setFlipX(true);
+                    sprite.pennerVariant = variant;
+                    sprite.pennerFrame = 0;
+                    sprite.pennerT = Math.random() * 2000;
+                    sprite.pennerOriginX = px;
+                    sprite.pennerOriginY = py;
+                    sprite.pennerTangentX = tx;
+                    sprite.pennerTangentY = ty;
+                    sprite.pennerPhase = Math.random() * Math.PI * 2;
+                    this.pennerNpcs.push(sprite);
+                    if (withCart && this.textures.exists('shopping_cart')) {
+                        // Einkaufswagen neben dem Penner in Lauf-Tangente
+                        const cart = this.add.image(px + tx * 6, py + ty * 6, 'shopping_cart');
+                        cart.setDepth(54);
+                        cart.pennerCart = sprite;
+                        cart.pennerOffsetX = tx * 6;
+                        cart.pennerOffsetY = ty * 6;
+                        this.pennerNpcs.push(cart);
+                    }
+                }
+            }
+
+            // Penner an Baenken des Exerzierplatzes: mit 25 % Chance sitzt ein
+            // Penner auf jeder der 6 Baenke (= ~1-2 Penner pro Platz). Nur in
+            // Flensburg, da Exerzierplatz nur dort existiert. Siehe drawExerzierplatz.
+            // Da die Baenke in drawExerzierplatz gesetzt werden und diese
+            // Methode spaeter im Lifecycle laeuft, registrieren wir einen
+            // Spawn-Hook, den drawExerzierplatz aufruft.
+            this.spawnPennerAtBench = (bx, by) => {
+                if (!BootScene.PENNER_NPC_KEYS) return null;
+                const roll = Math.random();
+                if (roll > 0.25) return null;
+                const variant = BootScene.PENNER_NPC_KEYS[Math.floor(Math.random() * BootScene.PENNER_NPC_KEYS.length)];
+                const sprite = this.add.image(bx, by - 4, variant + '_0');
+                sprite.setDepth(55);
+                sprite.pennerVariant = variant;
+                sprite.pennerFrame = 0;
+                sprite.pennerSitting = true;
+                sprite.pennerT = Math.random() * 2000;
+                this.pennerNpcs = this.pennerNpcs || [];
+                this.pennerNpcs.push(sprite);
+                return sprite;
+            };
 
             // ZUHAUSE bei Friesische Str. 73 (54.7811, 9.4271) - Stadtteil Exe
             const homeXY = latLonToXY(54.7811, 9.4271, city);
@@ -10324,6 +10860,11 @@
                 const b = this.add.image(center.x + ox, center.y + oy, 'bench');
                 b.setDepth(14);
                 if (this.decorLayer) this.decorLayer.add(b);
+                // Auf 25 % der Baenke sitzt ein Penner-NPC (Rentner, Oma, Rocker, ...)
+                if (this.spawnPennerAtBench) {
+                    const sitter = this.spawnPennerAtBench(center.x + ox, center.y + oy);
+                    if (sitter && this.decorLayer) this.decorLayer.add(sitter);
+                }
             });
 
             // 2 Flaschensammler-Spots: Pfand-Kasten + 3 Einzelflaschen + Einkaufswagen
@@ -12095,6 +12636,48 @@
                         }
                     }
                 });
+            }
+
+            // Penner-NPCs: 20 Px vor/zurueck entlang Buergersteig-Tangente,
+            // Walk-Frame wechselt alle 320 ms. Einkaufswagen folgen ihrem Penner.
+            if (this.pennerNpcs && this.pennerNpcs.length) {
+                for (let i = 0; i < this.pennerNpcs.length; i++) {
+                    const p = this.pennerNpcs[i];
+                    if (p.pennerCart) {
+                        // Einkaufswagen: Position an den Penner nachziehen
+                        p.x = p.pennerCart.x + (p.pennerOffsetX || 0);
+                        p.y = p.pennerCart.y + (p.pennerOffsetY || 0);
+                        continue;
+                    }
+                    if (!p.pennerVariant) continue;
+                    p.pennerT = (p.pennerT || 0) + (delta || 16);
+                    // Sitz-Penner nur Frame-Wechsel, keine Bewegung
+                    if (p.pennerSitting) {
+                        if (p.pennerT >= 800) {
+                            p.pennerT -= 800;
+                            p.pennerFrame = p.pennerFrame ^ 1;
+                            p.setTexture(p.pennerVariant + '_' + p.pennerFrame);
+                        }
+                        continue;
+                    }
+                    // Hin-und-her-Pendelbewegung (Sinus ueber 3 s)
+                    const phase = (p.pennerT * 0.001 * Math.PI / 1.5) + (p.pennerPhase || 0);
+                    const osc = Math.sin(phase);
+                    const amp = 20; // Welt-Pixel
+                    p.x = p.pennerOriginX + (p.pennerTangentX || 0) * osc * amp;
+                    p.y = p.pennerOriginY + (p.pennerTangentY || 0) * osc * amp;
+                    // Richtung aendern wenn Sinus Vorzeichen wechselt
+                    const facingRight = Math.cos(phase) >= 0;
+                    const wantFlip = facingRight ? false : true;
+                    if (!!p.flipX !== wantFlip) p.setFlipX(wantFlip);
+                    // Walk-Frame alle 320 ms wechseln
+                    if (p.pennerT >= 320) {
+                        p.pennerT -= 320;
+                        p.pennerFrame = p.pennerFrame ^ 1;
+                        p.setTexture(p.pennerVariant + '_' + p.pennerFrame);
+                        if (wantFlip) p.setFlipX(true);
+                    }
+                }
             }
 
             // Animierte Schiffe
