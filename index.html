@@ -29,51 +29,6 @@
             width: 100vw !important;
             height: 100vh !important;
         }
-        #hud-title {
-            position: fixed;
-            top: 8px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: #ffd54a;
-            font-size: 10px;
-            font-weight: bold;
-            text-shadow: 1px 1px 0 #000;
-            pointer-events: none;
-            opacity: 0.35;
-            z-index: 5;
-            letter-spacing: 1px;
-            transition: opacity 0.4s;
-        }
-        #hud-title.faded { opacity: 0; }
-        #hud-controls {
-            position: fixed;
-            bottom: 6px;
-            left: 50%;
-            transform: translateX(-50%);
-            padding: 3px 10px;
-            background: rgba(10, 10, 15, 0.55);
-            border: 1px solid #2a2a35;
-            border-radius: 2px;
-            font-size: 10px;
-            text-align: center;
-            pointer-events: none;
-            color: #a8a8b0;
-            z-index: 5;
-            transition: opacity 0.4s;
-            white-space: nowrap;
-        }
-        #hud-controls.faded { opacity: 0; }
-        #hud-controls strong { color: #ffd54a; }
-        #hud-controls kbd {
-            background: #2a2a35;
-            padding: 0 4px;
-            border-radius: 2px;
-            color: #ffd54a;
-            font-weight: bold;
-            margin: 0 1px;
-            border: 1px solid #40404a;
-            font-size: 9px;
-        }
         #loading {
             position: fixed;
             inset: 0;
@@ -89,25 +44,6 @@
 </head>
 <body>
     <div id="game-container"></div>
-    <div id="hud-title">FLENSBURG VS. RENDSBURG — FÖRDE-KRIEG</div>
-    <div id="hud-controls">
-        <kbd>WASD</kbd> <kbd>Shift</kbd> <kbd>Leer</kbd> <kbd>F</kbd> <kbd>H</kbd> <kbd>E</kbd> <kbd>M</kbd>
-    </div>
-    <script>
-        // Titel + Steuerungszeile nach 3 Sekunden ausblenden, kurz zurueckholen bei Maus/Tastatur
-        window.addEventListener('DOMContentLoaded', () => {
-            const ctl = document.getElementById('hud-controls');
-            const ttl = document.getElementById('hud-title');
-            let t = setTimeout(() => { ctl.classList.add('faded'); ttl.classList.add('faded'); }, 3000);
-            const wake = () => {
-                ctl.classList.remove('faded'); ttl.classList.remove('faded');
-                clearTimeout(t);
-                t = setTimeout(() => { ctl.classList.add('faded'); ttl.classList.add('faded'); }, 2000);
-            };
-            window.addEventListener('mousemove', wake, { passive: true });
-            window.addEventListener('keydown', wake);
-        });
-    </script>
 
     <script src="phaser.min.js"></script>
     <script>
@@ -139,9 +75,6 @@
     const DECEL = 0.55;      // Abbremsen knackig, kein Weiter-Gleiten
     // Minimum, damit auch kurze Tipp-Impulse sichtbar sind
     const MIN_INPUT_IMPULSE = 0.55; // beim ersten Tastendruck sofort >=55 % Velocity
-    const MINIMAP_W = 140;
-    const MINIMAP_H = 100;
-    const MINIMAP_ZOOM = 0.22;
 
     // Fassaden-Varianten (Pennergame-Pipeline). Spiegel von data/facades/facades_palette.json.
     // Jede Variante liefert die 5 Pflicht-Nuancen plus Mortar und einen Noise-Seed, damit
@@ -5464,7 +5397,6 @@
 
         create() {
             this.scene.start('LoadCityScene', { city: FLENSBURG });
-            this.scene.launch('UIScene');
         }
     }
 
@@ -5708,47 +5640,12 @@
                 right: Phaser.Input.Keyboard.KeyCodes.D
             });
             this.teleportKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
-            this.minimapKey  = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.M);
             this.shiftKey    = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
             this.attackKey   = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
             this.homeKey     = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.H);
             this.scooterKey  = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F);
             this.onScooter = false;
             this.scooterSprite = null;
-            // Lokaler Score-Text
-            this.scoreTextLocal = this.add.text(16, 48, '', {
-                fontSize: '14px', color: '#ffd040', fontFamily: 'Courier New',
-                backgroundColor: '#000d', padding: { x: 6, y: 3 }
-            }).setScrollFactor(0).setDepth(300);
-            this.updateScoreLocal();
-
-            // Minimap: GTA-2-Style - zeigt Umgebung um Spieler, nicht die ganze Welt
-            const miniW = MINIMAP_W, miniH = MINIMAP_H;
-            const miniX = VIEW_W - miniW - 12;
-            const miniY = VIEW_H - miniH - 12;  // unten rechts wie in GTA 2
-
-            // Rahmen hinter der Minimap
-            this.minimapFrame = this.add.rectangle(
-                miniX + miniW/2, miniY + miniH/2,
-                miniW + 6, miniH + 6,
-                0x000000, 0.75
-            ).setScrollFactor(0).setDepth(290).setStrokeStyle(2, 0xffd040, 1);
-
-            this.minimap = this.cameras.add(miniX, miniY, miniW, miniH)
-                .setZoom(MINIMAP_ZOOM)
-                .setBounds(0, 0, worldWidth, worldHeight)
-                .setBackgroundColor(0x1a2420)
-                .startFollow(this.player, true, 0.15, 0.15);
-            this.minimap.ignore([this.overlayLayer, this.minimapFrame]);
-
-            // Spieler-Marker auf Minimap: grosser heller Punkt der nur die Minimap sieht
-            this.minimapPlayerDot = this.add.circle(0, 0, 8, 0xff4040, 1)
-                .setStrokeStyle(2, 0xffffff, 1)
-                .setDepth(5000);
-            this.cameras.main.ignore([this.minimapPlayerDot]);
-            // Auf Minimap wird dieser Dot mitgerendert; die Hauptkamera ignoriert ihn
-
-            this.minimapVisible = true;
 
             GameState.currentCity = city.name.toLowerCase();
         }
@@ -13318,18 +13215,6 @@
                 if (dist < 60) this.doTeleport();
             }
 
-            // Minimap: Spieler-Dot mitbewegen (nur sichtbar auf Minimap)
-            if (this.minimapPlayerDot) {
-                this.minimapPlayerDot.setPosition(this.player.x, this.player.y);
-            }
-
-            // Minimap toggle
-            if (Phaser.Input.Keyboard.JustDown(this.minimapKey)) {
-                this.minimapVisible = !this.minimapVisible;
-                this.minimap.setVisible(this.minimapVisible);
-                if (this.minimapFrame) this.minimapFrame.setVisible(this.minimapVisible);
-            }
-
             // Attack (Laternen zerstoeren)
             if (Phaser.Input.Keyboard.JustDown(this.attackKey)) {
                 this.doAttack();
@@ -13592,13 +13477,6 @@
                 });
             }
             GameState.score += 5;
-            this.updateScoreLocal();
-        }
-
-        updateScoreLocal() {
-            if (this.scoreTextLocal) {
-                this.scoreTextLocal.setText(`Zerstoert: ${GameState.score} | Laternen kaputt`);
-            }
         }
 
         toggleScooter() {
@@ -13636,54 +13514,6 @@
                 const target = this.city.name === 'FLENSBURG' ? RENDSBURG : FLENSBURG;
                 this.scene.start('LoadCityScene', { city: target });
             });
-        }
-    }
-
-    // ============================================================
-    //  UI-SZENE (HUD)
-    // ============================================================
-    class UIScene extends Phaser.Scene {
-        constructor() { super({ key: 'UIScene', active: false }); }
-        create() {
-            // HUD oben links: Stadt-Name gross, direkt darunter Clock + Phase-Icon
-            this.cityText = this.add.text(16, 14, '', {
-                fontSize: '18px', color: '#ffd54a', fontFamily: 'Courier New',
-                fontStyle: 'bold', backgroundColor: 'rgba(8, 10, 16, 0.78)',
-                padding: { x: 10, y: 5 }, stroke: '#000', strokeThickness: 2
-            });
-            this.clockText = this.add.text(16, 46, '', {
-                fontSize: '15px', color: '#ffe8b4', fontFamily: 'Courier New',
-                fontStyle: 'bold',
-                backgroundColor: 'rgba(8, 10, 16, 0.78)',
-                padding: { x: 10, y: 4 }, stroke: '#000', strokeThickness: 1
-            });
-            this.hintText = this.add.text(16, window.innerHeight - 30, '', {
-                fontSize: '10px', color: '#888', fontFamily: 'Courier New',
-                backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 5, y: 2 }
-            });
-            this.hintText.setText('(c) OpenStreetMap contributors, ODbL');
-            this.scale.on('resize', (gs) => {
-                this.hintText.setPosition(16, gs.height - 30);
-            });
-        }
-        update() {
-            const name = GameState.currentCity === 'flensburg' ? 'FLENSBURG' : 'RENDSBURG';
-            this.cityText.setText(name);
-            const cityScene = this.scene.get('CityScene');
-            if (cityScene && cityScene.getClockString) {
-                const clk = cityScene.getClockString();
-                // Tageszeit-Phase aus Clock-Minute ableiten für Icon
-                const hh = parseInt(clk.slice(0, 2), 10);
-                let icon = '☀';          // Tag
-                let phase = 'TAG';
-                let color = '#ffe8b4';
-                if (hh >= 22 || hh < 5)      { icon = '🌙'; phase = 'NACHT';     color = '#a8c0ff'; }
-                else if (hh < 7)             { icon = '🌅'; phase = 'DÄMMERUNG'; color = '#ffb078'; }
-                else if (hh >= 19 && hh < 22){ icon = '🌇'; phase = 'ABEND';     color = '#ff9060'; }
-                else if (hh >= 17)           { icon = '🌞'; phase = 'GOLDENE STUNDE'; color = '#ffd060'; }
-                this.clockText.setText(`${icon} ${clk}  ${phase}`);
-                this.clockText.setColor(color);
-            }
         }
     }
 
@@ -13754,7 +13584,7 @@
             default: 'arcade',
             arcade: { gravity: { y: 0 }, debug: false }
         },
-        scene: [BootScene, LoadCityScene, CityScene, UIScene]
+        scene: [BootScene, LoadCityScene, CityScene]
     };
 
     const game = new Phaser.Game(config);
