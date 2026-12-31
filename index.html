@@ -292,7 +292,7 @@
             { name: 'Tanzlokal Sasa', kind: 'club',    lat: 54.7880, lon: 9.4350, color: 0xff6adb },
             { name: 'McMelson Pub',  kind: 'pub',      lat: 54.7876, lon: 9.4355, color: 0xc03018 },
             // Hafenspitze
-            { name: "Gosch",         kind: 'bar',      lat: 54.7960, lon: 9.4388, color: 0xf4f0e0 },
+            { name: "Gosch",         kind: 'gosch',    lat: 54.7960, lon: 9.4388, color: 0xf4f0e0 },
             // Papas Imbiss am Hafen (Schiffbruecke, Fischbude)
             { name: 'Papas Imbiss',  kind: 'fischbude',lat: 54.7895, lon: 9.4328, color: 0x3080e0 },
             // Grosse Strasse / Fussgaengerzone
@@ -608,6 +608,9 @@
             if (this.makeSchuttSprite)        this.makeSchuttSprite();
             if (this.makeBaustellenbakeSprite) this.makeBaustellenbakeSprite();
             if (this.makeFischbudeSprite)     this.makeFischbudeSprite();
+            if (this.makeGoschBudeSprite)     this.makeGoschBudeSprite();
+            if (this.makeFischbroetchenSprite) this.makeFischbroetchenSprite();
+            if (this.makeServietteSprite)     this.makeServietteSprite();
             if (this.makeKneipenSpriteSet)    this.makeKneipenSpriteSet();
             if (this.makeDoenerSprite)        this.makeDoenerSprite();
             if (this.makeKioskSprite)         this.makeKioskSprite();
@@ -3006,6 +3009,130 @@
             // Variation: Rost am Dachrand
             g.fillStyle(0xa84828, 1); g.fillRect(2, 8, 1, 1); g.fillRect(W-3, 8, 1, 1);
             g.generateTexture('fischbude', W, H);
+            g.destroy();
+        }
+
+        makeGoschBudeSprite() {
+            // Gosch Hafenspitze - Nordische Reet-Dach-Bude mit "GOSCH"-Rotschild,
+            // blaue Holzfassade im Sylt-Stil, 32x32 Pixel.
+            // Reet-Dach (5 Pflicht-Nuancen Ocker-Stroh): Hi 0xe8c878 Mid 0xb89040
+            //   Sh 0x805820 AO 0x3a2810 Var 0xd0a858.
+            // Fassade Blau-Weiss (5 Pflicht-Nuancen): Hi 0x6892b8 Mid 0x487090
+            //   Sh 0x204060 AO 0x0a1a30 Var 0x58809a.
+            // Schild rot: Hi 0xe85028 Mid 0xc02018 Sh 0x6a1008 AO 0x3a0604 + weisser Text.
+            const W = 32, H = 32;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            // Bodenschatten
+            g.fillStyle(0x000000, 0.42); g.fillEllipse(W/2, H-1, W-4, 3);
+            // --- Fassade blau-weiss (y=18..H) ---
+            g.fillStyle(0x487090, 1); g.fillRect(0, 18, W, H-18);          // Mid-Grund
+            g.fillStyle(0x6892b8, 1); g.fillRect(0, 18, 2, H-18);          // Hi-Westkante (Sonne)
+            g.fillStyle(0x204060, 1); g.fillRect(W-3, 18, 3, H-18);        // Sh-Ostkante (Schatten)
+            g.fillStyle(0x0a1a30, 1); g.fillRect(0, H-2, W, 2);            // AO-Boden
+            // Holzlatten senkrecht (Var-Nuance) alle 4 Pixel
+            g.fillStyle(0x58809a, 1);
+            for (let x = 3; x < W-3; x += 4) g.fillRect(x, 19, 1, H-21);
+            // Verkaufsfenster/Theke mittig (16 breit, 8 hoch)
+            g.fillStyle(0x080808, 1); g.fillRect(6, 21, W-12, 8);
+            g.fillStyle(0xffd080, 0.95); g.fillRect(7, 22, W-14, 2);       // Innenlicht warm gelb
+            g.fillStyle(0xf0ebd8, 1); g.fillRect(6, 21, W-12, 1);          // Weisse Oberkante (Theken-Dach)
+            g.fillStyle(0x6a1008, 1); g.fillRect(6, 20, W-12, 1);          // Rote Markise unter dem Dach
+            // Fischbroetchen im Fenster (4 Stueck, weiss mit rosa Lachs-Pixel)
+            g.fillStyle(0xf8ecd0, 1);
+            g.fillRect(8, 25, 2, 1); g.fillRect(12, 25, 2, 1); g.fillRect(16, 25, 2, 1); g.fillRect(20, 25, 2, 1);
+            g.fillStyle(0xe88c78, 1);
+            g.fillRect(8, 26, 2, 1); g.fillRect(12, 26, 2, 1); g.fillRect(16, 26, 2, 1); g.fillRect(20, 26, 2, 1);
+            g.fillStyle(0xc89860, 1);
+            g.fillRect(8, 27, 2, 1); g.fillRect(12, 27, 2, 1); g.fillRect(16, 27, 2, 1); g.fillRect(20, 27, 2, 1);
+            // Theken-Vorderkante (Holzbrett Ocker)
+            g.fillStyle(0xd0a858, 1); g.fillRect(6, 28, W-12, 1);
+            // --- Reet-Dach (y=0..17, steil trapezfoermig) ---
+            // Grundton Mid pro Reihe, danach Schindel-Reihen alle 2 Pixel
+            // Dach-Silhouette per Reihe (oben schmal 10, unten breit 32)
+            const reetRow = (y) => {
+                const t = y / 17;  // 0 oben, 1 unten (Traufe)
+                const dachW = Math.floor(10 + (W - 10) * t);
+                const x0 = Math.floor((W - dachW) / 2);
+                return [x0, x0 + dachW];
+            };
+            // Mid-Grundton
+            g.fillStyle(0xb89040, 1);
+            for (let y = 0; y < 18; y++) {
+                const [x0, x1] = reetRow(y);
+                g.fillRect(x0, y, x1-x0, 1);
+            }
+            // Schindel-Reihen alle 2 Pixel (abwechselnd Hi und Sh fuer Reet-Buendel-Struktur)
+            for (let y = 1; y < 17; y += 2) {
+                const [x0, x1] = reetRow(y);
+                const isHi = (((y-1) / 2) % 2 === 0);
+                g.fillStyle(isHi ? 0xd0a858 : 0x805820, 1);
+                g.fillRect(x0, y, x1-x0, 1);
+            }
+            // Reet-Variation (Stroh-Highlight-Pixel, deterministisch verteilt)
+            g.fillStyle(0xe8c878, 1);
+            const reetHighlights = [[12,2],[18,3],[9,5],[21,5],[14,7],[22,8],[8,9],[16,10],[23,11],[11,12],[19,13],[7,14],[24,14],[13,15],[20,16]];
+            reetHighlights.forEach(([dx, dy]) => g.fillRect(dx, dy, 1, 1));
+            // AO-Pixel (dunkle Schatten zwischen Reet-Buendeln)
+            g.fillStyle(0x3a2810, 1);
+            const reetShadows = [[10,4],[20,4],[13,8],[17,11],[12,13],[21,14]];
+            reetShadows.forEach(([dx, dy]) => g.fillRect(dx, dy, 1, 1));
+            // Firstbalken ganz oben (hellster Stroh-Hi als Spitze)
+            g.fillStyle(0xe8c878, 1); g.fillRect(W/2-2, 0, 4, 1);
+            g.fillStyle(0x805820, 1); g.fillRect(W/2-1, 1, 2, 1);
+            // Traufenkante (dunkler AO-Streifen entlang Dachunterkante)
+            g.fillStyle(0x3a2810, 1); g.fillRect(0, 17, W, 1);
+            // --- GOSCH-Schild (14 breit, 4 hoch, rot/weiss auf Dach-Traufe gespannt) ---
+            g.fillStyle(0x3a0604, 1); g.fillRect(8, 13, 16, 5);            // AO-Rahmen
+            g.fillStyle(0xc02018, 1); g.fillRect(9, 14, 14, 3);            // Mid rot
+            g.fillStyle(0xe85028, 1); g.fillRect(9, 14, 14, 1);            // Hi-Oberkante
+            g.fillStyle(0x6a1008, 1); g.fillRect(9, 16, 14, 1);            // Sh-Unterkante
+            // "GOSCH" als 5 weisse 2x2-Pixel-Marker (Pennergame-Pixelfont-Stil)
+            g.fillStyle(0xffffff, 1);
+            const goschLetters = [[10,15],[13,15],[16,15],[19,15]];
+            goschLetters.forEach(([lx, ly]) => { g.fillRect(lx, ly, 2, 1); });
+            g.fillStyle(0xf0ebd8, 1);
+            goschLetters.forEach(([lx, ly]) => { g.fillRect(lx, ly+1, 2, 1); });
+            // Rost-Variation am Schild-Rand
+            g.fillStyle(0x7a3818, 1);
+            g.fillRect(8, 13, 1, 1); g.fillRect(23, 13, 1, 1);
+            g.fillRect(8, 17, 1, 1); g.fillRect(23, 17, 1, 1);
+            // Kleiner Fisch-Pixel als Gosch-Markenzeichen unten rechts am Schild (silbern)
+            g.fillStyle(0xaca498, 1); g.fillRect(21, 16, 1, 1);
+            g.fillStyle(0xf0ebd8, 1); g.fillRect(22, 16, 1, 1);
+            g.generateTexture('gosch_bude', W, H);
+            g.destroy();
+        }
+
+        makeFischbroetchenSprite() {
+            // Winziges Fischbroetchen 4x3 in NPC-Haenden: weisses Broetchen mit
+            // Lachs-Pixel. 5 Nuancen: Hi 0xf8ecd0 Mid 0xd0b878 Sh 0x805820 AO 0x3a2810
+            // + Lachs-Var 0xe88c78 + Krauterbutter-Gruen 0x4a8830.
+            const W = 4, H = 3;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            // Broetchen-Unterseite (Mid)
+            g.fillStyle(0xd0b878, 1); g.fillRect(0, 2, W, 1);
+            g.fillStyle(0x805820, 1); g.fillRect(0, 2, 1, 1); g.fillRect(W-1, 2, 1, 1);
+            // Lachs-/Fisch-Filet (pink-orange)
+            g.fillStyle(0xe88c78, 1); g.fillRect(0, 1, W, 1);
+            g.fillStyle(0x4a8830, 1); g.fillRect(1, 1, 1, 1);  // Dill-Pixel
+            // Broetchen-Oberseite (Hi, weiss)
+            g.fillStyle(0xf8ecd0, 1); g.fillRect(0, 0, W, 1);
+            g.fillStyle(0x3a2810, 1); g.fillRect(0, 0, 1, 1); g.fillRect(W-1, 0, 1, 1);  // AO-Ecken
+            g.generateTexture('fischbroetchen', W, H);
+            g.destroy();
+        }
+
+        makeServietteSprite() {
+            // Zerknuellte Papierserviette 5x3 am Boden mit Fettfleck: 5 Nuancen
+            // Hi 0xfafaf0 Mid 0xd8d4c0 Sh 0x8a8670 AO 0x3a3828 + Var Fett 0xc8a048.
+            const W = 5, H = 3;
+            const g = this.make.graphics({ x:0, y:0, add:false });
+            g.fillStyle(0xd8d4c0, 1); g.fillRect(0, 0, W, H);     // Mid
+            g.fillStyle(0xfafaf0, 1); g.fillRect(0, 0, W, 1);     // Hi Oberkante
+            g.fillStyle(0x8a8670, 1); g.fillRect(0, H-1, W, 1);   // Sh Unterkante
+            g.fillStyle(0x3a3828, 1); g.fillRect(0, 0, 1, 1); g.fillRect(W-1, H-1, 1, 1);  // AO Knautsch-Ecken
+            g.fillStyle(0xc8a048, 1); g.fillRect(2, 1, 2, 1);     // Fettfleck Var
+            g.generateTexture('serviette', W, H);
             g.destroy();
         }
 
@@ -10593,6 +10720,7 @@
                 let key;
                 switch (poi.kind) {
                     case 'fischbude':  key = 'fischbude'; break;
+                    case 'gosch':      key = 'gosch_bude'; break;
                     case 'mcdonalds':  key = 'mcdonalds'; break;
                     case 'tipico':     key = 'tipico';    break;
                     case 'rockcafe':   key = 'rockcafe';  break;
@@ -10653,10 +10781,11 @@
                 // Namens-Schild ueber der Fassade
                 const yOff = (poi.kind === 'bahnhof') ? 58
                           : (poi.kind === 'fischbude' ? 32
+                          : (poi.kind === 'gosch' ? 34
                           : (poi.kind === 'mcdonalds' || poi.kind === 'rockcafe' ? 34
                           : (poi.kind === 'kneipe' ? 32
                           : (poi.kind === 'doener' ? 30
-                          : (poi.kind === 'kiosk' ? 26 : 42)))));
+                          : (poi.kind === 'kiosk' ? 26 : 42))))));
                 this.add.text(p.x, p.y - yOff, poi.name, {
                     fontSize: '11px', color: '#ffe060', fontFamily: 'Arial Black, Arial',
                     fontStyle: 'bold', stroke: '#000000', strokeThickness: 3, resolution: 2
@@ -10712,6 +10841,58 @@
                                 this.decorLayer.add(waggon);
                             }
                         }
+                    }
+                }
+
+                // Fischbroetchen-NPCs vor Gosch Hafenspitze: 3 stehende Touristen
+                // im Halbkreis, jeder mit winzigem Fischbroetchen-Sprite neben
+                // der Kopfhaltung + 2 zerknuellte Servietten + 1 Pfandflasche
+                // auf dem Boden. Keine Tanz-Tween (Gosch ist tagsueber).
+                if (poi.kind === 'gosch') {
+                    if (this.textures.exists('party_npc_0_0')) {
+                        for (let n = 0; n < 3; n++) {
+                            const ang = Math.PI/2 + (n - 1) * 0.55;    // Halbkreis vor der Theke
+                            const r = 16 + (n % 2) * 3;
+                            const nx = p.x + Math.cos(ang) * r;
+                            const ny = p.y - 1 + Math.sin(ang) * r * 0.4;
+                            const outfit = n % 3;
+                            const npc = this.add.sprite(nx, ny, 'party_npc_' + outfit + '_0');
+                            npc.setDepth(94);
+                            npc.setOrigin(0.5, 0.95);
+                            this.decorLayer.add(npc);
+                            // Winziges Fischbroetchen in der Hand (4x3 px, Mundhoehe)
+                            if (this.textures.exists('fischbroetchen')) {
+                                const fbSide = (n % 2 === 0) ? 1 : -1;
+                                const fb = this.add.image(nx + 3 * fbSide, ny - 12, 'fischbroetchen');
+                                fb.setDepth(95);
+                                fb.setOrigin(0.5, 0.5);
+                                this.decorLayer.add(fb);
+                            }
+                            // Leichtes Idle-Wippen (Fressen-Rhythmus) ohne Textur-Wechsel
+                            this.tweens.add({
+                                targets: npc,
+                                duration: 820 + (n * 140),
+                                yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+                                y: ny - 0.6
+                            });
+                        }
+                    }
+                    // Benutzte Servietten auf dem Boden
+                    if (this.textures.exists('serviette')) {
+                        const napkinPos = [[-10, 8],[14, 10],[-4, 14]];
+                        napkinPos.forEach(([dx, dy], i) => {
+                            const s = this.add.image(p.x + dx, p.y + dy, 'serviette');
+                            s.setDepth(12);
+                            s.setRotation(((i * 1.237) % Math.PI) - Math.PI/2);
+                            this.decorLayer.add(s);
+                        });
+                    }
+                    // Pfandflaschen-Stapel direkt neben der Theke (nutzt vorhandenes Sprite)
+                    if (this.textures.exists('pfandflaschen_stapel')) {
+                        const pf = this.add.image(p.x + 13, p.y + 2, 'pfandflaschen_stapel');
+                        pf.setDepth(50);
+                        pf.setOrigin(0.5, 0.95);
+                        this.decorLayer.add(pf);
                     }
                 }
 

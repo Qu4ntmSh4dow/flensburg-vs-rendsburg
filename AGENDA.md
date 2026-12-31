@@ -74,7 +74,7 @@ Alles hier bleibt offen und wird spaeter von den Daily-Slots abgearbeitet, wenn 
 - [ ] Tanzlokal Sasa Norderhofenden 2 - Nostalgie-Disco, Bogen-Eingang, 60+-NPCs
 - [ ] Klaehblatt Irish Pub Schiffbruecke 11 - dunkelgruen, Floor One, Gitarrist
 - [ ] McMelson Old English Pub Norderhofenden 10 - Fachwerk-ocker, Pint-Glaeser
-- [ ] Gosch Hafenspitze - Reet-Dach-Bude, Fischbroetchen-NPCs
+- [x] Gosch Hafenspitze - Reet-Dach-Bude, Fischbroetchen-NPCs (32x32 Sprite `gosch_bude` mit Reet-Dach 5 Ocker-Nuancen Hi 0xe8c878 Mid 0xb89040 Sh 0x805820 AO 0x3a2810 Var 0xd0a858, blauer Sylt-Holzfassade 5 Nuancen Hi 0x6892b8 Mid 0x487090 Sh 0x204060 AO 0x0a1a30 Var 0x58809a, rotem GOSCH-Schild Hi 0xe85028 Mid 0xc02018 Sh 0x6a1008 AO 0x3a0604, 4 Fischbroetchen-Pixeln im Fenster + 3 stehende Fressgaeste mit `fischbroetchen`-Sprite an der Hand + 3 Servietten + Pfandflaschen-Stapel; POI-Kind `gosch` statt `bar`)
 - [ ] Papas Imbiss - Schlange, Pommesgabel-Icon, Dampf
 - [ ] Rock Cafe Grosse Str. 36 - Gitarren-Signatur, Rocker-NPCs
 - [ ] Tipico-Fassade mit laufenden Quoten
