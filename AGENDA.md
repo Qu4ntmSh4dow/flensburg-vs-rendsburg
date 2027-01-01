@@ -141,7 +141,7 @@ Alles hier bleibt offen und wird spaeter von den Daily-Slots abgearbeitet, wenn 
 
 ### Beleuchtung und Wetter
 
-- [ ] Fenster leuchten nachts einzeln an/aus mit jittrigem Pattern
+- [x] Fenster leuchten nachts einzeln an/aus mit jittrigem Pattern (neue Layer `litWindowsLayer` unter `windowLayer`; drawWindow sammelt `lit && !boarded && !isGroundShop`-Fenster in `litWindowsData[{x,y,seed}]` und laesst dort das dunkle Basis-Glas aus, damit das warm-gelbe Licht durchscheint; `updateDayNight` clear+redraw pro Frame mit 5-Nuancen-Palette Hi 0xfff4c0 / Mid 0xffdd88 / Sh 0x6a4a18 / AO 0xb88840 / Var 0xffcc66, pro Fenster eigener 40-90 s On/Off-Zyklus 75 % an, Sinus-Flacker ~2 Hz Amplitude 15 %, Mikro-Blink ~1.5 % des 3.7 s Taktes auf 0.42; ab `nightFactor > 0.14`, tagsueber komplett aus)
 - [ ] Laternen-Kegel weicher, mit Nebel-Kern
 - [ ] Autoscheinwerfer-Spots (nur noch an geparkten Autos als Standlicht)
 - [ ] Regen-Partikel mit aufschlagen

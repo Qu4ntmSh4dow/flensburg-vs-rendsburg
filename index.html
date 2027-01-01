@@ -5492,6 +5492,17 @@
             this.roadLayer     = this.add.graphics();
             this.railLayer     = this.add.graphics();
             this.buildingLayer = this.add.graphics();
+            // Nacht-Fensterlicht: warm-gelbes Glas-Rechteck je "lit"-Fenster,
+            // pro Fenster eigenes langsames On/Off-Intervall (40-90 s) plus
+            // 0.3-Hz-Flacker und gelegentlicher Mikro-Blink. Liegt UNTER
+            // windowLayer, damit die weissen Pennergame-Sprossen und der
+            // Rahmen vom windowLayer das Licht-Rechteck sauber ueberlagern.
+            // Im drawWindow-Loop wird dazu bei lit-Fenstern das dunkle
+            // Basis-Glas in windowLayer ausgelassen, damit das Licht
+            // unveraendert durchschimmert. Wird in updateDayNight() jeden
+            // Frame neu gezeichnet.
+            this.litWindowsLayer = this.add.graphics();
+            this.litWindowsData = [];
             this.windowLayer   = this.add.graphics();
             this.decorLayer    = this.add.container();
             this.entityLayer   = this.add.container();
@@ -6611,6 +6622,26 @@
                                 const lit = ((xi * 7 + f * 3 + idx * 11) % 5 === 0);
                                 const isGround = (f === floors - 1);
                                 const isGroundShop = isGround && isShop && slotWidth >= 5;
+                                // Vernagelt-Hash hier oben berechnen (vorher erst bei
+                                // der Brett-Passage), damit wir lit-Fenster, die ohnehin
+                                // vom Brett ueberdeckt werden, gar nicht erst in die
+                                // Nachtlicht-Liste aufnehmen. boardedHash wird im
+                                // Brett-Block unten wiederverwendet (gleicher Wert).
+                                const boardedHash = ((idx * 1374761393) ^ (xi * 9176) ^ (f * 2654435761)) >>> 0;
+                                const boarded = isGround && (boardedHash % 100) < 30;
+                                // Jedes 5. Fenster nachts potenziell beleuchtet.
+                                // Das warm-gelbe Glas + innerer Glow werden nicht
+                                // hier statisch gemalt, sondern vom litWindowsLayer
+                                // in updateDayNight() mit Flacker/On-Off-Jitter
+                                // dynamisch angezeigt. Position wx/wy ist bereits
+                                // perspektivisch projiziert (Dach-Offset einbezogen).
+                                if (lit && !boarded && !isGroundShop) {
+                                    this.litWindowsData.push({
+                                        x: wx,
+                                        y: wy,
+                                        seed: boardedHash ^ 0x9e3779b9
+                                    });
+                                }
                                 // Fensterlaeden (links & rechts). Nur wenn
                                 // genug horizontaler Slot. Erst zeichnen,
                                 // damit Rahmen+Glas darueber klebt.
@@ -6639,10 +6670,18 @@
                                     // Weisser Aussenrahmen 3.0 x 4.0 Welt-Pixel (Baustein 05)
                                     win.fillStyle(pgFrame, 1);
                                     win.fillRect(wx - 1.5, wy - 2.0, 3.0, 4.0);
-                                    // Glas 2.0 x 3.0 Welt-Pixel dunkles Pennergame-Blau 0x182030
-                                    // (lit = warm gelb)
-                                    win.fillStyle(lit ? glassLit : glassDark, 1);
-                                    win.fillRect(wx - 1.0, wy - 1.5, 2.0, 3.0);
+                                    // Glas 2.0 x 3.0 Welt-Pixel dunkles Pennergame-Blau 0x182030.
+                                    // Nur fuer NICHT-lit-Fenster hier statisch malen -
+                                    // lit-Fenster bleiben an dieser Stelle transparent,
+                                    // damit der darunter liegende litWindowsLayer (warm-gelb
+                                    // mit Nacht-Flacker, siehe updateDayNight) durchscheint.
+                                    // Tagsueber ist litWindowsLayer leer -> Glas-Flaeche
+                                    // wirkt als dunkles Loch im Rahmen, was fuer Pennergame
+                                    // okay ist (abgedunkelte Tag-Fenster der Reeperbahn).
+                                    if (!lit) {
+                                        win.fillStyle(glassDark, 1);
+                                        win.fillRect(wx - 1.0, wy - 1.5, 2.0, 3.0);
+                                    }
                                     // Weisse Kreuzsprosse (1-Pixel vertikal + 1-Pixel horizontal)
                                     win.fillStyle(pgFrame, 1);
                                     win.fillRect(wx - 0.12, wy - 1.5, 0.24, 3.0);
@@ -6652,11 +6691,10 @@
                                     win.fillRect(wx - 1.3, wy + 2.05, 2.6, 0.45);
                                     win.fillStyle(this.varyColor(sillColor, -25), 1);
                                     win.fillRect(wx - 1.3, wy + 2.45, 2.6, 0.2);
-                                    // Lit-Scheibe: zusaetzlicher innerer Glow-Dot
-                                    if (lit) {
-                                        win.fillStyle(0xfff4c0, 0.9);
-                                        win.fillRect(wx - 0.4, wy - 1.0, 1.1, 0.85);
-                                    }
+                                    // (Innerer Glow-Dot wird vom litWindowsLayer in
+                                    // updateDayNight() gezeichnet, zusammen mit dem
+                                    // warm-gelben Grundglas - mit Flacker/On-Off-Jitter
+                                    // pro Fenster. Tagsueber damit vollstaendig aus.)
                                     // Pennergame-Altbau: Sandstein-Keilstein-Trapez
                                     // ueber dem Fenster (POLIZEI-Haus-Detail, AGENDA
                                     // Zeile 50). 3-Stufen-Trapez + AO-Streifen darunter.
@@ -6678,8 +6716,10 @@
                                     // 30 % der Fenster. 1 grosses Holzbrett 0x5a3818
                                     // ueber Glas mit 2 waagrechten dunkleren Linien
                                     // 0x3a2010 und 4 schwarzen 1-Pixel-Nagelkoepfen.
-                                    const boardedHash = ((idx * 1374761393) ^ (xi * 9176) ^ (f * 2654435761)) >>> 0;
-                                    if (isGround && (boardedHash % 100) < 30) {
+                                    // boardedHash + boarded sind bereits oben berechnet
+                                    // (lit-Fenster werden so schon vorher aus der Licht-
+                                    // Liste gefiltert, damit kein Licht unter dem Brett).
+                                    if (boarded) {
                                         const boardCol = 0x5a3818;
                                         const boardShade = 0x3a2010;
                                         const nailCol  = 0x080806;
@@ -8025,6 +8065,66 @@
                 const a = baseAlpha * flicker;
                 for (let i = 0; i < this.casinoNeons.length; i++) {
                     this.casinoNeons[i].setAlpha(a);
+                }
+            }
+
+            // Fenster leuchten nachts einzeln an/aus mit jittrigem Pattern
+            // (AGENDA Backlog Zeile 144). Pro Fenster eigener Zyklus aus dem
+            // Fenster-Seed:
+            //   - langsames An/Aus alle 40-90 s (~75 % der Laufzeit an)
+            //   - warmes Sinus-Flackern bei ca. 2 Hz (Amplitude 15 %)
+            //   - seltener Mikro-Blink (~1.5 % des Zyklus) alle ca. 3.7 s
+            // Fuenf Farbnuancen pro Licht: warm-gelb 0xffdd88 Grundglas,
+            // heller Kern 0xfff4c0 innerer Glow, AO-Saum 0xb88840 am Rahmen,
+            // Fensterbank-Spill 0xffcc66 unter dem Glas, und dunkles
+            // 0x6a4a18 Warmschatten am Sprossenkreuz.
+            if (this.litWindowsLayer && this.litWindowsData && this.litWindowsData.length) {
+                const g = this.litWindowsLayer;
+                g.clear();
+                const nf = this.nightFactor || 0;
+                if (nf > 0.14) {
+                    const t = this.dayTimeMs;
+                    const PAL = {
+                        hi:  0xfff4c0,  // heller Kern
+                        mid: 0xffdd88,  // warmes Grundglas
+                        sh:  0x6a4a18,  // dunkler Warmschatten (Sprossen-Saum)
+                        ao:  0xb88840,  // AO am Rahmen-Rand
+                        var: 0xffcc66   // Fensterbank-Licht-Spill
+                    };
+                    const data = this.litWindowsData;
+                    for (let i = 0; i < data.length; i++) {
+                        const w = data[i];
+                        const s = (w.seed >>> 0);
+                        // Langsamer On/Off-Zyklus: Periode 40-90 s, per-Fenster-Phase.
+                        const period = 40000 + (s & 63) * 800; // 40000..90400 ms
+                        const phaseOff = ((s * 1103515245) >>> 0) % period;
+                        const cycleT = ((t + phaseOff) % period) / period;
+                        if (cycleT >= 0.75) continue; // 25 % des Zyklus aus
+                        // Warmes Sinus-Flackern (Kerzen-Character)
+                        const flickPhase = (s & 255) * 0.0246;
+                        const flick = 0.85 + 0.15 * Math.sin(t * 0.0118 + flickPhase);
+                        // Mikro-Blink: kurzer Einbruch alle ~3.7 s (window switch)
+                        const blinkT = ((t + s * 97) % 3700) / 3700;
+                        const blink = (blinkT > 0.985) ? 0.42 : 1.0;
+                        const alpha = nf * flick * blink;
+                        if (alpha < 0.03) continue;
+                        // 1. AO-Saum am Glas-Rand (leicht orange)
+                        g.fillStyle(PAL.ao, alpha * 0.7);
+                        g.fillRect(w.x - 1.05, w.y - 1.55, 2.1, 3.1);
+                        // 2. Warmes Grundglas
+                        g.fillStyle(PAL.mid, alpha);
+                        g.fillRect(w.x - 1.0, w.y - 1.5, 2.0, 3.0);
+                        // 3. Heller Kern (innerer Glow-Dot)
+                        g.fillStyle(PAL.hi, Math.min(1, alpha * 1.05));
+                        g.fillRect(w.x - 0.4, w.y - 1.0, 1.1, 0.85);
+                        // 4. Dunkler Warmschatten um Sprossen (sanft nach innen)
+                        g.fillStyle(PAL.sh, alpha * 0.35);
+                        g.fillRect(w.x - 0.08, w.y - 1.5, 0.16, 3.0);
+                        g.fillRect(w.x - 1.0, w.y - 0.08, 2.0, 0.16);
+                        // 5. Variation: Fensterbank-Licht-Spill unterhalb
+                        g.fillStyle(PAL.var, alpha * 0.45);
+                        g.fillRect(w.x - 1.3, w.y + 1.5, 2.6, 0.55);
+                    }
                 }
             }
         }
