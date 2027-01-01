@@ -603,7 +603,13 @@
             ampelHousing: { hi: 0x4c4c50, mid: 0x2a2a2d, sh: 0x18181a, ao: 0x080808, var: 0x3a3a3e },
             gullyIron:    { hi: 0x5c5848, mid: 0x3e3a30, sh: 0x28251e, ao: 0x14120c, var: 0x7a3a18 },
             bikelaneRed:  { hi: 0xc4612e, mid: 0x9a4820, sh: 0x5e2a10, ao: 0x2c1206, var: 0xa84828 },
-            curbFoot:     { hi: 0xa89880, mid: 0x1e1a14, sh: 0x060604, ao: 0x020101, var: 0x3a3028 },
+            // Baustein 09: Bordstein-Palette. hi 0xaca498 = 1-Pixel-Oberkante
+            // des Buergersteigs (AGENDA-Spec), sh 0x080408 = 2-Pixel schwarzer
+            // Schatten am Fuss zwischen Buergersteig-Oberkante und Strassen-
+            // Oberflaeche (AGENDA-Spec), mid 0x504a40 = Bordstein-Vorderkante,
+            // ao 0x020101 = Tiefen-AO unter der Patina, var 0x3a3028 =
+            // Verwitterungs-/Patina-Saum auf der Schattenseite.
+            curbFoot:     { hi: 0xaca498, mid: 0x504a40, sh: 0x080408, ao: 0x020101, var: 0x3a3028 },
             // Pennergame-Granitplatten fuer den Buergersteig-Streifen.
             // Pflicht-5-Nuancen Hi/Mid/Sh/AO/Var + Moos-Fugenton.
             // Mid 0x9a9488 = bisheriger Grundton. Hi +15 %, Sh -15 %, AO -50 %.
@@ -621,7 +627,11 @@
             blau:    { hi: 0x3e78e4, mid: 0x2050c0, sh: 0x103070, ao: 0x08143a, re: 0xa8c8ff },
             gelb:    { hi: 0xffd43a, mid: 0xe0b020, sh: 0xa07010, ao: 0x4a3808, re: 0xfff4a0 },
             weiss:   { hi: 0xffffff, mid: 0xf0f0f0, sh: 0xc0c0c0, ao: 0x606060, re: 0xf8f8e8 },
-            schwarz: { hi: 0x5a5a5a, mid: 0x303030, sh: 0x1a1a1a, ao: 0x080808, re: 0xa0a0a0 }
+            schwarz: { hi: 0x5a5a5a, mid: 0x303030, sh: 0x1a1a1a, ao: 0x080808, re: 0xa0a0a0 },
+            // Baustein 08: Rost-Variante fuer verwitterte Dauerparker. Pflicht-
+            // 5-Nuancen in Rost-Orange/Braun: Hi Flugrost-Orange, Mid Rostbraun,
+            // Sh dunkles Rostbraun, AO Korrosions-Grube, Re heller Lackrest.
+            rost:    { hi: 0x8a4420, mid: 0x5c2a14, sh: 0x3a180a, ao: 0x1c0a04, re: 0xa85830 }
         };
         static VEHICLE_GLASS = { hi: 0xb4d4e8, mid: 0x6a94a8, sh: 0x3a5e70, ao: 0x182834, re: 0xffffff };
 
@@ -4962,7 +4972,7 @@
                 g.destroy();
             };
 
-            const PAINT_ORDER = ['rot', 'blau', 'gelb', 'weiss', 'schwarz'];
+            const PAINT_ORDER = ['rot', 'blau', 'gelb', 'weiss', 'schwarz', 'rost'];
             const DIRS = ['east', 'south', 'west', 'north'];
             PAINT_ORDER.forEach(paintKey => {
                 DIRS.forEach(dir => {
@@ -5955,11 +5965,9 @@
                     }
                 }
 
-                // V1: Bordstein mit Lichtrichtung (hell auf NW-Seite, dunkel auf SE-Seite).
-                // Zuerst eine duenne Grundlinie, damit Kurven keine Luecken zeigen.
+                // V1: Bordstein-Grundlinie, damit Kurven keine Luecken zeigen.
                 this.roadLayer.lineStyle(width + 2, 0x4a4238, 1);
                 this.strokePolyline(this.roadLayer, pts);
-                this.drawLitCurb(this.roadLayer, pts, width);
 
                 // Asphalt
                 this.roadLayer.lineStyle(width, color, 1);
@@ -5968,6 +5976,13 @@
                 // Asphalt-Highlight (schmaler, heller Streifen fuer Noise-Effekt)
                 this.roadLayer.lineStyle(Math.max(1, width - 4), this.varyColor(color, 15), 0.5);
                 this.strokePolyline(this.roadLayer, pts);
+
+                // Baustein 09: Bordstein-Hoehensprung JETZT nach dem Asphalt,
+                // damit die 2-Pixel-AO-Fuge zwischen Strasse und Buergersteig
+                // sauber auf der Asphalt-Aussenkante sitzt und die 1-Pixel-Hi-
+                // Oberkante darueber liegt — vorher lag drawLitCurb vor dem
+                // Asphalt und wurde teilweise ueberpinselt.
+                this.drawLitCurb(this.roadLayer, pts, width);
 
                 // V5: Fahrbahnmarkierungen offensiver.
                 // Pennergame-Mass (Baustein 03): Doppel-Mittellinie auf primary/
@@ -7462,135 +7477,82 @@
                 window.console.log('[traffic] drivableRoads=' + this.drivableRoads.length + ', echte Kreuzungen (>=3 Zweige)=' + branchy);
             }
 
-            // Fahrende Autos auf Strassen (GTA-Style, 5 Lackfarben x 4 Richtungen
-            // aus VEHICLE_PALETTES + Spezialvarianten Polizei/Taxi/LKW).
+            // Baustein 08: KEINE fahrenden Autos mehr und kein Bus. Pennergame-
+            // Leitlinie: `Autos: NICHT fahrend im Vordergrund. Nur geparkte
+            // Autos am Strassenrand als statische Props.` Stattdessen 40
+            // statische Dauerparker entlang drivableRoads mit width >= 7,
+            // parallel zur Strassen-Tangente orientiert, in 5 Lackvarianten
+            // + 1 Rost-Variante aus VEHICLE_PALETTES. Kein updateCar-Loop,
+            // keine Scheinwerfer-Dreiecke (ADD-Blend-`carHeadlight` bleibt
+            // nur fuer Kompatibilitaet in updateDayNight ein leeres Array).
             this.cars = [];
-            // Scheinwerfer-Dreiecke der Fahrzeuge (ADD-Blend, nachts sichtbar).
-            // Je Auto ein `carHeadlight`-Sprite in Fahrtrichtung versetzt.
-            // Wird in updateDayNight ueber Alpha ein-/ausgeblendet und
-            // in updateCar ueber Rotation plus Offset mitgefuehrt.
             this.carHeadlights = [];
+            this.parkedCars = [];
             const drivable = highways.filter(w => ['primary','secondary','tertiary','residential','unclassified','service'].includes(w.tags.highway));
-            // Pool mit Gewichten: Zivilfahrzeuge haeufig, Spezial selten
-            const CAR_POOL = [
-                { key: 'rot',     w: 5 }, { key: 'blau',    w: 5 },
-                { key: 'weiss',   w: 5 }, { key: 'schwarz', w: 5 }, { key: 'gelb', w: 3 },
-                { key: 'polizei', w: 1 }, { key: 'taxi',    w: 2 }, { key: 'lkw',  w: 2 }
-            ];
-            const totalWeight = CAR_POOL.reduce((s, e) => s + e.w, 0);
-            const pickCarType = () => {
-                let r = Math.random() * totalWeight;
-                for (const e of CAR_POOL) { r -= e.w; if (r <= 0) return e.key; }
-                return 'rot';
-            };
-            // Autospawn: 150 Stueck weltweit + 20 Garantie-Autos in Spieler-Naehe.
-            // Pennergame-Dichte heisst: beim Starten muss man ein paar Autos sehen,
-            // nicht nur leere Strassen.
-            const spawnCar = (road, startIdx) => {
-                const pts = road.pts;
-                if (!pts || pts.length < 2) return null;
-                const carKey = pickCarType();
-                const car = this.add.image(pts[startIdx].x, pts[startIdx].y, 'veh_' + carKey + '_east');
-                car.setDepth(55);
-                car.pathPts = pts;
-                car.pathIdx = startIdx;
-                car.pathT = 0;
-                car.road = road;
-                car.vehKey = carKey;
-                car.vehDir = 'east';
-                let speed = 0.6 + Math.random() * 0.8;
-                if (carKey === 'polizei') speed = 1.3 + Math.random() * 0.5;
-                if (carKey === 'lkw')     speed = 0.4 + Math.random() * 0.3;
-                car.speed = speed;
-                car.direction = Math.random() < 0.5 ? 1 : -1;
-                car.isPolice = carKey === 'polizei';
-                this.cars.push(car);
-                this.decorLayer.add(car);
-                // Scheinwerfer-Kegel vorn (east = nach rechts zeigend, wie Textur).
-                // ADD-Blending macht ihn additiv heller; Alpha ist tagsueber 0
-                // und steigt mit nightFactor in updateDayNight. Groessen-Offset
-                // (16, 0) in east-Richtung wird in updateCar pro Richtung gedreht.
-                const hl = this.add.image(car.x, car.y, 'carHeadlight');
-                hl.setDepth(201);
-                hl.setBlendMode(Phaser.BlendModes.ADD);
-                hl.setAlpha(0);
-                hl.setOrigin(0, 0.5);              // Spitze = Anker (Fahrzeugnase)
-                hl.ownerCar = car;
-                hl.offsetFromCar = 12;             // Pixel vor der Fahrzeugnase
-                car.headlight = hl;
-                this.carHeadlights.push(hl);
-                this.decorLayer.add(hl);
-                return car;
-            };
-            const carTargetCount = Math.min(150, this.drivableRoads.length);
-            for (let i = 0; i < carTargetCount; i++) {
-                const road = this.drivableRoads[Math.floor(Math.random() * this.drivableRoads.length)];
-                if (!road.pts || road.pts.length < 2) continue;
-                spawnCar(road, Math.floor(Math.random() * (road.pts.length - 1)));
-            }
-            // Garantie-Autos in 350-Pixel-Radius um Spieler-Spawnpunkt
-            const spawnOrigin = latLonToXY(city.startPos.lat, city.startPos.lon, city);
-            const nearRoads = this.drivableRoads
-                .map(r => {
-                    if (!r.pts || r.pts.length < 2) return null;
-                    let best = Infinity, bestIdx = 0;
-                    for (let i = 0; i < r.pts.length; i++) {
-                        const d = Phaser.Math.Distance.Between(spawnOrigin.x, spawnOrigin.y, r.pts[i].x, r.pts[i].y);
-                        if (d < best) { best = d; bestIdx = i; }
+            const PARKED_POOL = ['rot', 'blau', 'gelb', 'weiss', 'schwarz', 'rost'];
+            const parkEligible = this.drivableRoads.filter(r => r.width >= 7 && r.pts && r.pts.length >= 2);
+            if (parkEligible.length) {
+                const PARK_TARGET = 40;
+                const minGap = 36;              // Welt-Pixel Mindestabstand zwischen zwei Dauerparkern
+                let tries = 0;
+                const spawnOrigin = latLonToXY(city.startPos.lat, city.startPos.lon, city);
+                // Erst Garantie-Plaetze nah am Spawn (Rote Strasse), dann Rest
+                // ueber die Stadt verteilt — damit beim Start sofort geparkte
+                // Autos im Sichtbereich stehen.
+                const sortedEligible = parkEligible
+                    .map(r => {
+                        let best = Infinity, bestIdx = 0;
+                        for (let i = 0; i < r.pts.length; i++) {
+                            const d = Phaser.Math.Distance.Between(spawnOrigin.x, spawnOrigin.y, r.pts[i].x, r.pts[i].y);
+                            if (d < best) { best = d; bestIdx = i; }
+                        }
+                        return { road: r, dist: best, nearIdx: bestIdx };
+                    })
+                    .sort((a, b) => a.dist - b.dist);
+                const pickRoad = () => {
+                    // 40 % Chance: aus den 12 naechsten Strassen am Spawn;
+                    // 60 %: komplett zufaellig aus allen eligible.
+                    if (Math.random() < 0.4 && sortedEligible.length) {
+                        const n = Math.min(12, sortedEligible.length);
+                        return sortedEligible[Math.floor(Math.random() * n)].road;
                     }
-                    return { road: r, dist: best, idx: bestIdx };
-                })
-                .filter(e => e && e.dist < 350)
-                .sort((a, b) => a.dist - b.dist)
-                .slice(0, 20);
-            for (const n of nearRoads) {
-                spawnCar(n.road, n.idx);
-            }
-
-            // Bus (einer pro Stadt, groesser, faehrt eine Hauptstrasse ab)
-            const majorRoads = highways.filter(w => ['primary','secondary'].includes(w.tags.highway) && w.geometry.length > 5);
-            if (majorRoads.length > 0) {
-                const busRoad = majorRoads[Math.floor(Math.random() * majorRoads.length)];
-                const pts = busRoad.geometry.map(p => latLonToXY(p.lat, p.lon, city));
-                // Bus-Sprite on the fly
-                const bg = this.make.graphics({ x: 0, y: 0, add: false });
-                bg.fillStyle(0x000000, 0.35);
-                bg.fillRect(2, 32, 32, 3);
-                bg.fillStyle(0xd8a040, 1);
-                bg.fillRect(2, 2, 32, 30);
-                bg.fillStyle(0xa87020, 1);
-                bg.fillRect(2, 2, 32, 2);
-                bg.fillRect(2, 30, 32, 2);
-                // Fenster
-                bg.fillStyle(0x3a4a6a, 1);
-                for (let i = 0; i < 5; i++) {
-                    bg.fillRect(5 + i * 6, 6, 4, 6);
-                    bg.fillRect(5 + i * 6, 18, 4, 6);
+                    return parkEligible[Math.floor(Math.random() * parkEligible.length)];
+                };
+                while (this.parkedCars.length < PARK_TARGET && tries < PARK_TARGET * 25) {
+                    tries++;
+                    const road = pickRoad();
+                    const pts = road.pts;
+                    const segIdx = Math.floor(Math.random() * (pts.length - 1));
+                    const a = pts[segIdx], b = pts[segIdx + 1];
+                    const dx = b.x - a.x, dy = b.y - a.y;
+                    const segLen = Math.hypot(dx, dy);
+                    if (segLen < 24) continue;                     // zu kurz fuer Parkplatz
+                    const t = 0.15 + Math.random() * 0.70;         // nicht direkt an Kreuzungs-Enden
+                    const px = a.x + dx * t;
+                    const py = a.y + dy * t;
+                    const nx = -dy / segLen, ny = dx / segLen;
+                    const sideSign = Math.random() < 0.5 ? 1 : -1;
+                    const sideOffset = sideSign * (road.width * 0.5 + 6);
+                    const sx = px + nx * sideOffset;
+                    const sy = py + ny * sideOffset;
+                    let tooClose = false;
+                    for (const pc of this.parkedCars) {
+                        const d = Phaser.Math.Distance.Between(sx, sy, pc.x, pc.y);
+                        if (d < minGap) { tooClose = true; break; }
+                    }
+                    if (tooClose) continue;
+                    const paintKey = PARKED_POOL[Math.floor(Math.random() * PARKED_POOL.length)];
+                    const car = this.add.image(sx, sy, 'veh_' + paintKey + '_east');
+                    car.setDepth(45);                              // ueber Boden-Trash, unter Spieler (100)
+                    car.setRotation(Math.atan2(dy, dx));           // parallel zur Fahrbahn
+                    car.parkedPaint = paintKey;
+                    car.isParked = true;
+                    this.parkedCars.push(car);
+                    this.decorLayer.add(car);
                 }
-                // Radkasten
-                bg.fillStyle(0x1a1a1a, 1);
-                bg.fillRect(6, 1, 4, 2);
-                bg.fillRect(26, 1, 4, 2);
-                bg.fillRect(6, 32, 4, 2);
-                bg.fillRect(26, 32, 4, 2);
-                // ZOB-Beschriftung
-                bg.fillStyle(0xffffff, 1);
-                bg.fillRect(14, 15, 2, 2);
-                bg.fillRect(17, 15, 2, 2);
-                bg.fillRect(20, 15, 2, 2);
-                bg.generateTexture('bus', 36, 36);
-                bg.destroy();
-
-                const bus = this.add.image(pts[0].x, pts[0].y, 'bus');
-                bus.setDepth(56);
-                bus.pathPts = pts;
-                bus.pathIdx = 0;
-                bus.pathT = 0;
-                bus.speed = 0.5;
-                bus.direction = 1;
-                bus.isBus = true;
-                this.cars.push(bus);
-                this.decorLayer.add(bus);
+                if (window.console && window.console.log) {
+                    window.console.log('[traffic] Baustein 08: ' + this.parkedCars.length + ' geparkte Autos (keine fahrenden)');
+                }
             }
 
             // E-Scooter verstreut an Strassen
@@ -11760,18 +11722,23 @@
             }
         }
 
-        // V1: Zeichnet pro Segment zwei Rand-Linien parallel zur Strasse:
-        // hell auf der NW-Seite (Sonnenseite), dunkel auf der SE-Seite.
+        // Baustein 09: Bordstein als Hoehensprung statt bemalter Ebene.
+        // 2-Pixel AO-Fuss zwischen Strassen-Oberflaeche und Buergersteig-
+        // Oberkante plus 1-Pixel Hi-Streifen als Oberkante, beidseitig. Die
+        // Schatten-Seite (SE) bekommt zusaetzlich eine Mid-Flanke und einen
+        // Var-Patina-Saum fuer Pennergame-Verwitterung.
         drawLitCurb(gfx, pts, width) {
-            // 3-stufige Palette aus STREET_PALETTES.curbFoot:
-            //   hi  (0xa89880) – Oberkante NW (Sonne)
-            //   mid (0x1e1a14) – Shadow-Fuss SE
-            //   sh  (0x060604) – AO-Schlagschatten 1 Pixel unter dem Shadow-Fuss
-            const cp = BootScene.STREET_PALETTES.curbFoot;
-            const bright = cp.hi;
-            const dark   = cp.mid;
-            const ao     = cp.sh;
-            const halfW  = width / 2 + 0.5;
+            // Baustein 09: Sichtbarer Bordstein-Hoehensprung.
+            //   sh  (0x080408) – 2-Pixel schwarzer Schatten am Fuss zwischen
+            //                    Buergersteig-Oberkante und Strassen-Oberflaeche
+            //   hi  (0xaca498) – 1-Pixel Hi-Streifen als Oberkante des Buergersteigs;
+            //                    NW-Seite (Sonne) voll, SE-Seite (Schatten) gedaempft
+            //   mid (0x504a40) – 1-Pixel Vorderkanten-Ton auf der SE-Seite (Bordstein-Flanke)
+            //   var (0x3a3028) – 1-Pixel Patina-/Verwitterungs-Saum unter dem Hi auf SE
+            //   ao  (0x020101) – Tiefen-AO (seltener Stippel bei Kreuzungsnaehe, hier ungenutzt)
+            // Pennergame-Mass: 1-Pixel Hi-Oberkante + 2-Pixel AO-Fuss (AGENDA).
+            const CF = BootScene.STREET_PALETTES.curbFoot;
+            const halfRoad = width / 2;
             for (let i = 1; i < pts.length; i++) {
                 const p1 = pts[i-1];
                 const p2 = pts[i];
@@ -11779,40 +11746,48 @@
                 const dy = p2.y - p1.y;
                 const len = Math.hypot(dx, dy);
                 if (len < 0.1) continue;
-                // Normale (perpendikular zur Segmentrichtung)
-                let nx = -dy / len;
-                let ny = dx / len;
-                // Dark side zeigt nach Suedosten (nx+ny > 0). Bright-Seite ist die Gegenseite.
-                let brightNx, brightNy, darkNx, darkNy;
-                if (nx + ny > 0) {
-                    darkNx = nx;   darkNy = ny;
-                    brightNx = -nx; brightNy = -ny;
-                } else {
-                    darkNx = -nx;  darkNy = -ny;
-                    brightNx = nx;  brightNy = ny;
+                const nx = -dy / len;
+                const ny = dx / len;
+                for (const side of [-1, 1]) {
+                    const sNx = nx * side;
+                    const sNy = ny * side;
+                    // Sonnen-/Schatten-Seite aus Normalenrichtung (Licht aus NW).
+                    const isSunLit = (sNx + sNy) < 0;
+                    // 1) 2-Pixel AO-Fuss: Schatten zwischen Strassen-Oberflaeche
+                    //    und Buergersteig-Oberkante. Liegt knapp ausserhalb der
+                    //    Asphaltkante (halfRoad) bei halfRoad+1, 2-Pixel breit ->
+                    //    Band halfRoad..halfRoad+2.
+                    gfx.lineStyle(2, CF.sh, 1);
+                    gfx.beginPath();
+                    gfx.moveTo(p1.x + sNx * (halfRoad + 1), p1.y + sNy * (halfRoad + 1));
+                    gfx.lineTo(p2.x + sNx * (halfRoad + 1), p2.y + sNy * (halfRoad + 1));
+                    gfx.strokePath();
+                    // 2) 1-Pixel Hi-Oberkante: Sonnen-Glanz auf der Bordstein-
+                    //    Krone, knapp ausserhalb des AO-Fusses bei halfRoad+2.5.
+                    //    NW-Seite voll, SE-Seite gedaempft (Ambient-Bounce).
+                    gfx.lineStyle(1, CF.hi, isSunLit ? 1.0 : 0.6);
+                    gfx.beginPath();
+                    gfx.moveTo(p1.x + sNx * (halfRoad + 2.5), p1.y + sNy * (halfRoad + 2.5));
+                    gfx.lineTo(p2.x + sNx * (halfRoad + 2.5), p2.y + sNy * (halfRoad + 2.5));
+                    gfx.strokePath();
+                    if (!isSunLit) {
+                        // 3a) Mid-Flanke: 1-Pixel Vorderkanten-Ton des Bordsteins
+                        //     auf SE-Seite bei halfRoad+1.5 (liegt mittig im AO-
+                        //     Band und gibt dem Schatten eine leichte Maserung).
+                        gfx.lineStyle(1, CF.mid, 0.5);
+                        gfx.beginPath();
+                        gfx.moveTo(p1.x + sNx * (halfRoad + 1.5), p1.y + sNy * (halfRoad + 1.5));
+                        gfx.lineTo(p2.x + sNx * (halfRoad + 1.5), p2.y + sNy * (halfRoad + 1.5));
+                        gfx.strokePath();
+                        // 3b) Var-Patina: 1-Pixel Verwitterungs-Saum unter dem
+                        //     Hi auf der Schatten-Seite (halfRoad+3.5).
+                        gfx.lineStyle(1, CF.var, 0.55);
+                        gfx.beginPath();
+                        gfx.moveTo(p1.x + sNx * (halfRoad + 3.5), p1.y + sNy * (halfRoad + 3.5));
+                        gfx.lineTo(p2.x + sNx * (halfRoad + 3.5), p2.y + sNy * (halfRoad + 3.5));
+                        gfx.strokePath();
+                    }
                 }
-                // 1) Hi-Oberkante NW (Sonne)
-                gfx.lineStyle(2, bright, 0.85);
-                gfx.beginPath();
-                gfx.moveTo(p1.x + brightNx * halfW, p1.y + brightNy * halfW);
-                gfx.lineTo(p2.x + brightNx * halfW, p2.y + brightNy * halfW);
-                gfx.strokePath();
-                // 2) Mid-Shadowkante SE (bisheriger dunkler Bordstein)
-                gfx.lineStyle(2, dark, 0.9);
-                gfx.beginPath();
-                gfx.moveTo(p1.x + darkNx * halfW, p1.y + darkNy * halfW);
-                gfx.lineTo(p2.x + darkNx * halfW, p2.y + darkNy * halfW);
-                gfx.strokePath();
-                // 3) AO-Fuss: 1-px fast-schwarze Linie direkt unter dem Shadow-
-                //    Rand (ein halber Pixel weiter nach aussen), damit der
-                //    Bordstein ein echtes Volumen bekommt statt nur zwei
-                //    parallele Linien zu zeigen.
-                const aoShift = halfW + 1;
-                gfx.lineStyle(1, ao, 0.75);
-                gfx.beginPath();
-                gfx.moveTo(p1.x + darkNx * aoShift, p1.y + darkNy * aoShift);
-                gfx.lineTo(p2.x + darkNx * aoShift, p2.y + darkNy * aoShift);
-                gfx.strokePath();
             }
         }
 
@@ -13395,10 +13370,8 @@
                 }
             }
 
-            // Fahrende Autos und Bus
-            if (this.cars) {
-                this.cars.forEach(c => this.updateCar(c, delta));
-            }
+            // Baustein 08: keine fahrenden Autos mehr -> updateCar-Loop raus.
+            // Geparkte Autos (this.parkedCars) sind statische Props ohne Update.
 
             // Fussgaenger bewegen (zufaellige langsame Streune, Richtungs-Frame wechselt)
             if (this.peds) {
